@@ -12,3 +12,7 @@
 ##############
 
 /.vs
+/InsightApp/InsightApp/obj/Debug/net8.0/InsightApp.GeneratedMSBuildEditorConfig.editorconfig
+/InsightApp/InsightApp/obj/Debug/net8.0/InsightApp.assets.cache
+/InsightApp/InsightApp/obj/Debug/net8.0/InsightApp.AssemblyInfoInputs.cache
+/InsightApp/InsightApp/obj/Debug/net8.0/InsightApp.AssemblyInfo.cs
