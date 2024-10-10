@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace InsightApp.Entities;
 
 [Table("Member")]
-[Index("AccountId", Name = "UQ__Member__349DA5A7282E467D", IsUnique = true)]
+[Index("AccountId", Name = "UQ__Member__349DA5A7538CB662", IsUnique = true)]
 public partial class Member
 {
     [Key]
@@ -32,17 +32,19 @@ public partial class Member
     [Column("DOB")]
     public DateOnly? Dob { get; set; }
 
-    public bool? RecievesEmails { get; set; }
+    public bool RecievesEmails { get; set; }
 
     [StringLength(20)]
     [Unicode(false)]
     public string? PhoneNumber { get; set; }
 
-    public int? AccountId { get; set; }
+    [StringLength(36)]
+    [Unicode(false)]
+    public Guid AccountId { get; set; }
 
     [ForeignKey("AccountId")]
     [InverseProperty("Member")]
-    public virtual Account? Account { get; set; }
+    public virtual Account Account { get; set; } = null!;
 
     [InverseProperty("Member")]
     public virtual ICollection<AddressTable> AddressTables { get; set; } = new List<AddressTable>();

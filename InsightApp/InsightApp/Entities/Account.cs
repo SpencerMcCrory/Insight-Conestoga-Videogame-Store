@@ -2,30 +2,14 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace InsightApp.Entities;
 
-[Table("Account")]
-public partial class Account
+[Table("AspNetUser")]
+public partial class Account : IdentityUser<Guid>
 {
-    [Key]
-    public int AccountId { get; set; }
-
-    [StringLength(50)]
-    [Unicode(false)]
-    public string EmailAddress { get; set; } = null!;
-
-    [StringLength(100)]
-    [Unicode(false)]
-    public string UserPassword { get; set; } = null!;
-
-    [StringLength(10)]
-    [Unicode(false)]
-    public string AccountType { get; set; } = null!;
-
-    public bool? AccountBlocked { get; set; }
-
     [InverseProperty("Account")]
     public virtual Employee? Employee { get; set; }
 

@@ -60,6 +60,13 @@ button.pageForm {
     margin-top: 40px;
     margin-left: 10px;
 }
+button.viewComponent {
+    width: 30%;
+    color: white;
+    background-color: rgb(80, 140, 155);
+    margin-top: 20px;
+    margin-left: 10px;
+}
 
 .btn-custom:hover {
     background-color: black; /* New color on hover */
@@ -100,6 +107,11 @@ a.homePage {
     width: 50%;
     color: white;
 }
+a.MemberPanel {
+    margin-bottom: 30px;
+    width: 50%;
+    color: black;
+}
 
 img.header {
     width: 100%;
@@ -109,7 +121,7 @@ img.header {
 }
 
 h2.pageTitle {
-    margin-top: 10px;
+    margin-top: 5px;
     margin-bottom: 30px;
     text-shadow: 2px 1px 20px rgba(0,0,0,0.4);
     font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
@@ -131,14 +143,15 @@ td.itemsPage {
 
 table.itemsPage {
     width: 100%;
-    margin-left: 50px;
-    margin-right: 50px;
-    margin-top: 30px;
+    margin-top:30px;
 }
 
 a.AddNewButton {
     box-shadow: 14px 5px 38px -7px rgba(0,0,0,0.3);
-    font-size: 16px;
+    font-size:16px;
+    height:50px;
+    width:200px;
+    font-size:20px;
 }
 
 label.lablesForm {
@@ -164,3 +177,84 @@ div.detailsPage {
     border-radius: 3px;
     padding-bottom: 5px;
 }
+div.pageBody {
+    margin-left: 10px;
+    margin-right: 10px;
+    margin-bottom: 20px;
+}
+div.formFrame {
+    margin-top: 40px;
+    padding-top:40px;
+    padding-left:100px;
+    padding-right:100px;
+    padding-bottom:40px;
+    border: groove;
+    border-radius: 3px;
+    padding: 40px;
+    box-shadow: 33px -20px 37px -27px rgba(80,140,155,0.5);
+}
+
+
+/*nav.myNav {
+    margin: 0 auto;
+    width: 100%;
+    height: auto;
+    display: inline-block;
+
+}*/
+
+nav ul {
+    margin: 0;
+    padding: 0;
+    list-style-type: none;
+    float: left;
+    display: inline-block;
+}
+
+nav ul li {
+    position: relative;
+    margin: 0 20px 0 0;
+    float: left;
+    display: inline-block;      
+}
+
+
+nav ul li a {
+    padding: 20px;
+    display: inline-block;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight:bold;
+}
+
+nav ul li a:hover {
+    opacity: 0.5;
+}
+
+nav ul li ul {
+    display: none;
+    position: absolute;
+    left: 0;
+    float: left;
+
+}
+
+nav ul li ul li {
+    width: 100%;
+    height:50px;
+    border-bottom: 3px solid rgba(80,140,155,0.5);
+    color: rgb(80, 140, 155);
+
+}
+    nav ul li ul li a {
+        color: rgba(80,140,155);
+        font-weight: bolder;
+        padding: 20px;
+    }
+
+nav ul li:hover ul {
+    display: block;
+}
+
+
+
