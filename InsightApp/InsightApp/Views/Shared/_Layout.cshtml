@@ -1,10 +1,10 @@
-﻿@*<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - InsightApp</title>
-    
+
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/InsightApp.styles.css" asp-append-version="true" />
@@ -23,7 +23,7 @@
                     <img src="~/Imgs/TeamLogo.png" alt="description of your image" class="header">
                     <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="FirstPage">InsightApp</a>
                 </div>
-                <div class ="d-inline-flex flex-row align-items-center">
+                <div class="d-inline-flex flex-row align-items-center">
                     <div class="navbar-collapse collapse d-sm-inline-flex ">
                         <!-- Right Icons and Links -->
                         @if (ViewBag.Page == "MemberPortal")
@@ -33,19 +33,19 @@
                                 <div class="icon-group d-flex align-items-center">
                                     <a class="navbar-brand" asp-area="" asp-controller="" asp-action=""><span class="icon" style="margin-right:30px;">❤️</span></a>  <!-- Favorite -->
                                     <a class="navbar-brand" asp-area="" asp-controller="" asp-action=""><span class="icon" style="margin-right:10px;">🛒</span></a>  <!-- Shopping Cart -->
-                                    @if(ViewBag.Account == "Guest")
+                                    @if (ViewBag.Account == "Guest")
                                     {
                                         <a class="navbar-brand" asp-area="" asp-controller="Member" asp-action="MemberPortal"><span class="icon">👤 Log in | Register </span></a>  <!-- User Account -->
                                     }
                                     @if (ViewBag.Account == "Member")
                                     {
                                         @* <a class="navbar-brand" asp-area="" asp-controller="Member" asp-action="MemberPortal"><span class="icon">👤 My Account </span></a>  <!-- User Account --> *@
-                                        <ul >
+                                        <ul>
                                             <li>
-                                                <a ><span class="icon">👤 My Account </span></a>
-                                                <ul >
+                                                <a><span class="icon">👤 My Account </span></a>
+                                                <ul>
                                                     <li><a>My Profile</a></li>
-                                                    <li ><a >Orders</a></li>
+                                                    <li><a>Orders</a></li>
                                                 </ul>
                                             </li>
                                         </ul>
@@ -65,7 +65,7 @@
                         </ul> *@
                     </div>
                 </div>
-                
+
             </div>
         </nav>
     </header>
@@ -87,111 +87,3 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
-    *@
-
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Header Layout">
-    <title>Game Store Header</title>
-    <!-- Bootstrap CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        /* Custom Header Styling */
-        .custom-header {
-            background-color: #f8f9fa; /* Light grey background */
-            border-bottom: 1px solid #dee2e6; /* Grey border at the bottom */
-            padding: 15px 20px;
-        }
-
-        .logo {
-            font-weight: bold;
-            font-size: 1.5rem;
-            color: #343a40; /* Dark grey color */
-        }
-
-        .search-bar {
-            width: 60%;
-            max-width: 500px;
-        }
-
-        .search-bar input {
-            border-radius: 25px;
-            border: 1px solid #ced4da; /* Light grey border */
-            padding-left: 45px; /* Space for the search icon */
-        }
-
-        .search-bar input::placeholder {
-            color: #6c757d; /* Placeholder text color */
-        }
-
-        .icon-group .icon {
-            font-size: 1.2rem;
-            color: #343a40; /* Dark grey color */
-            margin: 0 15px;
-        }
-
-        .language-selector {
-            margin-right: 20px;
-            font-size: 0.9rem;
-        }
-
-        /* Navigation Bar */
-        .nav-bar {
-            background-color: #e9ecef; /* Light grey */
-            padding: 10px 20px;
-        }
-
-        .nav-link {
-            color: #343a40; /* Dark grey */
-            font-weight: 500;
-            margin-right: 20px;
-        }
-
-        .nav-link:hover {
-            color: #007bff; /* Light blue on hover */
-        }
-    </style>
-</head>
-
-<body>
-    <!-- Header Section -->
-    <header class="custom-header d-flex align-items-center justify-content-between">
-        <!-- Logo Section -->
-        <div class="logo">
-             <img src="~/Imgs/TeamLogo.png" alt="description of your image" class="header" height="60px" >
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">InsightApp</a>
-        </div>
-
-     
-
-        <!-- Right Icons and Links -->
-        <div class="d-flex align-items-center">
-            <!-- Language Selector -->
-            <div class="language-selector">
-                <span>English EU | CAD</span>
-            </div>
-
-            <!-- Icons Group -->
-            <div class="icon-group d-flex align-items-center">
-                <span class="icon">❤️</span> <!-- Favorite -->
-                <span class="icon">🛒</span> <!-- Shopping Cart -->
-                <span class="icon">👤 Log in | Register</span> <!-- User Account -->
-            </div>
-        </div>
-    </header>
-
-
-    <div class="container">
-        @RenderBody() <!-- This is where the child views will be rendered -->
-    </div>
-
-    <!-- Bootstrap JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-
-</html>
- 
