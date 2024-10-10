@@ -11,7 +11,7 @@
         "projectName": "InsightApp",
         "projectPath": "C:\\Users\\spenc\\source\\repos\\MSEnterpriseG4\\InsightApp\\InsightApp\\InsightApp.csproj",
         "packagesPath": "C:\\Users\\spenc\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\spenc\\Source\\Repos\\MSEnterpriseG4\\InsightApp\\InsightApp\\obj\\",
+        "outputPath": "C:\\Users\\spenc\\source\\repos\\MSEnterpriseG4\\InsightApp\\InsightApp\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
