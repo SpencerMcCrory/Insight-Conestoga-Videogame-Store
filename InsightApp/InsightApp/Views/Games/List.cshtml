@@ -61,9 +61,11 @@
                     <tr>
                         <td> <a asp-controller="Games" asp-action="ViewEditGame" asp-route-id="@g.GameId">@g.GameName</a></td>
                         <td class="itemsPage"> @g.Categories[0]</td>
-                        <td class="itemsPage"> @(g.GamePrice.HasValue ? $"${g.GamePrice.Value:F2}" : "FREE")</td>
+                        <td class="itemsPage"> 
+                            @(g.GamePrice.HasValue && g.GamePrice.Value > 0 ? $"${g.GamePrice.Value:F2}" : "FREE")
+                        </td>
                         <td class="itemsPage">
-                            <a asp-controller="Games" asp-action="ViewEditGame" asp-route-id="@g.GameId">Edit</a>
+                            <a asp-controller="Games" asp-action="ViewEditGame" asp-route-id="@g.GameId" class="btn btn-primary">Edit</a>
                             <span class="mx-1">|</span>
                             <form asp-action="Delete" asp-route-id="@g.GameId" method="post" class="d-inline">
                                 <button type="submit" class="btn btn-danger delete-link" data-name="@g.GameName">

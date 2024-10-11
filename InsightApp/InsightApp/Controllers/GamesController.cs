@@ -106,14 +106,14 @@ namespace InsightApp.Controllers
         [HttpGet("Games/New")]
         public async Task<IActionResult> AddNewGame()
         {
-            // Call CreateOrEdit with null to indicate a new game
+            // Call EditGame with null to indicate a new game
             return await EditGame(null);
         }
 
         [HttpGet("Edit/{id}")]
         public async Task<IActionResult> ViewEditGame(int id)
         {
-            // Call CreateOrEdit with null to indicate a new game
+            // Call EditGame with null to indicate a new game
             return await EditGame(id);
         }
 
@@ -169,10 +169,25 @@ namespace InsightApp.Controllers
             viewModel.Categories = await _SVGSDbContext.GameCategories.ToListAsync();
             viewModel.Languages = await _SVGSDbContext.LanguageTables.ToListAsync();
             viewModel.Platforms = await _SVGSDbContext.GamePlatforms.ToListAsync();
+
+            // Manually validate that at least one item is selected for each
+            if (viewModel.SelectedCategoryIds == null || !viewModel.SelectedCategoryIds.Any())
+            {
+                ModelState.AddModelError("SelectedCategoryIds", "Please select at least one category.");
+            }
+            if (viewModel.SelectedLanguageIds == null || !viewModel.SelectedLanguageIds.Any())
+            {
+                ModelState.AddModelError("SelectedLanguageIds", "Please select at least one language.");
+            }
+            if (viewModel.SelectedPlatformIds == null || !viewModel.SelectedPlatformIds.Any())
+            {
+                ModelState.AddModelError("SelectedPlatformIds", "Please select at least one platform.");
+            }
+
             // Check if the model state is valid
             if (!ModelState.IsValid)
             {
-                // Reload dropdown data if the form submission is invalid
+                // output errors to console of modelstate
                 foreach (var state in ModelState)
                 {
                     foreach (var error in state.Value.Errors)
@@ -181,7 +196,23 @@ namespace InsightApp.Controllers
                     }
                 }
 
+                ViewBag.Title = viewModel.Game.GameId == 0 ? "Add New Game" : "Save Changes";
+
                 return View("Edit", viewModel);
+            }
+
+            // Output all form data to diagnose
+            foreach (var key in Request.Form.Keys)
+            {
+                Console.WriteLine($"Form Key: {key}, Value: {Request.Form[key]}");
+            }
+
+            // Manually bind the radio button value to the Game.PhysicalAvailable property
+            if (Request.Form.ContainsKey("Game.PhysicalAvailable"))
+            {
+                // Parse the value from the form submission
+                string physicalAvailableValue = Request.Form["Game.PhysicalAvailable"];
+                viewModel.Game.PhysicalAvailable = physicalAvailableValue == "true";
             }
 
             // Check if this is a new game (GameId is 0 or not set)
@@ -283,80 +314,59 @@ namespace InsightApp.Controllers
             await _SVGSDbContext.SaveChangesAsync();
         }
 
-        // POST: Games/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("GameId,GameName,Details,Price,PhysicalAvailable,IsDeleted")] Game game)
-        {
-            if (ModelState.IsValid)
-            {
-                _SVGSDbContext.Add(game);
-                await _SVGSDbContext.SaveChangesAsync();
-                return RedirectToAction(nameof(Index));
-            }
-            return View(game);
-        }
+        //---------------------------------------Hard deleting a game from database---------------------------------
+        //[HttpGet("Games/Delete/{id}")]
+        //public async Task<IActionResult> HardDeleteConfirmed(int id)
+        //{
+        //    //----This is the hard delete version
+        //    // Find the game entity using its ID
+        //    var game = await _SVGSDbContext.Games
+        //        .Include(g => g.GameDetailsCategories)
+        //        .Include(g => g.GameDetailsLanguages)
+        //        .Include(g => g.GameDetailsPlatforms)
+        //        .FirstOrDefaultAsync(g => g.GameId == id);
 
-        // GET: Games/Edit/5
-        public async Task<IActionResult> Edit(int? id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
+        //    if (game == null)
+        //    {
+        //        return NotFound();
+        //    }
 
-            var game = await _SVGSDbContext.Games.FindAsync(id);
-            if (game == null)
-            {
-                return NotFound();
-            }
-            return View(game);
-        }
+        //    // Remove related GameDetailsCategory entries
+        //    if (game.GameDetailsCategories != null && game.GameDetailsCategories.Any())
+        //    {
+        //        _SVGSDbContext.GameDetailsCategories.RemoveRange(game.GameDetailsCategories);
+        //    }
 
-        // POST: Games/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("GameId,GameName,Details,Price,PhysicalAvailable,IsDeleted")] Game game)
-        {
-            if (id != game.GameId)
-            {
-                return NotFound();
-            }
+        //    // Remove related GameDetailsLanguage entries
+        //    if (game.GameDetailsLanguages != null && game.GameDetailsLanguages.Any())
+        //    {
+        //        _SVGSDbContext.GameDetailsLanguages.RemoveRange(game.GameDetailsLanguages);
+        //    }
 
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _SVGSDbContext.Update(game);
-                    await _SVGSDbContext.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!GameExists(game.GameId))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            return View(game);
-        }
+        //    // Remove related GameDetailsPlatform entries
+        //    if (game.GameDetailsPlatforms != null && game.GameDetailsPlatforms.Any())
+        //    {
+        //        _SVGSDbContext.GameDetailsPlatforms.RemoveRange(game.GameDetailsPlatforms);
+        //    }
 
-  
+        //    // Finally, remove the game entity itself
+        //    _SVGSDbContext.Games.Remove(game);
 
-        // POST: Games/Delete/5
+        //    // Save changes to the database
+        //    await _SVGSDbContext.SaveChangesAsync();
+
+        //    // Redirect to the list of games after deletion
+        //    return RedirectToAction(nameof(List));
+
+        //}
+
+        // POST: soft deleting game
         [HttpPost("Games/Delete/{id}"), ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
+
+            //-------This is the soft delete version------------------------
             // Find the game entity using its ID
             var game = await _SVGSDbContext.Games
                 .Include(g => g.GameDetailsCategories)
@@ -369,31 +379,16 @@ namespace InsightApp.Controllers
                 return NotFound();
             }
 
-            // Remove related GameDetailsCategory entries
-            if (game.GameDetailsCategories != null && game.GameDetailsCategories.Any())
-            {
-                _SVGSDbContext.GameDetailsCategories.RemoveRange(game.GameDetailsCategories);
-            }
+            // Instead of deleting, mark the game as soft-deleted
+            game.IsDeleted = true;
 
-            // Remove related GameDetailsLanguage entries
-            if (game.GameDetailsLanguages != null && game.GameDetailsLanguages.Any())
-            {
-                _SVGSDbContext.GameDetailsLanguages.RemoveRange(game.GameDetailsLanguages);
-            }
-
-            // Remove related GameDetailsPlatform entries
-            if (game.GameDetailsPlatforms != null && game.GameDetailsPlatforms.Any())
-            {
-                _SVGSDbContext.GameDetailsPlatforms.RemoveRange(game.GameDetailsPlatforms);
-            }
-
-            // Finally, remove the game entity itself
-            _SVGSDbContext.Games.Remove(game);
+            // Update the game entity in the database context
+            _SVGSDbContext.Games.Update(game);
 
             // Save changes to the database
             await _SVGSDbContext.SaveChangesAsync();
 
-            // Redirect to the list of games after deletion
+            // Redirect to the list of games after soft deletion
             return RedirectToAction(nameof(List));
         }
 

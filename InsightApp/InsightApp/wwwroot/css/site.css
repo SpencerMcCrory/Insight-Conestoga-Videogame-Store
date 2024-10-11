@@ -60,6 +60,13 @@ button.pageForm {
     margin-top: 40px;
     margin-left: 10px;
 }
+button.pageFormGame {
+    width: 15%;
+    color: white;
+    background-color: #50C878;
+    margin-top: 40px;
+    margin-left: 10px;
+}
 button.viewComponent {
     width: 30%;
     color: white;
@@ -89,7 +96,12 @@ a.pageForm {
     margin-top: 40px;
     margin-left: 10px;
 }
-
+a.pageFormGame {
+    width: 15%;
+    color: #50C878;
+    margin-top: 40px;
+    margin-left: 10px;
+}
 a.detailsPage {
     width: 30%;
     color: rgb(80, 140, 155);
