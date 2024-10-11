@@ -89,15 +89,8 @@ namespace InsightApp.Controllers
                 //return NotFound();----------------------------temporary fix
                 return View();
             }
-
-            var game = await _SVGSDbContext.Games
-                .FirstOrDefaultAsync(m => m.GameId == id);
-            if (game == null)
-            {
-                return NotFound();
-            }
-
-            return View(game);
+            ViewBag.Title = "Game Details";
+            return await EditGame(id);
         }
 
 
@@ -124,6 +117,8 @@ namespace InsightApp.Controllers
             // Create a new view model to pass to the view
             var viewModel = new EditGameViewModel();
 
+            string returnView = "";
+
             if (id == null)
             {
                 // This means we're adding a new game
@@ -132,6 +127,7 @@ namespace InsightApp.Controllers
                 viewModel.SelectedLanguageIds = new List<int?>();
                 viewModel.SelectedPlatformIds = new List<int?>();
                 ViewBag.Title = "Add New Game";
+                returnView = "Edit";
             }
             else
             {
@@ -151,15 +147,44 @@ namespace InsightApp.Controllers
                 viewModel.SelectedCategoryIds = viewModel.Game.GameDetailsCategories.Select(gdc => gdc.CategoryId).ToList();
                 viewModel.SelectedLanguageIds = viewModel.Game.GameDetailsLanguages.Select(gdl => gdl.LanguageId).ToList();
                 viewModel.SelectedPlatformIds = viewModel.Game.GameDetailsPlatforms.Select(gdp => gdp.PlatformId).ToList();
-                ViewBag.Title = "Save Changes";
+                if(ViewBag.Title != "Game Details")
+                {
+                    ViewBag.Title = "Save Changes";
+                    returnView = "Edit";
+                }
+                else
+                {
+                    returnView = "Details";
+                }
+                
             }
 
-            // Load the dropdown data for categories, languages, and platforms
-            viewModel.Categories = await _SVGSDbContext.GameCategories.ToListAsync();
-            viewModel.Languages = await _SVGSDbContext.LanguageTables.ToListAsync();
-            viewModel.Platforms = await _SVGSDbContext.GamePlatforms.ToListAsync();
+            if (returnView == "Edit")
+            {
+                // Load the checkbox data for categories, languages, and platforms
+                viewModel.Categories = await _SVGSDbContext.GameCategories.ToListAsync();
+                viewModel.Languages = await _SVGSDbContext.LanguageTables.ToListAsync();
+                viewModel.Platforms = await _SVGSDbContext.GamePlatforms.ToListAsync();
+            }
+            else
+            {
+                // Load only the selected categories, languages, and platforms based on selected IDs
+                viewModel.Categories = await _SVGSDbContext.GameCategories
+                                            .Where(c => viewModel.SelectedCategoryIds.Contains(c.CategoryId))
+                                            .ToListAsync();
 
-            return View("Edit", viewModel); // Use a shared view called "Edit"
+                viewModel.Languages = await _SVGSDbContext.LanguageTables
+                                            .Where(l => viewModel.SelectedLanguageIds.Contains(l.LanguageId))
+                                            .ToListAsync();
+
+                viewModel.Platforms = await _SVGSDbContext.GamePlatforms
+                                            .Where(p => viewModel.SelectedPlatformIds.Contains(p.PlatformId))
+                                            .ToListAsync();
+                ViewBag.ImgPath = "Imgs/Games/" + viewModel.Game.GameName.ToString() +".jpg";
+            }
+            
+
+            return View(returnView, viewModel); // return view is either returning edit view or details view
         }
 
         [HttpPost]
