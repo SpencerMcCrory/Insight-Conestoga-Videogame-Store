@@ -1,7 +1,5 @@
 using InsightApp.Entities;
 using Microsoft.EntityFrameworkCore;
-//using InsightApp.Areas.Identity.Data;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using AspNetCore.ReCaptcha;
 using InsightApp.Services;
