@@ -115,11 +115,17 @@ namespace InsightApp.Areas.Identity.Pages.Account
                 // This doesn't count login failures towards account lockout
                 // To enable password failures to trigger account lockout, set lockoutOnFailure: true
                 Entities.Account userAccount = await _userManager.FindByEmailAsync(Input.Email);
+                if (userAccount == null)
+                {
+                    _logger.LogInformation("User account not found");
+                    ModelState.AddModelError(string.Empty, "Account not found. Please sign up or retry with another account.");
+                    return Page();
+                }
                 var result = await _signInManager.PasswordSignInAsync(userAccount.UserName, Input.Password, Input.RememberMe, lockoutOnFailure: true);
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User logged in.");
-                    return LocalRedirect(returnUrl);
+                    return LocalRedirect("~/Member/MemberPortal");
                 }
                 if (result.RequiresTwoFactor)
                 {

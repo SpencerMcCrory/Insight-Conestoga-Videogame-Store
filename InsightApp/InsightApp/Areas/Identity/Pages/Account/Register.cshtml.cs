@@ -30,13 +30,15 @@ namespace InsightApp.Areas.Identity.Pages.Account
         private readonly IUserEmailStore<Entities.Account> _emailStore;
         private readonly ILogger<RegisterModel> _logger;
         private readonly IEmailSender _emailSender;
+        private readonly InsightUpdateCvgs2Context _insightUpdateCvgs2Context;
 
         public RegisterModel(
             UserManager<Entities.Account> userManager,
             IUserStore<Entities.Account> userStore,
             SignInManager<Entities.Account> signInManager,
             ILogger<RegisterModel> logger,
-            IEmailSender emailSender)
+            IEmailSender emailSender,
+            InsightUpdateCvgs2Context dbContext)
         {
             _userManager = userManager;
             _userStore = userStore;
@@ -44,6 +46,7 @@ namespace InsightApp.Areas.Identity.Pages.Account
             _signInManager = signInManager;
             _logger = logger;
             _emailSender = emailSender;
+            _insightUpdateCvgs2Context = dbContext;
         }
 
         /// <summary>
@@ -127,7 +130,13 @@ namespace InsightApp.Areas.Identity.Pages.Account
                 {
                     _logger.LogInformation("User created a new account with password.");
 
-                    var userId = await _userManager.GetUserIdAsync(user);
+                    string userId = await _userManager.GetUserIdAsync(user);
+                    Member newMember = new Member
+                    {
+                        AccountId = new Guid(userId)
+                    };
+                    _insightUpdateCvgs2Context.Members.Add(newMember);
+                    await _insightUpdateCvgs2Context.SaveChangesAsync();
                     var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
                     code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
                     var callbackUrl = Url.Page(
@@ -172,6 +181,20 @@ namespace InsightApp.Areas.Identity.Pages.Account
                     $"override the register page in /Areas/Identity/Pages/Account/Register.cshtml");
             }
         }
+        
+        //private Entities.Member CreateMember()
+        //{
+        //    try
+        //    {
+        //        return Activator.CreateInstance<Entities.Member>();
+        //    }
+        //    catch
+        //    {
+        //        throw new InvalidOperationException($"Can't create an instance of '{nameof(Entities.Member)}'. " +
+        //            $"Ensure that '{nameof(Entities.Member)}' is not an abstract class and has a parameterless constructor, or alternatively " +
+        //            $"override the register page in /Areas/Identity/Pages/Account/Register.cshtml");
+        //    }
+        //}
 
         private IUserEmailStore<Entities.Account> GetEmailStore()
         {
