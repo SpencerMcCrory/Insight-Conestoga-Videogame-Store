@@ -180,7 +180,16 @@ namespace InsightApp.Controllers
                 viewModel.Platforms = await _SVGSDbContext.GamePlatforms
                                             .Where(p => viewModel.SelectedPlatformIds.Contains(p.PlatformId))
                                             .ToListAsync();
-                ViewBag.ImgPath = "Imgs/Games/" + viewModel.Game.GameName.ToString() +".jpg";
+                string imagePath = "";
+
+                if (!System.IO.File.Exists(imagePath))
+                {
+                    ViewBag.ImgPath = "https://via.placeholder.com/440x530";  // Path to your placeholder image
+                }
+                else
+                {
+                    ViewBag.ImgPath = "~/Imgs/Games/" + viewModel.Game.GameName.ToString() + ".jpg";
+                }
             }
             
 
