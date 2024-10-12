@@ -184,7 +184,7 @@ namespace InsightApp.Controllers
 
                 if (!System.IO.File.Exists(imagePath))
                 {
-                    ViewBag.ImgPath = "https://via.placeholder.com/440x530";  // Path to your placeholder image
+                    ViewBag.ImgPath = "Imgs/Games/placeholder440x530.jpg";  // Path to your placeholder image
                 }
                 else
                 {
