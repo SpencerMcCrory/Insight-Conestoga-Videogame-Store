@@ -503,3 +503,7 @@ $RECYCLE.BIN/
 
 # Vim temporary swap files
 *.swp
+/InsightApp/InsightApp/obj/project.nuget.cache
+/InsightApp/InsightApp/obj/InsightApp.csproj.nuget.dgspec.json
+/InsightApp/InsightApp/obj/Debug/net8.0/InsightApp.AssemblyInfoInputs.cache
+/InsightApp/InsightApp/obj/Debug/net8.0/InsightApp.AssemblyInfo.cs
