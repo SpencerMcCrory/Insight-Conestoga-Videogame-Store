@@ -21,54 +21,100 @@ INSERT INTO EventType VALUES ('On-Site');
 INSERT INTO LanguageTable VALUES ('English');
 INSERT INTO LanguageTable VALUES ('French');
 
--- Account table
---INSERT INTO Account (EmailAddress, UserPassword, AccountType) VALUES ('admin_acc@gmail.com', 'admin123', 'ADMIN');
---INSERT INTO Account (EmailAddress, UserPassword, AccountType) VALUES ('member1@gmail.com', 'member123', 'MEMBER');
---INSERT INTO Account (EmailAddress, UserPassword, AccountType) VALUES ('member2@gmail.com', 'member123', 'MEMBER');
---INSERT INTO Account (EmailAddress, UserPassword, AccountType) VALUES ('member3@gmail.com', 'member123', 'MEMBER');
---INSERT INTO Account (EmailAddress, UserPassword, AccountType) VALUES ('member4@gmail.com', 'member123', 'MEMBER');
---INSERT INTO Account (EmailAddress, UserPassword, AccountType) VALUES ('member5@gmail.com', 'member123', 'MEMBER');
 
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (1,'Salma123','member5@gmail.com', 1,'123-123-1234', 1, 0,0,0);
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (2,'SalmaEssam','salma@gmail.com', 1,'123-123-1234', 1, 0,0,0);
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (3,'Ali123','ali@gmail.com', 1,'123-123-1234', 1, 0,0,0);
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (4,'Omar123','omar@gmail.com', 1,'123-123-1234', 1, 0,0,0);
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (5,'Aya123','aya@gmail.com', 1,'123-123-1234', 1, 0,0,0);
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (6,'Hazem123','hazem@gmail.com', 1,'123-123-1234', 1, 0,0,0);
-
-
--- GameEvent table
-INSERT INTO GameEvent (EventName, Details, StartDate, StartTime, EndTime, EvTypeId, EventLink) VALUES 
-('KW GamesCom', 'KW GamesCom details', '2024-08-30', '13:00', '14:00', 1, 'https://www.example.com/events/event1');
-INSERT INTO GameEvent (EventName, Details, StartDate, StartTime, EndTime, EvTypeId, EventLink) VALUES 
-('Tokyo Game Show', 'Tokyo Game Show details', '2024-12-30', '14:00', '16:00', 1, 'https://www.example.com/events/event2');
-INSERT INTO GameEvent (EventName, Details, StartDate, StartTime, EndTime, EvTypeId, EventLink) VALUES 
-('Astronomical Showdown', 'Astronomical Showdown details', '2024-05-30', '15:00', '17:00', 1, 'https://www.example.com/events/event3');
-INSERT INTO GameEvent (EventName, Details, StartDate, StartTime, EndTime, EvTypeId, EventLink) VALUES 
-('Collision Soundwave', 'Collision Soundwave details', '2024-01-30', '14:30', '16:30', 1, 'https://www.example.com/events/event4');
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount)
+VALUES ('A80643A1-5F2D-4177-B8DE-A5737CE5022D', 'AdJohn', 'ADJOHN', 'adamjohn@insight.com', 'ADAMJOHN@INSIGHT.COM', 1, '555-555-5555', 1, 0,1,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
+VALUES ('76C5E2D4-63D2-490E-9D7C-96BC2F4E4D86','Salma123', 'SALMA123','salma123@mailinator.com', 'SALMA123@MAILINATOR.COM', 1,'123-123-1234', 1, 0,1,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
+VALUES ('10151E0B-4CBF-40B5-BE75-AD12F1089E53','SalmaEssam', 'SALMAESSAM','salma@mailinator.com', 'SALMA@MAILINATOR.COM', 1,'123-123-1234', 1, 0,1,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
+VALUES ('6579F377-9CB8-4F31-9A13-81B8F32B852D','Ali123', 'ALI123','ali@mailinator.com', 'ALI@MAILINATOR.COM', 1,'123-123-1234', 1, 0,1,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
+VALUES ('49F32152-3DAA-4566-90E4-77BA6BF889EE','Omar123', 'OMAR123','omar@mailinator.com', 'OMAR@MAILINATOR.COM', 1,'123-123-1234', 1, 0,1,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
+VALUES ('AA9A0D96-67CC-488E-9CA6-DE64FFE6997C','Aya123', 'AYA123','aya@mailinator.com', 'AYA@MAILINATOR.COM', 1,'123-123-1234', 1, 0,1,0);
 
 
 -- Employee table
 INSERT INTO Employee (FirstName, LastName, AccountId) VALUES 
-('Adam', 'John', 1);
+('Adam', 'John', 'A80643A1-5F2D-4177-B8DE-A5737CE5022D');
 
 -- Member table
 INSERT INTO Member (FirstName, LastName, DisplayName,Gender,AccountId) VALUES 
-('Salma', 'Essam','Salma Essam' ,'Female',2);
+('Salma', 'Essam','Salma Essam' ,'Female','76C5E2D4-63D2-490E-9D7C-96BC2F4E4D86');
 INSERT INTO Member (FirstName, LastName, DisplayName, Gender,AccountId)VALUES 
-('Ali', 'Mher','Ali Maher', 'Male',3);
+('Ali', 'Mher','Ali Maher', 'Male','10151E0B-4CBF-40B5-BE75-AD12F1089E53');
 INSERT INTO Member (FirstName, LastName, DisplayName, Gender,AccountId) VALUES 
-('Omar', 'Karim','Omar Karim', 'Male',4);
+('Omar', 'Karim','Omar Karim', 'Male','6579F377-9CB8-4F31-9A13-81B8F32B852D');
 INSERT INTO Member (FirstName, LastName, DisplayName, Gender,AccountId) VALUES 
-('Aya', 'Khalid','Aya Khalid', 'Female',5);
+('Aya', 'Khalid','Aya Khalid', 'Female','49F32152-3DAA-4566-90E4-77BA6BF889EE');
 INSERT INTO Member (FirstName, LastName, DisplayName, Gender,AccountId) VALUES 
-('Hazem', 'Tarek','Hazem Tarek', 'Male',6);
+('Hazem', 'Tarek','Hazem Tarek', 'Male','AA9A0D96-67CC-488E-9CA6-DE64FFE6997C');
+
+
+
+--Address Table
+INSERT INTO AddressTable (StreetNumber, StreetName
+      , PostalCode , City , Province , Country) 
+	VALUES ('123','King Street','N2J 5T5','Waterloo','Ontario','canada'); -- Address for an onSite Event
+
+
+INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
+      , PostalCode , City , Province , Country , IsShipping) 
+	VALUES (1,'123','King Street','1A','N2J 5T5','Waterloo','Ontario','canada',0);
+INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
+      , PostalCode , City , Province , Country , IsShipping
+      ,DelivaryInstructions) 
+	VALUES (1,'123','King Street','1A','N2J 5T5','Waterloo','Ontario','canada',1,'My Delivary Instructions');
+
+
+INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
+      , PostalCode , City , Province , Country , IsShipping) 
+	VALUES (2,'222','Weber Street','2B','N2K 5Y9','Waterloo','Ontario','canada',0);
+INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
+      , PostalCode , City , Province , Country , IsShipping
+      ,DelivaryInstructions) 
+	VALUES (2,'321','Westmount Street','3B','N2S 4R5','Kitchener','Ontario','canada',1,'My Delivary Instructions2');
+
+
+INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
+      , PostalCode , City , Province , Country , IsShipping) 
+	VALUES (3,'333','Alin Street','2B','N2K 5Y9','Toronto','Ontario','canada',0);
+INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
+      , PostalCode , City , Province , Country , IsShipping
+      ,DelivaryInstructions) 
+	VALUES (3,'32','Westmount Street','3B','N2S 4R5','Toronto','Ontario','canada',1,'My Delivary Instructions2');
+
+
+INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
+      , PostalCode , City , Province , Country , IsShipping) 
+	VALUES (4,'15','Bristol Street','1A','N2J 5T5','Waterloo','Ontario','canada',0);
+INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
+      , PostalCode , City , Province , Country , IsShipping
+      ,DelivaryInstructions) 
+	VALUES (4,'15','Bristol Street','1A','N2J 5T5','Waterloo','Ontario','canada',1,'My Delivary Instructions');
+
+
+INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
+      , PostalCode , City , Province , Country , IsShipping) 
+	VALUES (5,'3','Erb Street','1A','N2J 5T5','Waterloo','Ontario','canada',0);
+INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
+      , PostalCode , City , Province , Country , IsShipping
+      ,DelivaryInstructions) 
+	VALUES (5,'3','Erb Street','1A','N2J 5T5','Waterloo','Ontario','canada',1,'My Delivary Instructions');
+
+
+-- GameEvent table
+INSERT INTO GameEvent (EventName, Details, StartDate, StartTime, EndTime, EvTypeId, AddressId) VALUES 
+('KW GamesCom', 'KW GamesCom details', '2025-02-15', '13:00', '14:00', 2, 1); --OnSite Event 
+INSERT INTO GameEvent (EventName, Details, StartDate, StartTime, EndTime, EvTypeId, EventLink) VALUES 
+('Tokyo Game Show', 'Tokyo Game Show details', '2024-12-30', '14:00', '16:00', 1, 'https://www.example.com/events/event2');
+INSERT INTO GameEvent (EventName, Details, StartDate, StartTime, EndTime, EvTypeId, EventLink) VALUES 
+('Astronomical Showdown', 'Astronomical Showdown details', '2025-03-25', '15:00', '17:00', 1, 'https://www.example.com/events/event3');
+INSERT INTO GameEvent (EventName, Details, StartDate, StartTime, EndTime, EvTypeId, EventLink) VALUES 
+('Collision Soundwave', 'Collision Soundwave details', '2024-01-30', '14:30', '16:30', 1, 'https://www.example.com/events/event4');
+
 
 
 -- Game table
@@ -158,58 +204,6 @@ INSERT INTO Friend (MemberId, FriendId) VALUES
 INSERT INTO Friend (MemberId, FriendId) VALUES 
 (3,5);
 
---Address Table
-INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
-      , PostalCode , City , Province , Country , IsShipping) 
-	VALUES (1,'123','King Street','1A','N2J 5T5','Waterloo','Ontario','canada',0);
-
-INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
-      , PostalCode , City , Province , Country , IsShipping
-      ,DelivaryInstructions) 
-	VALUES (1,'123','King Street','1A','N2J 5T5','Waterloo','Ontario','canada',1,'My Delivary Instructions');
-
-
-
-INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
-      , PostalCode , City , Province , Country , IsShipping) 
-	VALUES (2,'222','Weber Street','2B','N2K 5Y9','Waterloo','Ontario','canada',0);
-
-INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
-      , PostalCode , City , Province , Country , IsShipping
-      ,DelivaryInstructions) 
-	VALUES (2,'321','Westmount Street','3B','N2S 4R5','Kitchener','Ontario','canada',1,'My Delivary Instructions2');
-
-
-INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
-      , PostalCode , City , Province , Country , IsShipping) 
-	VALUES (3,'333','Alin Street','2B','N2K 5Y9','Toronto','Ontario','canada',0);
-
-INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
-      , PostalCode , City , Province , Country , IsShipping
-      ,DelivaryInstructions) 
-	VALUES (3,'32','Westmount Street','3B','N2S 4R5','Toronto','Ontario','canada',1,'My Delivary Instructions2');
-
-
-INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
-      , PostalCode , City , Province , Country , IsShipping) 
-	VALUES (4,'15','Bristol Street','1A','N2J 5T5','Waterloo','Ontario','canada',0);
-
-INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
-      , PostalCode , City , Province , Country , IsShipping
-      ,DelivaryInstructions) 
-	VALUES (4,'15','Bristol Street','1A','N2J 5T5','Waterloo','Ontario','canada',1,'My Delivary Instructions');
-
-
-INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
-      , PostalCode , City , Province , Country , IsShipping) 
-	VALUES (5,'3','Erb Street','1A','N2J 5T5','Waterloo','Ontario','canada',0);
-
-INSERT INTO AddressTable (MemberId, StreetNumber, StreetName, Unit
-      , PostalCode , City , Province , Country , IsShipping
-      ,DelivaryInstructions) 
-	VALUES (5,'3','Erb Street','1A','N2J 5T5','Waterloo','Ontario','canada',1,'My Delivary Instructions');
-
-
 --game_details_category table (junction table)
 INSERT INTO GameDetailsCategory (GameId, CategoryId)
 VALUES 
@@ -242,7 +236,33 @@ VALUES
 (4,2),
 (5,8);
 
+--game_details_language table (junction table)
+INSERT INTO GameDetailsLanguage (GameId, LanguageId)
+VALUES 
+(1, 1), -- Super Mario is in English
+(2, 2), -- Sonic Mania is in French
+(2, 1), -- Sonic Mania is in English
+(3, 1), -- Life is Strange is in English
+(4, 1), -- Minecraft is in English
+(5, 2); -- Monopoly is in French
 
+--country table
+INSERT INTO Country VALUES ('Canada');
+
+--Province table
+INSERT INTO Province VALUES ('Alberta');
+INSERT INTO Province VALUES ('British Columbia');
+INSERT INTO Province VALUES ('Manitoba');
+INSERT INTO Province VALUES ('New Brunswick');
+INSERT INTO Province VALUES ('Newfoundland and Labrador');
+INSERT INTO Province VALUES ('Nova Scotia');
+INSERT INTO Province VALUES ('Ontario');
+INSERT INTO Province VALUES ('Prince Edward Island');
+INSERT INTO Province VALUES ('Quebec');
+INSERT INTO Province VALUES ('Saskatchewan');
+INSERT INTO Province VALUES ('Northwest Territories');
+INSERT INTO Province VALUES ('Nunavut');
+INSERT INTO Province VALUES ('Yukon');
 
 /*UPDATE GameEvent SET IsDeleted = 0
 WHERE EventId = 1;*/
