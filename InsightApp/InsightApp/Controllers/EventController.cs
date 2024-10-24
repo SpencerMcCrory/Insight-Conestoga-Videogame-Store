@@ -15,21 +15,8 @@ namespace InsightApp.Controllers
             _SVGSDbContext = sVGSDbContext;
         }
 
-        //[HttpGet("/events")]
-        //public IActionResult GetAllEvents()
-        //{
-        //    //will return only the events that (isDeleted=false)
-        //    var allEvents = _SVGSDbContext.GameEvents
-        //        .Include(e => e.EvType)
-        //        .Include(e => e.Address)
-        //        .Where(e => e.IsDeleted == false)
-        //        .OrderBy(e => e.EventName).ToList();
 
-        //    return View("List", allEvents);
-        //}
-
-
-        [HttpGet("/events")]
+        [HttpGet("AdminPanel/events")]
         public async Task<IActionResult> GetAllEvents(EventListModel eventListModel)
         {
 
@@ -51,7 +38,7 @@ namespace InsightApp.Controllers
                 var allEvents = await _SVGSDbContext.GameEvents
                     .Include(e => e.EvType)
                     .Include(e => e.Address)
-                    .Where(e => e.IsDeleted == false && e.EventName.StartsWith(eventListModel.SearchText))
+                    .Where(e => e.IsDeleted == false && (e.EventName.Contains(eventListModel.SearchText) || e.EvType.EvTypeName.Contains(eventListModel.SearchText)))
                     .OrderBy(e => e.EventName).ToListAsync();
 
                 eventListModel.EventList = allEvents;
@@ -61,14 +48,14 @@ namespace InsightApp.Controllers
         }
 
         
-        [HttpPost("/events/searchResult")]
+        [HttpPost("AdminPanel/events/searchResult")]
         public async Task<IActionResult> GetsearchResultEvents(EventListModel eventListModel)
         {
             return RedirectToAction("GetAllEvents", "Event", new { EventList = eventListModel.EventList, SearchText = eventListModel.SearchText });
         }
 
         
-        [HttpGet("/events/add-request")]
+        [HttpGet("AdminPanel/events/add-request")]
         public async Task<IActionResult> GetAddEventRequest()
         {
             EventViewModel eventViewModel = new EventViewModel()
@@ -81,7 +68,7 @@ namespace InsightApp.Controllers
         }
 
         
-        [HttpPost("/events")]
+        [HttpPost("AdminPanel/events")]
         public async Task<IActionResult> AddNewEvent(EventViewModel eventViewModel)
         {            
             if (ModelState.IsValid)
@@ -103,7 +90,7 @@ namespace InsightApp.Controllers
         }
 
         
-        [HttpGet("/events/{id}")]
+        [HttpGet("AdminPanel/events/{id}")]
         public async Task<IActionResult> GetEventById(int id)
         {
             var gameEvent = await _SVGSDbContext.GameEvents
@@ -122,7 +109,7 @@ namespace InsightApp.Controllers
         }
 
         
-        [HttpGet("/events/{id}/edit-request")]
+        [HttpGet("AdminPanel/events/{id}/edit-request")]
         public async Task<IActionResult> GetEditRequestById(int id)
         {
             var gameEvent = await _SVGSDbContext.GameEvents
@@ -140,7 +127,7 @@ namespace InsightApp.Controllers
         }
 
         
-        [HttpPost("/events/edit-requests")]
+        [HttpPost("AdminPanel/events/edit-requests")]
         public async Task<IActionResult> ProcessEditRequest(EventViewModel eventViewModel)
         {
             if (ModelState.IsValid)
@@ -172,7 +159,7 @@ namespace InsightApp.Controllers
         }
 
         
-        [HttpGet("/events/{id}/delete-requests")]
+        [HttpGet("AdminPanel/events/{id}/delete-requests")]
         public async Task<IActionResult> ProcessDeleteRequest(int id)
         {
             //actually we are not deleting the event record, we only update "isDeleted" to true without saving any changes that happened in the form

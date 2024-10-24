@@ -50,7 +50,7 @@ INSERT INTO Member (FirstName, LastName, DisplayName, Gender,AccountId) VALUES
 INSERT INTO Member (FirstName, LastName, DisplayName, Gender,AccountId) VALUES 
 ('Aya', 'Khalid','Aya Khalid', 'Female','49F32152-3DAA-4566-90E4-77BA6BF889EE');
 INSERT INTO Member (FirstName, LastName, DisplayName, Gender,AccountId) VALUES 
-('Hazem', 'Tarek','Hazem Tarek', 'Male','AA9A0D96-67CC-488E-9CA6-DE64FFE6997C');
+('Hazem', 'Tarek','Hazem Tarek', 'Male',6);
 
 
 
@@ -245,10 +245,36 @@ VALUES
 (3, 1), -- Life is Strange is in English
 (4, 1), -- Minecraft is in English
 (5, 2); -- Monopoly is in French
+--game_details_language table (junction table)
+INSERT INTO GameDetailsLanguage (GameId, LanguageId)
+VALUES 
+(1, 1), -- Super Mario is in English
+(2, 2), -- Sonic Mania is in French
+(2, 1), -- Sonic Mania is in English
+(3, 1), -- Life is Strange is in English
+(4, 1), -- Minecraft is in English
+(5, 2); -- Monopoly is in French
 
 --country table
 INSERT INTO Country VALUES ('Canada');
 
+--country table
+INSERT INTO Country VALUES ('Canada');
+
+--Province table
+INSERT INTO Province VALUES ('Alberta');
+INSERT INTO Province VALUES ('British Columbia');
+INSERT INTO Province VALUES ('Manitoba');
+INSERT INTO Province VALUES ('New Brunswick');
+INSERT INTO Province VALUES ('Newfoundland and Labrador');
+INSERT INTO Province VALUES ('Nova Scotia');
+INSERT INTO Province VALUES ('Ontario');
+INSERT INTO Province VALUES ('Prince Edward Island');
+INSERT INTO Province VALUES ('Quebec');
+INSERT INTO Province VALUES ('Saskatchewan');
+INSERT INTO Province VALUES ('Northwest Territories');
+INSERT INTO Province VALUES ('Nunavut');
+INSERT INTO Province VALUES ('Yukon');
 --Province table
 INSERT INTO Province VALUES ('Alberta');
 INSERT INTO Province VALUES ('British Columbia');

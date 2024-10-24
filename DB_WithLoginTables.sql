@@ -283,3 +283,29 @@ CREATE TABLE Friend ( /* junction table */
 	FOREIGN KEY (MemberId) REFERENCES Member (MemberId),
 	FOREIGN KEY (FriendId) REFERENCES Member (MemberId),
 );
+
+CREATE TABLE Country ( 
+	id INT IDENTITY (1,1) PRIMARY KEY,
+	CountryName VARCHAR (30)
+);
+
+CREATE TABLE Province (
+	id INT IDENTITY(1,1) PRIMARY KEY,
+	ProvinceName VARCHAR (30)
+);
+
+CREATE TABLE Cart ( /* junction table */
+	id INT IDENTITY (1,1) PRIMARY KEY,
+	MemberId INT,
+	GameId INT,
+	FOREIGN KEY (MemberId) REFERENCES Member (MemberId),
+	FOREIGN KEY (GameId) REFERENCES Game (GameId),
+);
+
+CREATE TABLE OwnedGame ( /* junction table */
+	id INT IDENTITY (1,1) PRIMARY KEY,
+	MemberId INT,
+	GameId INT,
+	FOREIGN KEY (MemberId) REFERENCES Member (MemberId),
+	FOREIGN KEY (GameId) REFERENCES Game (GameId),
+);
