@@ -9,6 +9,6 @@ namespace InsightApp.Components
         public AddressTable MemberAddress { get; set; }
         public AddressTable ShippingAddress { get; set; }
         public List<Country>? Countries { get; set; }
-        public List<Province>? Provinces { get; set; }    
+        public List<Province>? Provinces { get; set; }
     }
 }
