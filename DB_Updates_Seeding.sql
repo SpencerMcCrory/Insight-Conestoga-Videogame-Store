@@ -22,8 +22,8 @@ INSERT INTO LanguageTable VALUES ('English');
 INSERT INTO LanguageTable VALUES ('French');
 
 
-INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount)
-VALUES ('A80643A1-5F2D-4177-B8DE-A5737CE5022D', 'AdJohn', 'ADJOHN', 'adamjohn@insight.com', 'ADAMJOHN@INSIGHT.COM', 1, '555-555-5555', 1, 0,1,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, SecurityStamp,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount)
+VALUES ('A80643A1-5F2D-4177-B8DE-A5737CE5022D', 'AdJohn', 'ADJOHN', 'adamjohn@insight.com', 'ADAMJOHN@INSIGHT.COM', 1, 'OZT2HJ7XWAX2NNL5YFKXW2IXCNY7N7B2', '555-555-5555', 1, 0,1,0);
 INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
 VALUES ('76C5E2D4-63D2-490E-9D7C-96BC2F4E4D86','Salma123', 'SALMA123','salma123@mailinator.com', 'SALMA123@MAILINATOR.COM', 1,'123-123-1234', 1, 0,1,0);
 INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 

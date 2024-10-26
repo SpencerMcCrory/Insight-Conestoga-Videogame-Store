@@ -35,7 +35,7 @@ CREATE UNIQUE NONCLUSTERED INDEX UserNameIndex
     ON AspNetUsers(NormalizedUserName ASC) WHERE (NormalizedUserName IS NOT NULL);
 
 CREATE TABLE AspNetRoles (
-    Id               NVARCHAR (450) NOT NULL,
+    Id               UNIQUEIDENTIFIER NOT NULL,
     Name             NVARCHAR (256) NULL,
     NormalizedName   NVARCHAR (256) NULL,
     ConcurrencyStamp NVARCHAR (MAX) NULL,
@@ -44,7 +44,7 @@ CREATE TABLE AspNetRoles (
 
 CREATE TABLE AspNetUserRoles (
     UserId VARCHAR (36) NOT NULL,
-    RoleId NVARCHAR (450) NOT NULL,
+    RoleId UNIQUEIDENTIFIER NOT NULL,
     CONSTRAINT PK_AspNetUserRoles PRIMARY KEY CLUSTERED (UserId ASC, RoleId ASC),
     CONSTRAINT FK_AspNetUserRoles_AspNetRoles_RoleId FOREIGN KEY (RoleId) REFERENCES AspNetRoles (Id) ON DELETE CASCADE,
     CONSTRAINT FK_AspNetUserRoles_AspNetUsers_UserId FOREIGN KEY (UserId) REFERENCES AspNetUsers (Id) ON DELETE CASCADE
@@ -59,13 +59,13 @@ CREATE TABLE AspNetUserLogins (
     CONSTRAINT FK_AspNetUserLogins_AspNetUsers_UserId FOREIGN KEY (UserId) REFERENCES AspNetUsers (Id) ON DELETE CASCADE
 );
 
-CREATE TABLE AspNetUserClaims (
+CREATE TABLE AspNetRoleClaims (
     Id         INT            IDENTITY (1, 1) NOT NULL,
-    UserId     VARCHAR (36) NOT NULL,
+    RoleId     UNIQUEIDENTIFIER NOT NULL,
     ClaimType  NVARCHAR (MAX) NULL,
     ClaimValue NVARCHAR (MAX) NULL,
-    CONSTRAINT PK_AspNetUserClaims PRIMARY KEY CLUSTERED (Id ASC),
-    CONSTRAINT FK_AspNetUserClaims_AspNetUsers_UserId FOREIGN KEY (UserId) REFERENCES AspNetUsers (Id) ON DELETE CASCADE
+    CONSTRAINT PK_AspNetRoleClaims PRIMARY KEY CLUSTERED (Id ASC),
+    CONSTRAINT FK_AspNetRoleClaims_AspNetRoles_RoleId FOREIGN KEY (RoleId) REFERENCES AspNetRoles (Id) ON DELETE CASCADE
 );
 
 CREATE TABLE AspNetRoleClaims (
@@ -85,16 +85,6 @@ CREATE TABLE AspNetUserTokens (
     CONSTRAINT PK_AspNetUserTokens PRIMARY KEY CLUSTERED (UserId ASC, LoginProvider ASC, Name ASC),
     CONSTRAINT FK_AspNetUserTokens_AspNetUsers_UserId FOREIGN KEY (UserId) REFERENCES AspNetUsers (Id) ON DELETE CASCADE
 );
-
-/*
-CREATE TABLE Account (
-	AccountId  INT IDENTITY(1,1) PRIMARY KEY,
-	EmailAddress VARCHAR (50) NOT NULL,
-	UserPassword VARCHAR (100) NOT NULL,
-	AccountType VARCHAR (10) NOT NULL,  /*ADMIN - MEMBER*/
-	AccountBlocked BIT DEFAULT 0
-);
-*/
 
 CREATE TABLE LanguageTable (
 	LanguageId  INT IDENTITY(1,1) PRIMARY KEY,     /*En - Fr*/

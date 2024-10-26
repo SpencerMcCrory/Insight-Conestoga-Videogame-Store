@@ -1,6 +1,7 @@
 ﻿using InsightApp.Components;
 using InsightApp.Entities;
 using InsightApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,6 +9,7 @@ using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Sha
 
 namespace InsightApp.Controllers
 {
+    [Authorize(Roles = "Member")]
     public class MemberController : Controller
     {
         private InsightUpdateCvgs2Context _SVGSDbContext;
