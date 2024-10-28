@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
+using InsightApp.Attributes;
 
 namespace InsightApp.Entities;
 
@@ -19,7 +20,9 @@ public partial class GameEvent
     [Unicode(false)]
     public string Details { get; set; } = null!;
 
-    public DateOnly? StartDate { get; set; }
+    
+    [FutureDate(ErrorMessage = "The Start Date must be in the future.")]
+    public DateOnly? StartDate { get; set; } 
 
     public DateOnly? EndDate { get; set; }
 
@@ -33,7 +36,7 @@ public partial class GameEvent
     [Unicode(false)]
     public string? EventLink { get; set; }
 
-    public bool? IsDeleted { get; set; }
+    public bool IsDeleted { get; set; } = false;
 
     public int? AddressId { get; set; }
 
@@ -47,4 +50,5 @@ public partial class GameEvent
 
     [InverseProperty("Event")]
     public virtual ICollection<MemberEventRegist> MemberEventRegists { get; set; } = new List<MemberEventRegist>();
+
 }
