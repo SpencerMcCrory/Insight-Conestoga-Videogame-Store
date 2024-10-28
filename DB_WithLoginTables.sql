@@ -68,13 +68,13 @@ CREATE TABLE AspNetRoleClaims (
     CONSTRAINT FK_AspNetRoleClaims_AspNetRoles_RoleId FOREIGN KEY (RoleId) REFERENCES AspNetRoles (Id) ON DELETE CASCADE
 );
 
-CREATE TABLE AspNetRoleClaims (
+CREATE TABLE AspNetUserClaims (
     Id         INT            IDENTITY (1, 1) NOT NULL,
-    RoleId     NVARCHAR (450) NOT NULL,
+    UserId     VARCHAR (36) NOT NULL,
     ClaimType  NVARCHAR (MAX) NULL,
     ClaimValue NVARCHAR (MAX) NULL,
-    CONSTRAINT PK_AspNetRoleClaims PRIMARY KEY CLUSTERED (Id ASC),
-    CONSTRAINT FK_AspNetRoleClaims_AspNetRoles_RoleId FOREIGN KEY (RoleId) REFERENCES AspNetRoles (Id) ON DELETE CASCADE
+    CONSTRAINT PK_AspNetUserClaims PRIMARY KEY CLUSTERED (Id ASC),
+    CONSTRAINT FK_AspNetUserClaims_AspNetUsers_UserId FOREIGN KEY (UserId) REFERENCES AspNetUsers (Id) ON DELETE CASCADE
 );
 
 CREATE TABLE AspNetUserTokens (
