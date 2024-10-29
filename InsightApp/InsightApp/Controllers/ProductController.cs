@@ -1,4 +1,5 @@
 ﻿using InsightApp.Entities;
+using InsightApp.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -17,24 +18,22 @@ namespace InsightApp.Controllers
         [HttpGet("Portal/product-details")]
         public async Task<IActionResult> details(int id)
         {
-            
-            
             var game = await _SVGSDbContext.Games
                 .Where(g => g.GameId == id)
-                .Include(g => g.GameDetailsCategories)
-                .Include(g => g.GameDetailsLanguages)
-                .Include(g => g.GameDetailsPlatforms)
+                .Include(g => g.GameDetailsCategories).ThenInclude(c => c.Category)
+                .Include(g => g.GameDetailsLanguages).ThenInclude(l => l.Language)
+                .Include(g => g.GameDetailsPlatforms).ThenInclude(p => p.Platform)
                 .Include(g => g.Reviews)
                 .FirstOrDefaultAsync();
 
             var averageRating = await _SVGSDbContext.GameAverageRatings.Where(g => g.GameId == id).Select(g => g.AverageRating).FirstOrDefaultAsync();
 
-            ProductViewModel productDetailViewModel = new ProductViewModel()
+            ProductDetailsViewModel productDetailViewModel = new ProductDetailsViewModel()
             {
                 ActiveGame = game,
                 AverageRating = averageRating
             };
-            
+
             return View("details", productDetailViewModel);
         }
         

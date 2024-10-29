@@ -2,10 +2,10 @@
 
 namespace InsightApp.Models
 {
-    public class ProductViewModel
+    public class ProductDetailsViewModel
     {
         public Game ActiveGame { get; set; }
-        public double AverageRating { get; set; }
+        public double AverageRating { get; set; } = 0;
         public List<string>? Reviews { get; set; }
     }
 }

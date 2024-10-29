@@ -309,6 +309,7 @@ CREATE TABLE GameRating (
 	FOREIGN KEY (GameId) REFERENCES Game (GameId),
 );
 
+---Create view -------------
 CREATE VIEW GameAverageRating AS
 SELECT GameId, ROUND(AVG(RateValue), 1) AS AverageRating
 FROM  GameRating
