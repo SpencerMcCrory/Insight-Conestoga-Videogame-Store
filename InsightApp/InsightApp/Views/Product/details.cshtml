@@ -1,11 +1,12 @@
-﻿
+﻿@model ProductViewModel
+
 <div class="breadcrumbsPortal">
     <!------Breadcrumb------>
     <nav style="--bs-breadcrumb-divider: '>'; margin-top:10px; font-size:18px; font-weight: bold;" aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a asp-controller="Member" asp-action="MemberPortal">Home</a></li>
-            <li class="breadcrumb-item"><a>Games</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Mario</li>
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="products">Games</a></li>
+            <li class="breadcrumb-item active" aria-current="page"></li>
         </ol>
     </nav>
 </div>
