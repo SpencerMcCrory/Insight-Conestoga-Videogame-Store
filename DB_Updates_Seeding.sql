@@ -22,33 +22,33 @@ INSERT INTO LanguageTable VALUES ('English');
 INSERT INTO LanguageTable VALUES ('French');
 
 
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (1,'Salma123','salma123@mailinator.com', 1,'123-123-1234', 1, 0,0,0);
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (2,'SalmaEssam','salma@mailinator.com', 1,'123-123-1234', 1, 0,0,0);
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (3,'Ali123','ali@mailinator.com', 1,'123-123-1234', 1, 0,0,0);
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (4,'Omar123','omar@mailinator.com', 1,'123-123-1234', 1, 0,0,0);
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (5,'Aya123','aya@mailinator.com', 1,'123-123-1234', 1, 0,0,0);
-INSERT INTO AspNetUsers (id,UserName, Email, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
-VALUES (6,'Hazem123','hazem@mailinator.com', 1,'123-123-1234', 1, 0,0,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed, SecurityStamp,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount)
+VALUES ('A80643A1-5F2D-4177-B8DE-A5737CE5022D', 'AdJohn', 'ADJOHN', 'adamjohn@insight.com', 'ADAMJOHN@INSIGHT.COM', 1, 'OZT2HJ7XWAX2NNL5YFKXW2IXCNY7N7B2', '555-555-5555', 1, 0,1,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
+VALUES ('76C5E2D4-63D2-490E-9D7C-96BC2F4E4D86','Salma123', 'SALMA123','salma123@mailinator.com', 'SALMA123@MAILINATOR.COM', 1,'123-123-1234', 1, 0,1,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
+VALUES ('10151E0B-4CBF-40B5-BE75-AD12F1089E53','SalmaEssam', 'SALMAESSAM','salma@mailinator.com', 'SALMA@MAILINATOR.COM', 1,'123-123-1234', 1, 0,1,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
+VALUES ('6579F377-9CB8-4F31-9A13-81B8F32B852D','Ali123', 'ALI123','ali@mailinator.com', 'ALI@MAILINATOR.COM', 1,'123-123-1234', 1, 0,1,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
+VALUES ('49F32152-3DAA-4566-90E4-77BA6BF889EE','Omar123', 'OMAR123','omar@mailinator.com', 'OMAR@MAILINATOR.COM', 1,'123-123-1234', 1, 0,1,0);
+INSERT INTO AspNetUsers (id,UserName, NormalizedUserName, Email, NormalizedEmail, EmailConfirmed,PhoneNumber,PhoneNumberConfirmed,TwoFactorEnabled,LockoutEnabled,AccessFailedCount) 
+VALUES ('AA9A0D96-67CC-488E-9CA6-DE64FFE6997C','Aya123', 'AYA123','aya@mailinator.com', 'AYA@MAILINATOR.COM', 1,'123-123-1234', 1, 0,1,0);
 
 
 -- Employee table
 INSERT INTO Employee (FirstName, LastName, AccountId) VALUES 
-('Adam', 'John', 1);
+('Adam', 'John', 'A80643A1-5F2D-4177-B8DE-A5737CE5022D');
 
 -- Member table
 INSERT INTO Member (FirstName, LastName, DisplayName,Gender,AccountId) VALUES 
-('Salma', 'Essam','Salma Essam' ,'Female',2);
+('Salma', 'Essam','Salma Essam' ,'Female','76C5E2D4-63D2-490E-9D7C-96BC2F4E4D86');
 INSERT INTO Member (FirstName, LastName, DisplayName, Gender,AccountId)VALUES 
-('Ali', 'Mher','Ali Maher', 'Male',3);
+('Ali', 'Mher','Ali Maher', 'Male','10151E0B-4CBF-40B5-BE75-AD12F1089E53');
 INSERT INTO Member (FirstName, LastName, DisplayName, Gender,AccountId) VALUES 
-('Omar', 'Karim','Omar Karim', 'Male',4);
+('Omar', 'Karim','Omar Karim', 'Male','6579F377-9CB8-4F31-9A13-81B8F32B852D');
 INSERT INTO Member (FirstName, LastName, DisplayName, Gender,AccountId) VALUES 
-('Aya', 'Khalid','Aya Khalid', 'Female',5);
+('Aya', 'Khalid','Aya Khalid', 'Female','49F32152-3DAA-4566-90E4-77BA6BF889EE');
 INSERT INTO Member (FirstName, LastName, DisplayName, Gender,AccountId) VALUES 
 ('Hazem', 'Tarek','Hazem Tarek', 'Male',6);
 
@@ -245,10 +245,36 @@ VALUES
 (3, 1), -- Life is Strange is in English
 (4, 1), -- Minecraft is in English
 (5, 2); -- Monopoly is in French
+--game_details_language table (junction table)
+INSERT INTO GameDetailsLanguage (GameId, LanguageId)
+VALUES 
+(1, 1), -- Super Mario is in English
+(2, 2), -- Sonic Mania is in French
+(2, 1), -- Sonic Mania is in English
+(3, 1), -- Life is Strange is in English
+(4, 1), -- Minecraft is in English
+(5, 2); -- Monopoly is in French
 
 --country table
 INSERT INTO Country VALUES ('Canada');
 
+--country table
+INSERT INTO Country VALUES ('Canada');
+
+--Province table
+INSERT INTO Province VALUES ('Alberta');
+INSERT INTO Province VALUES ('British Columbia');
+INSERT INTO Province VALUES ('Manitoba');
+INSERT INTO Province VALUES ('New Brunswick');
+INSERT INTO Province VALUES ('Newfoundland and Labrador');
+INSERT INTO Province VALUES ('Nova Scotia');
+INSERT INTO Province VALUES ('Ontario');
+INSERT INTO Province VALUES ('Prince Edward Island');
+INSERT INTO Province VALUES ('Quebec');
+INSERT INTO Province VALUES ('Saskatchewan');
+INSERT INTO Province VALUES ('Northwest Territories');
+INSERT INTO Province VALUES ('Nunavut');
+INSERT INTO Province VALUES ('Yukon');
 --Province table
 INSERT INTO Province VALUES ('Alberta');
 INSERT INTO Province VALUES ('British Columbia');

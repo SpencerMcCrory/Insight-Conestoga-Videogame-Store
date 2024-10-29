@@ -23,6 +23,7 @@
         <div class="tab active" data-target="profileTab">Profile</div>
         <div class="tab" data-target="addressTab">Address</div>
         <div class="tab" data-target="prefrencesTab">Prefrences</div>
+        <div class="tab" data-target="passwordTab">Change Password</div>
     </div>
 
     <!-- Tab Contents -->
@@ -58,6 +59,19 @@
                 <div class="card-body">
                     <!-------Preferences view component---------->
                     <vc:member-preferences member-id="@Model.ActiveMember.MemberId" />
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="passwordTab" class="content col-10">
+        <div class=" pageBody container-xl  mt-4">
+            <!-- Password card-->
+            <div class="card mb-4 mb-xl-0">
+                <div class="card-header">Preferences</div>
+                <div class="card-body">
+                    <!-------Password view component---------->
+                    <vc:member-password member-id="@Model.ActiveMember.MemberId" />
 
                 </div>
             </div>

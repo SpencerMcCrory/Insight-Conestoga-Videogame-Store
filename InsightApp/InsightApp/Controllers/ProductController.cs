@@ -1,10 +1,11 @@
 ﻿using InsightApp.Entities;
-using InsightApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace InsightApp.Controllers
 {
+    [Authorize(Roles = "Member")]
     public class ProductController : Controller
     {
         private InsightUpdateCvgs2Context _SVGSDbContext;
