@@ -1,16 +1,29 @@
 ﻿using InsightApp.Components;
 using InsightApp.Entities;
 using InsightApp.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Shared;
 
 namespace InsightApp.Controllers
 {
+    [Authorize(Roles = "Member")]
     public class MemberController : Controller
     {
         private InsightUpdateCvgs2Context _SVGSDbContext;
-        public MemberController(InsightUpdateCvgs2Context sVGSDbContext)
+        private readonly UserManager<Entities.Account> _userManager;
+        private readonly SignInManager<Entities.Account> _signInManager;
+
+
+            
+
+        public MemberController(InsightUpdateCvgs2Context sVGSDbContext, UserManager<Entities.Account> userManager, SignInManager<Entities.Account> signInManager)
         {
             _SVGSDbContext = sVGSDbContext;
+            _userManager = userManager;
+            _signInManager = signInManager;
         }
 
         //-----Portal home page ------------
@@ -119,6 +132,44 @@ namespace InsightApp.Controllers
             }
 
             
+        }
+
+        [HttpPost("Portal/edit-password-requests")]
+        public async Task<IActionResult> EditAccountPassword(MemberPasswordViewModel memberPasswordViewModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                ProfileViewModel profileViewModel = new ProfileViewModel();
+                profileViewModel.ActiveMember = new Member();
+                profileViewModel.ActiveMember.MemberId = _SVGSDbContext.Members.Where(m => m.AccountId == memberPasswordViewModel.AccountId).FirstOrDefaultAsync().Id;
+                return View("Profile", profileViewModel);
+            }
+
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            }
+            var changePasswordResult = await _userManager.ChangePasswordAsync(user, memberPasswordViewModel.OldPassword, memberPasswordViewModel.NewPassword);
+            if (!changePasswordResult.Succeeded)
+            {
+                foreach (var error in changePasswordResult.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                // it's invalid so we simply return the profileViewModel object
+                // to the Edit view again:
+                ProfileViewModel profileViewModel = new ProfileViewModel();
+                profileViewModel.ActiveMember =  _SVGSDbContext.Members.Where(m => m.AccountId == memberPasswordViewModel.AccountId).FirstOrDefault();
+
+                TempData["PasswordModelErrors"] = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToArray();
+                return RedirectToAction("MemberProfile", "Member", new { id = memberPasswordViewModel.MemberId, activeTab = "passwordTab" });
+            }
+
+            await _signInManager.RefreshSignInAsync(user);
+            TempData["LastActionMessage"] = $"The Profile has been updated.";
+            return RedirectToAction("MemberProfile", "Member", new { id = memberPasswordViewModel.MemberId, activeTab = "passwordTab" });
+
         }
 
 

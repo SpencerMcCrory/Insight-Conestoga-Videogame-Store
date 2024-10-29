@@ -18,6 +18,7 @@ using InsightApp.Entities;
 
 namespace InsightApp.Areas.Identity.Pages.Account
 {
+    [AllowAnonymous]
     public class LoginModel : PageModel
     {
         private readonly SignInManager<Entities.Account> _signInManager;
@@ -94,6 +95,14 @@ namespace InsightApp.Areas.Identity.Pages.Account
             if (!string.IsNullOrEmpty(ErrorMessage))
             {
                 ModelState.AddModelError(string.Empty, ErrorMessage);
+            }
+            if (returnUrl != null && returnUrl.Contains("Admin"))
+            {
+                ViewData["LoginType"] = "Admin";
+            }
+            else
+            {
+                ViewData["LoginType"] = "Member";
             }
 
             returnUrl ??= Url.Content("~/");

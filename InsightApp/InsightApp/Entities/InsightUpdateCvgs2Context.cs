@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace InsightApp.Entities;
 
-public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, IdentityRole<Guid>, Guid>
+public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, AccountRole, Guid>
 {
     public InsightUpdateCvgs2Context()
     {

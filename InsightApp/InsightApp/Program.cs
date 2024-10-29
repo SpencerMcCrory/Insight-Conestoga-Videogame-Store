@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using AspNetCore.ReCaptcha;
 using InsightApp.Services;
+using InsightApp.Areas.Identity.Pages.Account;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,16 +22,49 @@ string appPassword = builder.Configuration["EmailServiceConfig:AppPassword"];
 builder.Services.AddTransient<EmailService>();
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 builder.Services.AddDbContext<InsightUpdateCvgs2Context>(options => options.UseSqlServer(connStr));
-builder.Services.AddDefaultIdentity<Account>(options =>
+builder.Services.AddIdentity<Account, AccountRole>(options =>
 {
     options.SignIn.RequireConfirmedAccount = true;
     options.User.RequireUniqueEmail = true;
     options.Lockout.AllowedForNewUsers = true;
     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(3);
     options.Lockout.MaxFailedAccessAttempts = 3;
-}).AddEntityFrameworkStores<InsightUpdateCvgs2Context>();
+}).AddEntityFrameworkStores<InsightUpdateCvgs2Context>().AddDefaultTokenProviders();
+builder.Services.AddTransient<RoleDataSeeder>();
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Identity/Account/Login";
+    options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+    options.LogoutPath = "/Identity/Account/Logout";
+});
+
+builder.Services.AddRazorPages();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var dbContext = services.GetRequiredService<InsightUpdateCvgs2Context>();
+
+    if (dbContext.Database.CanConnect())
+    {
+        try
+        {
+            var roleManager = services.GetRequiredService<RoleManager<AccountRole>>();
+            var userManager = services.GetRequiredService<UserManager<Account>>();
+            var seeder = services.GetRequiredService<RoleDataSeeder>();
+            await seeder.SeedRoleDataAsync(roleManager);
+            await seeder.SeedAdminAccount(roleManager, userManager);
+        }
+        catch (Exception)
+        {
+            throw;
+        }
+    }
+}
+
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -56,6 +91,7 @@ app.MapGet("/", async context =>
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=FirstPage}/{id?}");
+app.MapRazorPages();
 
 app.MapRazorPages();
 
