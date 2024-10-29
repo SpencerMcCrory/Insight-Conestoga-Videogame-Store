@@ -21,9 +21,11 @@ using Microsoft.Extensions.Logging;
 using InsightApp.Entities;
 using AspNetCore.ReCaptcha;
 using System.Security.Cryptography.X509Certificates;
+using System.Drawing.Text;
 
 namespace InsightApp.Areas.Identity.Pages.Account
 {
+    [AllowAnonymous]
     public class RegisterModel : PageModel
     {
         private readonly SignInManager<Entities.Account> _signInManager;
@@ -156,6 +158,7 @@ namespace InsightApp.Areas.Identity.Pages.Account
                         AccountId = new Guid(userId), //<<<<<<<<<<<<<<<to add the AspNetUsers.userId to the Member.AccountId
                         DisplayName = Input.UserName //<<<<<<<<<<<<<<<to add the AspNetUsers.userName to the Member.displayName
                     };
+                    await _userManager.AddToRoleAsync(user, "Member");
                     _insightUpdateCvgs2Context.Members.Add(newMember);
                     await _insightUpdateCvgs2Context.SaveChangesAsync();
 

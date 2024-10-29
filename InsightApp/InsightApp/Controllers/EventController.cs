@@ -1,12 +1,14 @@
 ﻿//using InsightApp.Areas.Identity.Data;
 using InsightApp.Entities;
 using InsightApp.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 
 namespace InsightApp.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class EventController : Controller
     {
         private InsightUpdateCvgs2Context _SVGSDbContext;

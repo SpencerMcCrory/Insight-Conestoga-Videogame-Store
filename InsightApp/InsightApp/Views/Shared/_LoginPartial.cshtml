@@ -11,18 +11,34 @@
 {
 
     string? accountId = User.Identity.IsAuthenticated ? @UserManager.GetUserId(User) : "";
+    Account account = await @UserManager.GetUserAsync(User);
+    Member? currentMember;
+    Employee? currentEmployee;
     int memberId = 0;
-    Member? currentMember = DbContext.Members.FirstOrDefault(m => m.AccountId == new Guid(accountId));
-    memberId = currentMember.MemberId;
 
-    <li id="userProfile" class="nav-item">
-        <a><span class="icon">@UserManager.GetUserName(User)</span></a>
-        <ul>
-            <li><a id="manage" asp-controller="Member" asp-action="MemberProfile" asp-route-id="@memberId" title="Manage">My Profile</a></li>
-            <li><a>My Games</a></li>
-                <li><a>My Events</a></li>
-        </ul>
-    </li>
+    bool accountIsAdmin = await UserManager.IsInRoleAsync(account, "Admin");
+    if (accountIsAdmin)
+    {
+            currentEmployee = DbContext.Employees.FirstOrDefault(e => e.AccountId == new Guid(accountId));
+            <li id="userProfile" class="nav-item">
+                <a><span class="icon">@UserManager.GetUserName(User)</span></a>
+            </li>
+    }
+    else
+    {
+        currentMember = DbContext.Members.FirstOrDefault(m => m.AccountId == new Guid(accountId));
+        memberId = currentMember.MemberId;
+            <li id="userProfile" class="nav-item">
+                <a><span class="icon">@UserManager.GetUserName(User)</span></a>
+                <ul>
+                    <li><a id="manage" asp-controller="Member" asp-action="MemberProfile" asp-route-id="@memberId" title="Manage">My Profile</a></li>
+                    <li><a>My Games</a></li>
+                    <li><a>My Events</a></li>
+                </ul>
+            </li>
+    }
+        
+    
 
     <li class="nav-item" >
         <form id="logoutForm" class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
@@ -32,7 +48,7 @@
 }
 else
 {
-    <li class="nav-item">
+        <li Id="registerLink" class="nav-item" >
         <a class="nav-link text-dark" style="font-weight:bold; font-size:18px;" id="register" asp-area="Identity" asp-page="/Account/Register">Register</a>
     </li>
     <li class="nav-item">
@@ -44,8 +60,10 @@ else
 <!--hide the favIcon & shoppingIcon in in AdminPanel-->
 <script type="text/javascript">
     // JavaScript to check if "AdminPanel" exists in the URL
-    if (window.location.href.includes("AdminPanel") || window.location.href.includes("Home")) {
+    document.addEventListener("DOMContentLoaded", function() {
+        if (window.location.href.includes("AdminPanel") || window.location.href.includes("Home")) {
         const userProfile = document.getElementById('userProfile');
-        userProfile.hidden = true;
-    }
+        //userProfile.hidden = true;
+        }
+    })
 </script>

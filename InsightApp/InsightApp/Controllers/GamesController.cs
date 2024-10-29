@@ -8,12 +8,16 @@ using Microsoft.EntityFrameworkCore;
 using InsightApp.Entities;
 using InsightApp.Models;
 using System.Reflection.Metadata;
+using Microsoft.AspNetCore.Authorization;
 
 namespace InsightApp.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class GamesController : Controller
     {
         private readonly InsightUpdateCvgs2Context _SVGSDbContext;
+        private const string ROLE_ADMIN = "Admin";
+        private const string ROLE_MEMBER = "Member";
 
         public GamesController(InsightUpdateCvgs2Context context)
         {
