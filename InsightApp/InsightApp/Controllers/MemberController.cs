@@ -1,28 +1,44 @@
 ﻿using InsightApp.Components;
 using InsightApp.Entities;
 using InsightApp.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Shared;
 
 namespace InsightApp.Controllers
 {
+    [Authorize(Roles = "Member")]
     public class MemberController : Controller
     {
         private InsightUpdateCvgs2Context _SVGSDbContext;
-        public MemberController(InsightUpdateCvgs2Context sVGSDbContext)
+        private readonly UserManager<Entities.Account> _userManager;
+        private readonly SignInManager<Entities.Account> _signInManager;
+
+
+            
+
+        public MemberController(InsightUpdateCvgs2Context sVGSDbContext, UserManager<Entities.Account> userManager, SignInManager<Entities.Account> signInManager)
         {
             _SVGSDbContext = sVGSDbContext;
+            _userManager = userManager;
+            _signInManager = signInManager;
         }
-        public ActionResult MemberPortal()
+
+        //-----Portal home page ------------
+        [HttpGet("Portal")]
+        public IActionResult MemberPortal()
         {
             ViewBag.Page = "MemberPortal";
             ViewBag.Account = "Member";
             return View("MemberPortal");
         }
-        
-        [HttpGet("/members/{id}")]
-        public async Task<ActionResult> MemberProfile(int id)
+
+
+        //-----Portal My profile ------------
+        [HttpGet("Portal/profile/{id}")]
+        public async Task<ActionResult> MemberProfile(int id , string? activeTab = "profileTab")
         {
             ProfileViewModel profileViewModel = new ProfileViewModel();
             profileViewModel.ActiveMember = new Member();           
@@ -33,7 +49,7 @@ namespace InsightApp.Controllers
             return View("Profile", profileViewModel);
         }
 
-        [HttpPost("/add-edit-address-requests")]
+        [HttpPost("Portal/add-edit-address-requests")]
         public async Task<IActionResult> AddAddressesById(MemberAddressesViewModel memberAddressesViewModel)
         {
             //----Member Address------
@@ -46,7 +62,7 @@ namespace InsightApp.Controllers
 
 
             //if same address checked copy the main properies will be the same
-            if (memberAddressesViewModel.IsAdressesSame == true) 
+            if (memberAddressesViewModel.IsAdressesSame == true)
             {
                 shippingAdr.Unit=memberAdr.Unit;
                 shippingAdr.StreetNumber=memberAdr.StreetNumber;
@@ -85,14 +101,14 @@ namespace InsightApp.Controllers
 
             }
 
-            return RedirectToAction("MemberProfile", "Member", new { id = memberAddressesViewModel.MemberId });
+            return RedirectToAction("MemberProfile", "Member", new { id = memberAddressesViewModel.MemberId, activeTab = "addressTab" });
             
         }
 
-        [HttpPost("/edit-profile-requests")]
+        [HttpPost("Portal/edit-profile-requests")]
         public async Task<IActionResult> EditMemberProfileId( MemberProfileViewModel memberProfileViewModel)
         {
-
+            memberProfileViewModel.ActiveMember.Account = _SVGSDbContext.Accounts.FirstOrDefault(a => a.Id == memberProfileViewModel.ActiveMember.AccountId);
             if (ModelState.IsValid)
             {
 
@@ -102,20 +118,108 @@ namespace InsightApp.Controllers
 
                 TempData["LastActionMessage"] = $"The Profile has been updated.";
 
-                return RedirectToAction("MemberProfile", "Member", new { id = memberProfileViewModel.ActiveMember.MemberId });
+                return RedirectToAction("MemberProfile", "Member", new { id = memberProfileViewModel.ActiveMember.MemberId, activeTab = "profileTab" });
             }
             else
             {
-                // it's invalid so we simply return the memberProfileViewModel object
+                // it's invalid so we simply return the profileViewModel object
                 // to the Edit view again:
+                ProfileViewModel profileViewModel = new ProfileViewModel();
+                profileViewModel.ActiveMember = new Member();
+                profileViewModel.ActiveMember.MemberId = memberProfileViewModel.ActiveMember.MemberId;
 
-                return View("Profile", memberProfileViewModel.ActiveMember.MemberId);
+                return View("Profile", profileViewModel);
             }
 
             
         }
 
+        [HttpPost("Portal/edit-password-requests")]
+        public async Task<IActionResult> EditAccountPassword(MemberPasswordViewModel memberPasswordViewModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                ProfileViewModel profileViewModel = new ProfileViewModel();
+                profileViewModel.ActiveMember = new Member();
+                profileViewModel.ActiveMember.MemberId = _SVGSDbContext.Members.Where(m => m.AccountId == memberPasswordViewModel.AccountId).FirstOrDefaultAsync().Id;
+                return View("Profile", profileViewModel);
+            }
 
-        
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return NotFound($"Unable to load user with ID '{_userManager.GetUserId(User)}'.");
+            }
+            var changePasswordResult = await _userManager.ChangePasswordAsync(user, memberPasswordViewModel.OldPassword, memberPasswordViewModel.NewPassword);
+            if (!changePasswordResult.Succeeded)
+            {
+                foreach (var error in changePasswordResult.Errors)
+                {
+                    ModelState.AddModelError(string.Empty, error.Description);
+                }
+                // it's invalid so we simply return the profileViewModel object
+                // to the Edit view again:
+                ProfileViewModel profileViewModel = new ProfileViewModel();
+                profileViewModel.ActiveMember =  _SVGSDbContext.Members.Where(m => m.AccountId == memberPasswordViewModel.AccountId).FirstOrDefault();
+
+                TempData["PasswordModelErrors"] = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage).ToArray();
+                return RedirectToAction("MemberProfile", "Member", new { id = memberPasswordViewModel.MemberId, activeTab = "passwordTab" });
+            }
+
+            await _signInManager.RefreshSignInAsync(user);
+            TempData["LastActionMessage"] = $"The Profile has been updated.";
+            return RedirectToAction("MemberProfile", "Member", new { id = memberPasswordViewModel.MemberId, activeTab = "passwordTab" });
+
+        }
+
+
+        //-----Portal wishlist ------------
+        [HttpGet("Portal/wish-list")]
+        public IActionResult wishlist()
+        {
+            WishlistViewModel wishlistViewModel = new WishlistViewModel();
+            
+            //Get all item from Wishlist table include Game table ==> wishlistViewModel.WishlistItems  & wishlistViewModel.MemberId
+
+            return View("wishlist", wishlistViewModel);
+        }
+
+        [HttpPost("Portal/wish-list/delete-requests/{gameId}/{memberId}")]
+        public async Task<IActionResult> DeleteWhislistItem(int gameId, int memberId)
+        {
+
+            // from Wishlist table, Delete the record where MemberId=memberId AND  GameId=gameId
+
+            return RedirectToAction("wishlist", "Member");
+
+        }
+
+
+        //-----Portal owned games ------------
+        [HttpGet("Portal/myGames")]
+        public IActionResult OwnedGames()
+        {
+            OwnedGamesViewModel ownedGamesViewModel = new OwnedGamesViewModel();
+
+            //Get all item from OwnedGame table include Game table ==> ownedGamesViewModel.MyGamesItems  & ownedGamesViewModel.MemberId
+
+            return View("OwnedGames", ownedGamesViewModel);
+        }
+
+        [HttpGet("Portal/myGames/id")]
+        public IActionResult MyGame()
+        {
+          
+            return View("MyGame");
+        }
+
+
+        [HttpGet("Portal/NewProfile")]
+        public IActionResult NewProfile()
+        {
+
+            return View("NewProfile");
+        }
+
     }
 }

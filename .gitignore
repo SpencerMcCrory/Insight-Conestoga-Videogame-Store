@@ -11,6 +11,8 @@
 # Miscellaneous
 ##############
 
+*.nuget.g.props
+
 /.vs
 *.bin
 *.obj
