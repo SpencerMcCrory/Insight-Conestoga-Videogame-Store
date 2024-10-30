@@ -21,7 +21,7 @@
     <!-----------------------form------------------------------->
     <div class="formFrame">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        <form asp-action="SaveEditGame" method="post" enctype="application/x-www-form-urlencoded">
+        <form asp-action="SaveEditGame" method="post" enctype="multipart/form-data">
 
             <!-- Game Name -->
             <div class="form-group row" style="margin-bottom:15px;">
@@ -55,6 +55,16 @@
                     <span asp-validation-for="Game.Price" class="text-danger"></span>
 
                      <span style="font-size:small;" class="text-danger">(Price being null or 0 saves game as free)</span>
+                </div>
+            </div>
+
+            <!-- Image Upload Button -->
+            <div class="form-group row" style="margin-bottom:15px;">
+                <div class="col-sm-2">
+                    <label class="lablesForm">Upload Game Image:</label>
+                </div>
+                <div class="col-sm-7">
+                    <input type="file" name="GameImage" class="form-control" accept=".jpg, .jpeg, .png" />
                 </div>
             </div>
 

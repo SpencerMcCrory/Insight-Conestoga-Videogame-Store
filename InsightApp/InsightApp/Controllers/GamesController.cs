@@ -185,16 +185,16 @@ namespace InsightApp.Controllers
                 viewModel.Platforms = await _SVGSDbContext.GamePlatforms
                                             .Where(p => viewModel.SelectedPlatformIds.Contains(p.PlatformId))
                                             .ToListAsync();
-                string imagePath = "wwwroot/Imgs/Games/" + viewModel.Game.GameName.ToString() + ".jpg";
+                //string imagePath = "wwwroot/Imgs/Games/" + viewModel.Game.GameName.ToString() + ".jpg";
 
-                if (!System.IO.File.Exists(imagePath))
-                {
-                    ViewBag.ImgPath = "Imgs/Games/placeholder440x530.jpg";  // Path to your placeholder image
-                }
-                else
-                {
-                    ViewBag.ImgPath = "Imgs/Games/" + viewModel.Game.GameName.ToString() + ".jpg";
-                }
+                //if (!System.IO.File.Exists(imagePath))
+                //{
+                //    ViewBag.ImgPath = "Imgs/Games/placeholder440x530.jpg";  // Path to your placeholder image
+                //}
+                //else
+                //{
+                //    ViewBag.ImgPath = "Imgs/Games/" + viewModel.Game.GameName.ToString() + ".jpg";
+                //}
             }
             
 
@@ -203,7 +203,7 @@ namespace InsightApp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SaveEditGame(EditGameViewModel viewModel)
+        public async Task<IActionResult> SaveEditGame(EditGameViewModel viewModel, IFormFile? GameImage)
         {
             viewModel.Categories = await _SVGSDbContext.GameCategories.ToListAsync();
             viewModel.Languages = await _SVGSDbContext.LanguageTables.ToListAsync();
@@ -252,6 +252,44 @@ namespace InsightApp.Controllers
                 // Parse the value from the form submission
                 string physicalAvailableValue = Request.Form["Game.PhysicalAvailable"];
                 viewModel.Game.PhysicalAvailable = physicalAvailableValue == "true";
+            }
+
+            // Define the target directory path
+            string targetDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Imgs", "Games");
+
+            // Ensure the directory exists
+            if (!Directory.Exists(targetDirectory))
+            {
+                Directory.CreateDirectory(targetDirectory);
+            }
+
+            // Check if a file has been uploaded
+            if (GameImage != null && GameImage.Length > 0)
+            {
+                try
+                {
+                    // Sanitize the game name to remove spaces and special characters
+                    string sanitizedGameName = string.Concat(viewModel.Game.GameName.Split(Path.GetInvalidFileNameChars()));
+
+                    // Create the file name using only the sanitized game name and file extension
+                    string uniqueFileName = $"{sanitizedGameName}{Path.GetExtension(GameImage.FileName)}";
+                    string filePath = Path.Combine(targetDirectory, uniqueFileName);
+
+                    // Save the file to the target directory
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        GameImage.CopyTo(stream);
+                    }
+
+                    // Store the relative path to the image in the model (to save in the database)
+                    viewModel.Game.GameImageLink = $"~/Imgs/Games/{uniqueFileName}";
+                }
+                catch (Exception ex)
+                {
+                    // Log the exception or display an error message
+                    Console.WriteLine($"An error occurred: {ex.Message}");
+                }
+                
             }
 
             // Check if this is a new game (GameId is 0 or not set)
