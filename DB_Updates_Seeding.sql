@@ -374,51 +374,45 @@ INSERT INTO Province VALUES ('Northwest Territories');
 INSERT INTO Province VALUES ('Nunavut');
 INSERT INTO Province VALUES ('Yukon');
 
+--------------------------------Iteration 2------------------------------------------
+--GameRating table
+INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (1,1,5);
+INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (2,1,2);
+INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (3,1,4);
+INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (1,2,5);
+INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (2,2,4);
+INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (2,3,2);
+INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (3,3,4);
 
---game_details_category table (junction table)
-INSERT INTO GameDetailsCategory (GameId, CategoryId)
-VALUES 
-(1, 7), -- Super Mario is in Platformer category
-(2, 7), -- Sonic Mania is in Platformer category
-(3, 2), -- Life is Strange is in Adventure category
-(4, 4), -- Minecraft is in Survival category
-(5, 1); -- Monopoly is in Board category
 
---game_platform table 
-INSERT INTO GamePlatform (PlatformName)
-VALUES
-('Nintendo Switch'),
-('PC'),
-('PS2'),
-('PS3'),
-('PS4'),
-('PS5'),
-('Wii U'),
-('Xbox 360'),
-('Xbox One'),
-('Xbox Series X');
 
---game_details_platform table
-INSERT INTO GameDetailsPlatform (GameId, PlatformId)
-VALUES
-(1,1),
-(2,7),
-(3,3),
-(4,2),
-(5,8);
+--add new column to game table and seed it---------------------
+ALTER TABLE Game
+ADD GameImageLink NVARCHAR (MAX) NULL;
 
---game_details_language table (junction table)
-INSERT INTO GameDetailsLanguage (GameId, LanguageId)
-VALUES 
-(1, 1), -- Super Mario is in English
-(2, 2), -- Sonic Mania is in French
-(2, 1), -- Sonic Mania is in English
-(3, 1), -- Life is Strange is in English
-(4, 1), -- Minecraft is in English
-(5, 2); -- Monopoly is in French
+UPDATE Game SET GameImageLink = '~/Imgs/Games/Super Mario.jpg'  WHERE GameId=1;
+UPDATE Game SET GameImageLink = '~/Imgs/Games/Sonic Mania.jpg'  WHERE GameId=2;
+UPDATE Game SET GameImageLink = '~/Imgs/Games/Life is Strange.jpg'  WHERE GameId=3;
+UPDATE Game SET GameImageLink = '~/Imgs/Games/Minecraft.jpg'  WHERE GameId=4;
+UPDATE Game SET GameImageLink = '~/Imgs/Games/Monopoly.jpg'  WHERE GameId=5;
+
+---- update the game details seeding
+UPDATE Game SET Details = 'Step into the classic world of Super Mario, where players guide the iconic Italian plumber on an epic journey to rescue Princess Peach from the clutches of the villainous Bowser. This platformer game features a mix of running, jumping, and power-ups, as Mario travels through vibrant landscapes filled with obstacles, Goombas, and hidden secrets. From lush green fields to fiery castles, every level brings a new challenge in this timeless quest of heroism and adventure.'  
+WHERE GameId=1;
+UPDATE Game SET Details = 'Sonic Mania is a high-speed, retro-style platformer that celebrates the golden age of the Sonic the Hedgehog series. Join Sonic, Tails, and Knuckles as they race through reimagined classic levels and entirely new zones, battling the evil Dr. Eggman and his robotic minions. With fast-paced gameplay, vibrant pixel art, and a remastered soundtrack, Sonic Mania is both a nostalgic trip for longtime fans and an exhilarating experience for newcomers.'  
+WHERE GameId=2;
+UPDATE Game SET Details = 'Life is Strange is a narrative-driven, episodic adventure game where choices shape the story outcome. Players follow Max Caulfield, a photography student who discovers she can rewind time, allowing her to change events and shape the future. Set in the fictional town of Arcadia Bay, Max and her best friend, Chloe, unravel mysteries involving missing persons, dark secrets, and supernatural occurrences. With emotional storytelling, complex characters, and themes of friendship, love, and loss, Life is Strange offers a deeply immersive and poignant experience.'  
+WHERE GameId=3;
+UPDATE Game SET Details = 'Minecraft is a sandbox game where creativity and survival come together. Explore vast blocky worlds, gathering resources to build everything from small houses to entire cities. With modes ranging from Survival, where players fend off creatures and manage health and hunger, to Creative, where the only limit is your imagination, Minecraft encourages endless possibilities and teamwork. Whether exploring caves, constructing towering monuments, or fighting off the Creeper, every day is a new adventure.'  
+WHERE GameId=4;
+UPDATE Game SET Details = 'Monopoly is a classic board game where players compete to become the wealthiest tycoon. Buy, trade, and develop properties to build your empire while avoiding bankruptcy. The game involves strategic thinking and negotiation, as players navigate various spaces, collecting properties, paying fines, and potentially landing in jail. With every roll of the dice, fortunes can change, making it a fun yet unpredictable game of financial mastery and risk-taking.'  
+WHERE GameId=5;
 
 
 /*UPDATE GameEvent SET IsDeleted = 0
 WHERE EventId = 1;*/
+
+/*INSERT INTO AspNetUserRoles VALUES ('7915e549-c539-4d5c-22e1-08dceb1104c6', '79F1DCBF-3A49-4D1A-60CA-08DCF7B2798B');*/
+
 
 
