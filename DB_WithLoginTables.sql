@@ -292,6 +292,7 @@ CREATE TABLE Cart ( /* junction table */
 	FOREIGN KEY (GameId) REFERENCES Game (GameId),
 );
 
+------------------ new tables for Iteration 2 ---------------------
 CREATE TABLE OwnedGame ( /* junction table */
 	id INT IDENTITY (1,1) PRIMARY KEY,
 	MemberId INT,

@@ -371,7 +371,7 @@ INSERT INTO Province VALUES ('Northwest Territories');
 INSERT INTO Province VALUES ('Nunavut');
 INSERT INTO Province VALUES ('Yukon');
 
-
+--------------------------------Iteration 2------------------------------------------
 --GameRating table
 INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (1,1,5);
 INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (2,1,2);
@@ -383,7 +383,7 @@ INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (3,3,4);
 
 
 
--- -----------------add new column to game table and seed it---------------------
+--add new column to game table and seed it---------------------
 ALTER TABLE Game
 ADD GameImageLink NVARCHAR (MAX) NULL;
 

@@ -16,9 +16,6 @@ namespace InsightApp.Controllers
         private readonly UserManager<Entities.Account> _userManager;
         private readonly SignInManager<Entities.Account> _signInManager;
 
-
-            
-
         public MemberController(InsightUpdateCvgs2Context sVGSDbContext, UserManager<Entities.Account> userManager, SignInManager<Entities.Account> signInManager)
         {
             _SVGSDbContext = sVGSDbContext;
