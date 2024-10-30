@@ -40,6 +40,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddRazorPages();
 
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())

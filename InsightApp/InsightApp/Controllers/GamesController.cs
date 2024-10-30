@@ -105,6 +105,7 @@ namespace InsightApp.Controllers
         public async Task<IActionResult> AddNewGame()
         {
             // Call EditGame with null to indicate a new game
+            ViewBag.ImageExists = "Add";
             return await EditGame(null);
         }
 
@@ -112,6 +113,7 @@ namespace InsightApp.Controllers
         public async Task<IActionResult> ViewEditGame(int id)
         {
             // Call EditGame with null to indicate a new game
+            ViewBag.ImageExists = "Replace";
             return await EditGame(id);
         }
 
@@ -222,6 +224,14 @@ namespace InsightApp.Controllers
             {
                 ModelState.AddModelError("SelectedPlatformIds", "Please select at least one platform.");
             }
+            if (GameImage == null || viewModel.Game.GameImageLink == null)
+            {
+                ViewBag.ImageError = "Please upload an image (.jpeg or .png).";
+            }
+            else
+            {
+                ViewBag.ImageError = "";
+            }
 
             // Check if the model state is valid
             if (!ModelState.IsValid)
@@ -281,6 +291,7 @@ namespace InsightApp.Controllers
                         GameImage.CopyTo(stream);
                     }
 
+
                     // Store the relative path to the image in the model (to save in the database)
                     viewModel.Game.GameImageLink = $"~/Imgs/Games/{uniqueFileName}";
                 }
@@ -322,6 +333,11 @@ namespace InsightApp.Controllers
                 existingGame.Price = viewModel.Game.Price;
                 existingGame.PhysicalAvailable = viewModel.Game.PhysicalAvailable;
                 existingGame.IsDeleted = viewModel.Game.IsDeleted;
+                if(viewModel.Game.GameImageLink != "")
+                {
+                    existingGame.GameImageLink = viewModel.Game.GameImageLink;
+                }
+                
 
                 // Save changes to the game
                 _SVGSDbContext.Games.Update(existingGame);
