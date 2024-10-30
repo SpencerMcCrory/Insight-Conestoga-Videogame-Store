@@ -1,6 +1,9 @@
 ﻿using InsightApp.Entities;
+using InsightApp.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis.Recommendations;
 using Microsoft.EntityFrameworkCore;
 
 namespace InsightApp.Controllers
@@ -9,19 +12,70 @@ namespace InsightApp.Controllers
     public class ProductController : Controller
     {
         private InsightUpdateCvgs2Context _SVGSDbContext;
-        public ProductController(InsightUpdateCvgs2Context sVGSDbContext)
+        private readonly SignInManager<Account> _signInManager;
+        private readonly UserManager<Account> _userManager;
+        public ProductController(InsightUpdateCvgs2Context sVGSDbContext, SignInManager<Account> signInManager, UserManager<Account> userManager)
         {
             _SVGSDbContext = sVGSDbContext;
+            _signInManager = signInManager;
+            _userManager = userManager;
         }
 
         [HttpGet("Portal/product-details")]
         public async Task<IActionResult> details(int id)
         {
+            //retrieve game details from game Table & include the Category, Language, and Platform tables to retrieve the names
+            var game = await _SVGSDbContext.Games
+                .Where(g => g.GameId == id)
+                .Include(g => g.GameDetailsCategories).ThenInclude(c => c.Category)
+                .Include(g => g.GameDetailsLanguages).ThenInclude(l => l.Language)
+                .Include(g => g.GameDetailsPlatforms).ThenInclude(p => p.Platform)
+                .Include(g => g.Reviews)
+                .FirstOrDefaultAsync();
 
-            return View();
+            //retrieve the game average rating from GameAverageRatings View
+            var averageRating = await _SVGSDbContext.GameAverageRatings.Where(g => g.GameId == id).Select(g => g.AverageRating).FirstOrDefaultAsync();
+
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = User.Identity.IsAuthenticated ? _userManager.GetUserId(User) : "";
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+            //retrieve the preferences according to the memberId
+            var languagePrefIds = await _SVGSDbContext.MemberLanguagePrefs
+                .Where(l => l.MemberId == memberId).Select(l => l.LanguageId).ToListAsync();//list of language preferences ids 
+            var categoryPrefIds = await _SVGSDbContext.MemberGameCategoryPrefs
+                .Where(c => c.MemberId == memberId).Select(c => c.CategoryId).ToListAsync();//list of category preferences ids 
+            var platformPrefIds = await _SVGSDbContext.MemberPlatformPrefs
+                .Where(p => p.MemberId == memberId).Select(p => p.PlatformId).ToListAsync();//list of platform preferences ids 
+
+
+
+            //TO DO get a list of games related to this current product  (Recommended games related)
+
+            //relatedGames=
+
+
+            //TO DO get a list of games related to this member preferences  (Recommended games you may like)
+            //
+            //gamesFromPreferences=
+
+
+            ProductDetailsViewModel productDetailViewModel = new ProductDetailsViewModel()
+            {
+                ActiveGame = game,
+                AverageRating = averageRating
+                //RelatedGames = relatedGames,
+                //GamesFromPreferences = gamesFromPreferences
+            };
+
+            
+
+            return View("details", productDetailViewModel);
         }
         
         [HttpGet("Portal/products")]
+        [HttpPost("Portal/products")]
         public async Task<IActionResult> products(GamesListModel gamesListModel)
         {
 
@@ -30,7 +84,7 @@ namespace InsightApp.Controllers
                 //will return only the events that (isDeleted=false)
                 var allGames = await _SVGSDbContext.Games
                                         .Include(g => g.GameDetailsCategories)          // Include GameDetailsCategories
-                                            .ThenInclude(gdc => gdc.Category)           // Include the related Category entity
+                                        .ThenInclude(gdc => gdc.Category)           // Include the related Category entity
                                         .Where(g => g.IsDeleted == false)               // Only include non-deleted games
                                         .Select(g => new GamesCategoriesViewModel
                                         {
@@ -54,24 +108,24 @@ namespace InsightApp.Controllers
                 //will return only the games that (isDeleted=false) && Contains SearchText
                 // Filter games based on the search text (search by game name or category)
                 var allGames = await _SVGSDbContext.Games
-                    .Include(g => g.GameDetailsCategories)
-                        .ThenInclude(gdc => gdc.Category)
-                    .Where(g => g.IsDeleted == false &&
-                                (g.GameName.Contains(gamesListModel.SearchText) || // Search by game name
-                                 g.GameDetailsCategories.Any(gdc => gdc.Category.CategoryName.Contains(gamesListModel.SearchText)))) // Search by category name
-                    .Select(g => new GamesCategoriesViewModel
-                    {
-                        GameId = g.GameId,
-                        GameName = g.GameName,
-                        GamePrice = g.Price,
-                        GameImageLink = g.GameImageLink,
-                        Categories = g.GameDetailsCategories
-                            .Where(gdc => gdc.Category != null)
-                            .Select(gdc => gdc.Category.CategoryName)
-                            .ToList()
-                    })
-                    .OrderBy(g => g.GameName)
-                    .ToListAsync();
+                                        .Include(g => g.GameDetailsCategories)
+                                            .ThenInclude(gdc => gdc.Category)
+                                        .Where(g => g.IsDeleted == false &&
+                                                    (g.GameName.Contains(gamesListModel.SearchText) || // Search by game name
+                                                     g.GameDetailsCategories.Any(gdc => gdc.Category.CategoryName.Contains(gamesListModel.SearchText)))) // Search by category name
+                                        .Select(g => new GamesCategoriesViewModel
+                                        {
+                                            GameId = g.GameId,
+                                            GameName = g.GameName,
+                                            GamePrice = g.Price,
+                                            GameImageLink = g.GameImageLink,
+                                            Categories = g.GameDetailsCategories
+                                                .Where(gdc => gdc.Category != null)
+                                                .Select(gdc => gdc.Category.CategoryName)
+                                                .ToList()
+                                        })
+                                        .OrderBy(g => g.GameName)
+                                        .ToListAsync();
 
                 gamesListModel.GamesList = allGames;
 

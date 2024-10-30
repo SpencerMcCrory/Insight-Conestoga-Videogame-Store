@@ -1,58 +1,97 @@
-﻿
+﻿@model ProductDetailsViewModel
+
 <div class="breadcrumbsPortal">
     <!------Breadcrumb------>
     <nav style="--bs-breadcrumb-divider: '>'; margin-top:10px; font-size:18px; font-weight: bold;" aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a asp-controller="Member" asp-action="MemberPortal">Home</a></li>
-            <li class="breadcrumb-item"><a>Games</a></li>
-            <li class="breadcrumb-item active" aria-current="page">Mario</li>
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="products">Games</a></li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.ActiveGame.GameName</li>
         </ol>
     </nav>
 </div>
 <div class="container">
     <div class="gameHeader">
         <!-- Game Image -->
-			<img src="~/Imgs/Games/Super Mario.jpg" alt="Game Cover Image" class="game-image">
+        <img src="@Url.Content(@Model.ActiveGame.GameImageLink)" alt="Game Cover Image" class="game-image">
 
         <!-- Game Information -->
         <div class="col-md-6 gameDetails">
             <div>
-                <div class="game-title">Game Title: <span id="game-title">Super Adventure</span></div>
+                <div class="game-title">Game Title: <span id="game-title">@Model.ActiveGame.GameName</span></div>
                 <div class="game-description">
-                    <p id="game-description">
-                        Super Adventure is an exciting RPG where players embark on a journey through mystical lands filled with dangerous enemies, hidden treasures, and epic quests.
-                    </p>
+                    <p id="game-description">@Model.ActiveGame.Details</p>
                 </div>
                 <!-- Game Rating -->
                 <div class="ratingProductDetails">
-                    Rating: <span style="color:gold; font-size:18px;" id="game-rating">★★★★☆</span> (4.5/5)
+                    Rating: <span style="color:gold; font-size:18px;" id="game-rating">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= (int)Model.AverageRating)
+                            {
+                                <i class="bi bi-star-fill star-full"></i> <!-- Full star with color -->
+                            }
+                            else if (i == Math.Ceiling(Model.AverageRating) && Model.AverageRating % 1 != 0)
+                            {
+                                <i class="bi bi-star-half star-half"></i> <!-- Half star with color -->
+                            }
+                            else
+                            {
+                                <i class="bi bi-star star-empty"></i> <!-- Empty star with color -->
+                            }
+                        }
+
+                    </span> (@Model.AverageRating/5)
                 </div>
+
             </div>
 
+            <div class="ratingProductDetails">
+                <p>Price: $ @Model.ActiveGame.Price</p>
+            </div>
             <div>
-                <!-- Action Buttons -->
+                <!-- Add To Cart -->
                 <div class="actions row">
-                    <button class="btn-add-cart col-md-4" onclick="addToCart()">Add to Cart 🛒</button>
+                    <a asp-controller="" asp-action="" asp-route-id="" role="button" class="add-cart">Add to Cart 🛒</a>
                     <div class="col-md-4 align-self-center">
 						<select  class="form-select" aria-label="Default select example">
-							<option selected value="1">Online</option>
+                            <option selected value="1">Digital</option>
 							<option value="2">Physical</option>
 						</select>
                     </div>
                 </div>
             </div>
             <div>
-                <!-- Action Buttons -->
+                <!-- Add to Wishlist -->
                 <div class="actions row">
-                    <button class="btn-add-favorite col-md-4" onclick="addToFavorites()">Add to Favorites ❤️</button>
+                    <a asp-controller="" asp-action="" asp-route-id="" role="button" class="add-favorite">Add to Favorites ❤️</a>
                 </div>
             </div>
             <div class="gameSpecifications">
                 <p>Details:</p>
                 <ul>
-                    <li> Genre:  <span>CategoryName</span></li>
-                    <li> Platform:  <span>Platform name</span></li>
-                    <li> Language:  <span>English ,French</span></li>
+                    <li>
+                        Category:  <span>
+                            @foreach (var g in Model.ActiveGame.GameDetailsCategories)
+                            {
+                                <span>- @g.Category.CategoryName</span>
+                            }
+                        </span>
+                    </li>
+                    <li>
+                        Platform:  <span>
+                            @foreach (var g in Model.ActiveGame.GameDetailsPlatforms)
+                            {
+                                <span>- @g.Platform.PlatformName</span>
+                            }
+                        </span>
+                    </li>
+                    <li> Language:  <span>
+                            @foreach (var g in Model.ActiveGame.GameDetailsLanguages)
+                            {
+                                <span>- @g.Language.LanguageName</span>
+                            }
+                        </span></li>
                 </ul>
 
             </div>
@@ -69,7 +108,7 @@
             <div class="scroll-container">
                 <img src="~/Imgs/Games/Minecraft.jpg" alt="Image 1">
 
-                <!----==========  DELETE THIS PART AFTER RETIVING THE RECOMENDED ITEMS .... its just demo============---->
+                <!----==========  DELETE THIS PART AFTER RETRIVING THE RECOMENDED ITEMS .... its just demo============---->
                 <img src="~/Imgs/Games/Sonic Mania.jpg" alt="Image 2">
                 <img src="~/Imgs/Games/Monopoly.jpg" alt="Image 3">
                 <img src="~/Imgs/Games/Minecraft.jpg" alt="Image 4">
@@ -77,7 +116,7 @@
                 <img src="~/Imgs/Games/Sonic Mania.jpg" alt="Image 2">
                 <img src="~/Imgs/Games/Monopoly.jpg" alt="Image 3">
                 <img src="~/Imgs/Games/Minecraft.jpg" alt="Image 4">
-                <!----==========  DELETE THIS PART AFTER RETIVING THE RECOMENDED ITEMS .... its just demo============---->
+                <!----==========  DELETE THIS PART AFTER RETRIVING THE RECOMENDED ITEMS .... its just demo============---->
 
             </div>
         </div>
