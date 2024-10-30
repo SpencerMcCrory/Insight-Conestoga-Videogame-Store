@@ -406,10 +406,15 @@ UPDATE Game SET Details = 'Monopoly is a classic board game where players compet
 WHERE GameId=5;
 
 
+ALTER TABLE Cart
+ADD IsPhysical INT NOT NULL DEFAULT 0 CHECK (IsPhysical IN (0, 1))
+
+
 /*UPDATE GameEvent SET IsDeleted = 0
 WHERE EventId = 1;*/
 
 /*INSERT INTO AspNetUserRoles VALUES ('7915e549-c539-4d5c-22e1-08dceb1104c6', '79F1DCBF-3A49-4D1A-60CA-08DCF7B2798B');*/
+
 
 
 

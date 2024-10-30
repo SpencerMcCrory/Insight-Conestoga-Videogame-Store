@@ -66,6 +66,10 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
 
     public virtual DbSet<WishList> WishLists { get; set; }
 
+    public virtual DbSet<Cart> Carts { get; set; }
+
+    public virtual DbSet<OwnedGame> OwnedGames { get; set; }
+
     public virtual DbSet<GameAverageRating> GameAverageRatings { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)

@@ -14,14 +14,13 @@ namespace InsightApp.Controllers
         private InsightUpdateCvgs2Context _SVGSDbContext;
         private readonly SignInManager<Account> _signInManager;
         private readonly UserManager<Account> _userManager;
-        public ProductController(InsightUpdateCvgs2Context sVGSDbContext, SignInManager<Account> signInManager, UserManager<Account> userManager)
+        public ProductController(InsightUpdateCvgs2Context sVGSDbContext, UserManager<Account> userManager)
         {
             _SVGSDbContext = sVGSDbContext;
-            _signInManager = signInManager;
             _userManager = userManager;
         }
 
-        [HttpGet("Portal/product-details")]
+        [HttpGet("Portal/product-details/{id?}")]
         public async Task<IActionResult> details(int id)
         {
             //retrieve game details from game Table & include the Category, Language, and Platform tables to retrieve the names
@@ -69,8 +68,6 @@ namespace InsightApp.Controllers
                 //GamesFromPreferences = gamesFromPreferences
             };
 
-            
-
             return View("details", productDetailViewModel);
         }
         
@@ -83,22 +80,22 @@ namespace InsightApp.Controllers
             {
                 //will return only the events that (isDeleted=false)
                 var allGames = await _SVGSDbContext.Games
-                                        .Include(g => g.GameDetailsCategories)          // Include GameDetailsCategories
-                                        .ThenInclude(gdc => gdc.Category)           // Include the related Category entity
-                                        .Where(g => g.IsDeleted == false)               // Only include non-deleted games
-                                        .Select(g => new GamesCategoriesViewModel
-                                        {
-                                            GameId = g.GameId,
-                                            GameName = g.GameName,
-                                            GamePrice = g.Price,
-                                            GameImageLink = g.GameImageLink,
-                                            Categories = g.GameDetailsCategories
-                                                .Where(gdc => gdc.Category != null)     // Ensure Category is not null
-                                                .Select(gdc => gdc.Category.CategoryName)  // Select the CategoryName from the Category entity
-                                                .ToList()
-                                        })
-                                        .OrderBy(g => g.GameName)
-                                        .ToListAsync();
+                    .Include(g => g.GameDetailsCategories)          // Include GameDetailsCategories
+                    .ThenInclude(gdc => gdc.Category)           // Include the related Category entity
+                    .Where(g => g.IsDeleted == false)               // Only include non-deleted games
+                    .Select(g => new GamesCategoriesViewModel
+                    {
+                        GameId = g.GameId,
+                        GameName = g.GameName,
+                        GamePrice = g.Price,
+                        GameImageLink = g.GameImageLink,
+                        Categories = g.GameDetailsCategories
+                            .Where(gdc => gdc.Category != null)     // Ensure Category is not null
+                            .Select(gdc => gdc.Category.CategoryName)  // Select the CategoryName from the Category entity
+                            .ToList()
+                    })
+                    .OrderBy(g => g.GameName)
+                    .ToListAsync();
 
                 gamesListModel.GamesList = allGames;
 
@@ -108,24 +105,24 @@ namespace InsightApp.Controllers
                 //will return only the games that (isDeleted=false) && Contains SearchText
                 // Filter games based on the search text (search by game name or category)
                 var allGames = await _SVGSDbContext.Games
-                                        .Include(g => g.GameDetailsCategories)
-                                            .ThenInclude(gdc => gdc.Category)
-                                        .Where(g => g.IsDeleted == false &&
-                                                    (g.GameName.Contains(gamesListModel.SearchText) || // Search by game name
-                                                     g.GameDetailsCategories.Any(gdc => gdc.Category.CategoryName.Contains(gamesListModel.SearchText)))) // Search by category name
-                                        .Select(g => new GamesCategoriesViewModel
-                                        {
-                                            GameId = g.GameId,
-                                            GameName = g.GameName,
-                                            GamePrice = g.Price,
-                                            GameImageLink = g.GameImageLink,
-                                            Categories = g.GameDetailsCategories
-                                                .Where(gdc => gdc.Category != null)
-                                                .Select(gdc => gdc.Category.CategoryName)
-                                                .ToList()
-                                        })
-                                        .OrderBy(g => g.GameName)
-                                        .ToListAsync();
+                    .Include(g => g.GameDetailsCategories)
+                        .ThenInclude(gdc => gdc.Category)
+                    .Where(g => g.IsDeleted == false &&
+                                (g.GameName.Contains(gamesListModel.SearchText) || // Search by game name
+                                    g.GameDetailsCategories.Any(gdc => gdc.Category.CategoryName.Contains(gamesListModel.SearchText)))) // Search by category name
+                    .Select(g => new GamesCategoriesViewModel
+                    {
+                        GameId = g.GameId,
+                        GameName = g.GameName,
+                        GamePrice = g.Price,
+                        GameImageLink = g.GameImageLink,
+                        Categories = g.GameDetailsCategories
+                            .Where(gdc => gdc.Category != null)
+                            .Select(gdc => gdc.Category.CategoryName)
+                            .ToList()
+                    })
+                    .OrderBy(g => g.GameName)
+                    .ToListAsync();
 
                 gamesListModel.GamesList = allGames;
 
@@ -134,13 +131,93 @@ namespace InsightApp.Controllers
             return View("products", gamesListModel);
         }
 
+
+        [HttpGet("Portal/add-to-cart-request")]
+        public async Task<IActionResult> AddProductToCart(int id, int isPhysical)
+        {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            //retrieve game details from game Table & include the Category, Language, and Platform tables to retrieve the names
+            bool cartItemExists = await _SVGSDbContext.Carts
+                .AnyAsync(c => c.GameId == id && c.MemberId == memberId);
+            if (cartItemExists==false) 
+            {
+                Cart cartItem = new Cart() { GameId = id, MemberId = memberId, IsPhysical = isPhysical };
+                await _SVGSDbContext.Carts.AddAsync(cartItem);
+                await _SVGSDbContext.SaveChangesAsync();
+                TempData["LastActionMessage"] = $"Item is added to the cart.";
+                return RedirectToAction("products", "Product"); //return to the product list page
+            }
+            else 
+            {
+                TempData["LastActionMessage"] = $"Item is already in the cart";
+                return RedirectToAction("details", "Product", new { id = id }); // keep in the same page
+            }
+        }
+
         [HttpGet("Portal/cart")]
         public async Task<IActionResult> cart()
         {
-            return View();
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+            var memberCart = await _SVGSDbContext.Carts
+                .Include(c => c.Game) // Include related Game entities
+                .Where(c => c.MemberId == memberId).ToListAsync();
+
+            List<CartItemsViewModel> items = new List<CartItemsViewModel>();
+			double totalPrice = 0;
+
+            foreach (var item in memberCart) 
+            {                
+                CartItemsViewModel cartItemsViewModel = new CartItemsViewModel()
+                {
+                    CartItemId = item.Id,
+                    GameName = item.Game.GameName,
+                    GameImageLink = item.Game.GameImageLink,
+                    Price = item.Game.Price ?? 0,
+                    IsPhysical = item.IsPhysical
+
+                };
+                items.Add(cartItemsViewModel);
+				totalPrice += item.Game.Price ?? 0;
+
+			}
+
+            ViewBag.TotalItemsPrice = totalPrice;
+            return View("cart", items);
         }
 
-        [HttpGet("Portal/cart/checkout")]
+
+		[HttpGet("Portal/remove-cart-item-request")]
+		public async Task<IActionResult> RemoveCartItem(int id)
+        {
+			//retrieve the memberId from members Table according to the signing-in user (AccountId)
+			string? accountId = _userManager.GetUserId(User);
+			var memberId = await _SVGSDbContext.Members
+				.Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            // Find/retrieve/Item to delete:
+            var cartItem = _SVGSDbContext.Carts.Find(id);
+
+			if (cartItem != null)
+			{
+				_SVGSDbContext.Carts.Remove(cartItem);
+				await _SVGSDbContext.SaveChangesAsync();
+			}
+
+			return RedirectToAction("cart", "Product");
+		}
+
+
+		[HttpGet("Portal/cart/checkout")]
         public async Task<IActionResult> checkout()
         {
             return View();

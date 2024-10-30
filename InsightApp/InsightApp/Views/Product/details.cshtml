@@ -52,18 +52,21 @@
             <div>
                 <!-- Add To Cart -->
                 <div class="actions row">
-                    <a asp-controller="" asp-action="" asp-route-id="" role="button" class="add-cart">Add to Cart 🛒</a>
                     <div class="col-md-4 align-self-center">
-						<select  class="form-select" aria-label="Default select example">
-                            <option selected value="1">Digital</option>
-							<option value="2">Physical</option>
-						</select>
+                        <select id="isPhysicalSelect" class="form-select" aria-label="Default select example" onchange="updateCartLink()">
+                            <option selected value="0">Digital</option>
+                            <option value="1">Physical</option>
+                        </select>
                     </div>
+                    <a id="addToCartLink" asp-controller="Product" asp-action="AddProductToCart" asp-route-id="@Model.ActiveGame.GameId" asp-route-isPhysical="0" role="button" class="add-cart">
+                        Add to Cart 🛒
+                    </a>
                 </div>
             </div>
             <div>
                 <!-- Add to Wishlist -->
                 <div class="actions row">
+                    <div class="col-md-4"></div>
                     <a asp-controller="" asp-action="" asp-route-id="" role="button" class="add-favorite">Add to Favorites ❤️</a>
                 </div>
             </div>
@@ -123,15 +126,15 @@
 		
     </div>
 </div>
-
 <script>
-    function addToCart() {
-        // Simulate adding the game to the cart
-        alert("The game has been added to your cart!");
-    }
+    @* to send the select value in the route *@
+    function updateCartLink() {
+        const selectedValue = document.getElementById('isPhysicalSelect').value;
+        const addToCartLink = document.getElementById('addToCartLink');
 
-    function addToFavorites() {
-        // Simulate adding the game to the favorites
-        alert("The game has been added to your favorites!");
+        // Update the link's asp-route-isPhysical parameter with the selected value
+        const currentHref = addToCartLink.getAttribute('href');
+        const newHref = currentHref.replace(/(isPhysical=)\d+/, `$1${selectedValue}`);
+        addToCartLink.setAttribute('href', newHref);
     }
 </script>

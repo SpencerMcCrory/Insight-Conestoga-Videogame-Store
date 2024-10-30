@@ -288,6 +288,7 @@ CREATE TABLE Cart ( /* junction table */
 	id INT IDENTITY (1,1) PRIMARY KEY,
 	MemberId INT,
 	GameId INT,
+	IsPhysical INT NOT NULL DEFAULT 0 CHECK (IsPhysical IN (0, 1)),
 	FOREIGN KEY (MemberId) REFERENCES Member (MemberId),
 	FOREIGN KEY (GameId) REFERENCES Game (GameId),
 );
