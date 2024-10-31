@@ -190,7 +190,7 @@ CREATE TABLE OrderTable (
 	OrderDate DATE DEFAULT GETDATE(),
 	OrderTime TIME DEFAULT CURRENT_TIMESTAMP,
 	TotalPayment FLOAT,
-	OrderFulfilled BIT DEFAULT 1,
+	OrderFulfilled BIT DEFAULT NULL,
 	MemberId INT NOT NULL,
 	FOREIGN KEY (MemberId) REFERENCES Member (MemberId),
 );
@@ -199,7 +199,7 @@ CREATE TABLE OrderItem ( /* junction table */
 	id INT IDENTITY (1,1) PRIMARY KEY,
 	OrderId INT,
 	GameId INT,
-	IsShipped BIT DEFAULT 0,
+	IsPhysical INT NOT NULL DEFAULT 0 CHECK (IsPhysical IN (0, 1));
 	FOREIGN KEY (OrderId) REFERENCES OrderTable (OrderId),
 	FOREIGN KEY (GameId) REFERENCES Game (GameId),
 );

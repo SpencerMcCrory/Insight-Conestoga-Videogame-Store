@@ -138,14 +138,14 @@ INSERT INTO OrderTable (OrderDate, OrderTime, TotalPayment, MemberId) VALUES ('2
 INSERT INTO OrderTable (TotalPayment, MemberId) VALUES ('50','4');												/*order 5 - member 4*/
 
 -- OrderItem table
-INSERT INTO OrderItem (OrderId, GameId) VALUES (1,1); /* order 1 -member1 - game 1*/
-INSERT INTO OrderItem (OrderId, GameId) VALUES (1,3); /*order 1 - member1 - game 3*/
-INSERT INTO OrderItem (OrderId, GameId) VALUES (2,2); /*order 2 -member1 - game 2*/
-INSERT INTO OrderItem (OrderId, GameId) VALUES (3,2);/*order 3 -member2 - game 2*/
-INSERT INTO OrderItem (OrderId, GameId) VALUES (3,3); /*order 3 -member2 - game 3*/
-INSERT INTO OrderItem (OrderId, GameId) VALUES (4,3);/*order 4 -member3 - game 3*/
-INSERT INTO OrderItem (OrderId, GameId) VALUES (4,4); /*order 4 -member3 - game 4*/
-INSERT INTO OrderItem (OrderId, GameId) VALUES (5,5); /*order 5 -member4 - game 5*/
+INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (1,1,0,1); /* order 1 -member1 - game 1*/
+INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (1,3,0,1); /*order 1 - member1 - game 3*/
+INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (2,2,0,1); /*order 2 -member1 - game 2*/
+INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (3,2,0,2);/*order 3 -member2 - game 2*/
+INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (3,3,0,2); /*order 3 -member2 - game 3*/
+INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (4,3,0,3);/*order 4 -member3 - game 3*/
+INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (4,4,0,3); /*order 4 -member3 - game 4*/
+INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (5,5,0,4); /*order 5 -member4 - game 5*/
 
 -- Review table
 INSERT INTO Review (GameId, MemberId, StatusId, ReviewBody) VALUES (1, 1, 2, 'member 1 review on game 1');
@@ -371,7 +371,7 @@ INSERT INTO Province VALUES ('Northwest Territories');
 INSERT INTO Province VALUES ('Nunavut');
 INSERT INTO Province VALUES ('Yukon');
 
---------------------------------Iteration 2------------------------------------------
+-------------->>>>>>>>>>>>>>>>>>>>>>>Iteration 2<<<<<<<<<<<<<<<<<<<<<----------------------
 --GameRating table
 INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (1,1,5);
 INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (2,1,2);
@@ -380,7 +380,6 @@ INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (1,2,5);
 INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (2,2,4);
 INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (2,3,2);
 INSERT INTO GameRating (MemberId, GameId, RateValue) VALUES (3,3,4);
-
 
 
 --add new column to game table and seed it---------------------
@@ -393,7 +392,7 @@ UPDATE Game SET GameImageLink = '~/Imgs/Games/Life is Strange.jpg'  WHERE GameId
 UPDATE Game SET GameImageLink = '~/Imgs/Games/Minecraft.jpg'  WHERE GameId=4;
 UPDATE Game SET GameImageLink = '~/Imgs/Games/Monopoly.jpg'  WHERE GameId=5;
 
----- update the game details seeding
+---- update the game details seeding-----------
 UPDATE Game SET Details = 'Step into the classic world of Super Mario, where players guide the iconic Italian plumber on an epic journey to rescue Princess Peach from the clutches of the villainous Bowser. This platformer game features a mix of running, jumping, and power-ups, as Mario travels through vibrant landscapes filled with obstacles, Goombas, and hidden secrets. From lush green fields to fiery castles, every level brings a new challenge in this timeless quest of heroism and adventure.'  
 WHERE GameId=1;
 UPDATE Game SET Details = 'Sonic Mania is a high-speed, retro-style platformer that celebrates the golden age of the Sonic the Hedgehog series. Join Sonic, Tails, and Knuckles as they race through reimagined classic levels and entirely new zones, battling the evil Dr. Eggman and his robotic minions. With fast-paced gameplay, vibrant pixel art, and a remastered soundtrack, Sonic Mania is both a nostalgic trip for longtime fans and an exhilarating experience for newcomers.'  
@@ -405,9 +404,36 @@ WHERE GameId=4;
 UPDATE Game SET Details = 'Monopoly is a classic board game where players compete to become the wealthiest tycoon. Buy, trade, and develop properties to build your empire while avoiding bankruptcy. The game involves strategic thinking and negotiation, as players navigate various spaces, collecting properties, paying fines, and potentially landing in jail. With every roll of the dice, fortunes can change, making it a fun yet unpredictable game of financial mastery and risk-taking.'  
 WHERE GameId=5;
 
-
+--update Cart table----------------------------
 ALTER TABLE Cart
-ADD IsPhysical INT NOT NULL DEFAULT 0 CHECK (IsPhysical IN (0, 1))
+ADD IsPhysical INT NOT NULL DEFAULT 0 CHECK (IsPhysical IN (0, 1));
+
+--update OrderItem table
+ALTER TABLE OrderItem DROP CONSTRAINT DF__OrderItem__IsShi__48EFCE0F;
+
+ALTER TABLE OrderItem DROP COLUMN IsShipped;
+
+ALTER TABLE OrderItem ADD IsPhysical INT NOT NULL DEFAULT 0 CHECK (IsPhysical IN (0, 1));
+
+ALTER TABLE OrderItem ADD MemberId INT;  -- add MemberId column
+
+ALTER TABLE OrderItem ADD CONSTRAINT FK_YourTable_Member FOREIGN KEY (MemberId) REFERENCES Member(MemberId); -- Add the foreign key constraint on MemberId
+
+UPDATE OrderItem SET MemberId =1   WHERE id=1;
+UPDATE OrderItem SET MemberId =1   WHERE id=2;
+UPDATE OrderItem SET MemberId =1   WHERE id=3;
+UPDATE OrderItem SET MemberId =2   WHERE id=4;
+UPDATE OrderItem SET MemberId =2  WHERE id=5;
+UPDATE OrderItem SET MemberId =3   WHERE id=6;
+UPDATE OrderItem SET MemberId =3   WHERE id=7;
+UPDATE OrderItem SET MemberId =4   WHERE id=8;
+
+
+
+
+
+
+
 
 
 /*UPDATE GameEvent SET IsDeleted = 0

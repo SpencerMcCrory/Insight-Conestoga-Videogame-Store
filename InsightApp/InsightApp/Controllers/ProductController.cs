@@ -1,4 +1,5 @@
-﻿using InsightApp.Entities;
+﻿using InsightApp.Components;
+using InsightApp.Entities;
 using InsightApp.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -160,7 +161,7 @@ namespace InsightApp.Controllers
         }
 
         [HttpGet("Portal/cart")]
-        public async Task<IActionResult> cart()
+        public async Task<IActionResult> Cart()
         {
             //retrieve the memberId from members Table according to the signing-in user (AccountId)
             string? accountId = _userManager.GetUserId(User);
@@ -186,12 +187,11 @@ namespace InsightApp.Controllers
 
                 };
                 items.Add(cartItemsViewModel);
-				totalPrice += item.Game.Price ?? 0;
-
 			}
 
-            ViewBag.TotalItemsPrice = totalPrice;
-            return View("cart", items);
+            ViewBag.TotalItemsPrice = await CalculateTotalPrice(memberId);
+
+			return View("cart", items);
         }
 
 
@@ -217,10 +217,118 @@ namespace InsightApp.Controllers
 		}
 
 
-		[HttpGet("Portal/cart/checkout")]
-        public async Task<IActionResult> checkout()
+		[HttpGet("Portal/cart/checkout-shipping-address")]
+        public async Task<IActionResult> CheckoutShippingAddress()
         {
-            return View();
+			//retrieve the memberId from members Table according to the signing-in user (AccountId)
+			string? accountId = _userManager.GetUserId(User);
+			var memberId = await _SVGSDbContext.Members
+				.Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+            var shippingAddress= await _SVGSDbContext.AddressTables
+                .Where(a=> a.MemberId== memberId && a.IsShipping== true).FirstOrDefaultAsync();
+			var countries = await _SVGSDbContext.Country.ToListAsync();
+			var provinces = await _SVGSDbContext.Province.ToListAsync();
+
+            //         if (shippingAddress!=null && shippingAddress.Unit == null)
+            //         {
+            //             shippingAddress.Unit = "";
+
+            //}
+
+            if (shippingAddress == null)
+            {
+                ViewBag.ShippingAddress = "not-found";
+            }
+            else { ViewBag.ShippingAddress = "found"; }
+            
+            CheckoutViewModel checkoutViewModel = new CheckoutViewModel()
+            {
+                Countries = countries,
+                Provinces = provinces,
+                ShippingAddress = shippingAddress,
+                TotalPrice = await CalculateTotalPrice(memberId),
+                HasPhysicalItems= await HasPhysicalItems (memberId)
+			};
+			return View("checkoutShippingAddress", checkoutViewModel);
         }
-    }
+
+		[HttpGet("Portal/cart/checkout-credit")]
+		public async Task<IActionResult> CheckoutCredit()
+        {
+			//retrieve the memberId from members Table according to the signing-in user (AccountId)
+			string? accountId = _userManager.GetUserId(User);
+			var memberId = await _SVGSDbContext.Members
+				.Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync(); 
+
+			ViewBag.TotalPrice = await CalculateTotalPrice(memberId);
+			return View("checkoutCredit");
+		}
+
+		[HttpPost("Portal/add-edit-shipping-address-requests")]
+		public async Task<IActionResult> AddShippingAddress(CheckoutViewModel checkoutViewModel)
+        {
+			//retrieve the memberId from members Table according to the signing-in user (AccountId)
+			string? accountId = _userManager.GetUserId(User);
+			var memberId = await _SVGSDbContext.Members
+				.Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+			AddressTable shippingAdr = checkoutViewModel.ShippingAddress;
+			shippingAdr.MemberId = memberId;
+
+			if (shippingAdr.AddressId == 0)
+            {
+                // it's valid so we want to add the new address to the DB ((Shipping Address)):
+                await _SVGSDbContext.AddressTables.AddAsync(shippingAdr);
+                await _SVGSDbContext.SaveChangesAsync();
+
+                TempData["LastActionMessage"] = $"The Shipping Address is successfully Added";
+			}
+            else
+            {
+                // it's valid so we want to add the new address to the DB ((Shipping Address)):
+                _SVGSDbContext.AddressTables.Update(shippingAdr);
+                await _SVGSDbContext.SaveChangesAsync();
+
+                TempData["LastActionMessage"] = $"The Address is successfully updated";
+			}
+			return RedirectToAction("Checkout", "Product");
+
+
+		}
+
+
+		private async Task<double> CalculateTotalPrice(int memberId)
+        {
+            double totalPrice = 0;
+			var memberCart = await _SVGSDbContext.Carts
+				.Include(c => c.Game) // Include related Game entities
+				.Where(c => c.MemberId == memberId).ToListAsync();
+
+			foreach (var item in memberCart)
+			{
+				totalPrice += item.Game.Price ?? 0;
+			}
+			return totalPrice;
+        }
+
+		private async Task<int> HasPhysicalItems(int memberId)
+		{
+			int hasPhysicalItems = 0;
+			var memberCart = await _SVGSDbContext.Carts
+				.Include(c => c.Game) // Include related Game entities
+				.Where(c => c.MemberId == memberId).ToListAsync();
+
+                foreach (var item in memberCart)
+			    {
+                    if (item.IsPhysical == 1) 
+                    {
+						hasPhysicalItems = 1;
+						return hasPhysicalItems;
+					} 
+			    }
+
+			return hasPhysicalItems;
+		}
+	}
 }

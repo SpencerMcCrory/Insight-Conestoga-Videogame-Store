@@ -82,7 +82,7 @@ namespace InsightApp.Controllers
                 await _SVGSDbContext.AddressTables.AddAsync(shippingAdr);
                 await _SVGSDbContext.SaveChangesAsync();
 
-                TempData["LastActionMessage"] = $"The Adress is successfully Added";
+                TempData["LastActionMessage"] = $"The Address is successfully Added";
             }
             else
             {
@@ -94,7 +94,7 @@ namespace InsightApp.Controllers
                 _SVGSDbContext.AddressTables.Update(shippingAdr);
                 await _SVGSDbContext.SaveChangesAsync();
 
-                TempData["LastActionMessage"] = $"The Adress is successfully updated";
+                TempData["LastActionMessage"] = $"The Address is successfully updated";
 
             }
 

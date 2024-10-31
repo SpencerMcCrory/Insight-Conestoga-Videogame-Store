@@ -247,11 +247,13 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
         {
             entity.HasKey(e => e.Id).HasName("PK__OrderIte__3213E83F0E19F077");
 
-            entity.Property(e => e.IsShipped).HasDefaultValue(false);
+            entity.Property(e => e.IsPhysical).HasDefaultValue(0);
 
             entity.HasOne(d => d.Game).WithMany(p => p.OrderItems).HasConstraintName("FK__OrderItem__GameI__6EF57B66");
 
             entity.HasOne(d => d.Order).WithMany(p => p.OrderItems).HasConstraintName("FK__OrderItem__Order__6E01572D");
+            
+            entity.HasOne(d => d.Member).WithMany(p => p.OrderItems).HasConstraintName("FK_YourTable_Member");
         });
 
         modelBuilder.Entity<OrderTable>(entity =>
@@ -259,7 +261,7 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
             entity.HasKey(e => e.OrderId).HasName("PK__OrderTab__C3905BCF65A61B01");
 
             entity.Property(e => e.OrderDate).HasDefaultValueSql("(getdate())");
-            entity.Property(e => e.OrderFulfilled).HasDefaultValue(true);
+            entity.Property(e => e.OrderFulfilled);
             entity.Property(e => e.OrderTime).HasDefaultValueSql("(getdate())");
 
             entity.HasOne(d => d.Member).WithMany(p => p.OrderTables)
@@ -297,6 +299,8 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
         modelBuilder.Entity<Cart>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Cart__3213E83F608080A8");
+            
+            entity.Property(e => e.IsPhysical).HasDefaultValue(0);
 
             entity.HasOne(d => d.Game).WithMany(p => p.Carts).HasConstraintName("FK__Cart__GameId__236943A5");
 

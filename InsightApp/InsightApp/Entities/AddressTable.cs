@@ -24,9 +24,9 @@ public partial class AddressTable
     [Required(ErrorMessage = "Please enter a Street Number.")]
     public string StreetNumber { get; set; }
 
-    [StringLength(10)]
-    [Unicode(false)]
-    public string Unit { get; set; } = "";
+	[StringLength(10)]
+	[Unicode(false)]
+	public string? Unit { get; set; } = "";
 
     [StringLength(12)]
     [Unicode(false)]

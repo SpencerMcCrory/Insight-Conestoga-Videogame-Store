@@ -86,5 +86,8 @@ public partial class Member
     public virtual ICollection<Cart> Carts { get; set; } = new List<Cart>();
 
     [InverseProperty("Member")]
+    public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+
+    [InverseProperty("Member")]
     public virtual ICollection<OwnedGame> OwnedGames { get; set; } = new List<OwnedGame>();
 }

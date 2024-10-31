@@ -345,21 +345,6 @@
     font-weight: bold;
 }
 
-/* Checkout button */
-.checkout-btn {
-    background-color: #007bff;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    font-size: 1.2rem;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-    .checkout-btn:hover {
-        background-color: goldenrod;
-    }
 
 /*=======================Check out====================================*/
 
@@ -408,7 +393,7 @@
 
 .summary-total {
     font-weight: bold;
-    text-align: right;
+    /*text-align: right;*/
     margin-top: 10px;
 }
 
@@ -429,12 +414,26 @@
         background-color: goldenrod;
     }
 
-.side{
-    border:solid;
-    border-color:lightgrey;
-    border-radius:5px;
-    padding:20px;
-    margin:10px;
+.nextButton {
+    background-color: black;
+    color: white;
+    border: none;
+    padding: 15px;
+    font-size: 1.2rem;
+    text-decoration: none;
+    text-align:center;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 15%;
+    transition: background-color 0.3s ease;
+}
+
+.side {
+    border: solid;
+    border-color: lightgrey;
+    border-radius: 5px;
+    padding: 20px;
+    margin: 10px;
 }
     .side h6 {
         margin-bottom: 15px;
