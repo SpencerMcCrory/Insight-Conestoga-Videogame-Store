@@ -210,6 +210,12 @@ namespace InsightApp.Controllers
             viewModel.Categories = await _SVGSDbContext.GameCategories.ToListAsync();
             viewModel.Languages = await _SVGSDbContext.LanguageTables.ToListAsync();
             viewModel.Platforms = await _SVGSDbContext.GamePlatforms.ToListAsync();
+            if (viewModel.Game.GameName != null) {
+                viewModel.Game.GameName = viewModel.Game.GameName.Trim();
+            }
+            var allGames = await _SVGSDbContext.Games.OrderBy(g => g.GameName).ToListAsync();
+
+
 
             // Manually validate that at least one item is selected for each
             if (viewModel.SelectedCategoryIds == null || !viewModel.SelectedCategoryIds.Any())
@@ -224,9 +230,19 @@ namespace InsightApp.Controllers
             {
                 ModelState.AddModelError("SelectedPlatformIds", "Please select at least one platform.");
             }
+            // Check if the game name already exists in the database
+            if (allGames.Any(g => g.GameName.Equals(viewModel.Game.GameName, StringComparison.OrdinalIgnoreCase) && g.GameId != viewModel.Game.GameId))
+            {
+                ModelState.AddModelError("Game.GameName", "This game name already exists. Please choose a different name.");
+            }
             if (GameImage == null || viewModel.Game.GameImageLink == null)
             {
                 ViewBag.ImageError = "Please upload an image (.jpeg or .png).";
+            }
+            if (GameImage == null && viewModel.Game.GameImageLink == null)
+            {
+                ViewBag.ImageError = "Please upload an image (.jpeg or .png).";
+                ModelState.AddModelError("GameImageLink", "Please upload an image (.jpeg or .png).");
             }
             else
             {
