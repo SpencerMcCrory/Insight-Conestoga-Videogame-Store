@@ -133,34 +133,6 @@ namespace InsightApp.Controllers
             return View("products", gamesListModel);
         }
 
-
-        [HttpGet("Portal/add-to-cart-request")]
-        public async Task<IActionResult> AddProductToCart(int id, int isPhysical)
-        {
-            //retrieve the memberId from members Table according to the signing-in user (AccountId)
-            string? accountId = _userManager.GetUserId(User);
-            var memberId = await _SVGSDbContext.Members
-                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
-
-
-            //retrieve game details from game Table & include the Category, Language, and Platform tables to retrieve the names
-            bool cartItemExists = await _SVGSDbContext.Carts
-                .AnyAsync(c => c.GameId == id && c.MemberId == memberId);
-            if (cartItemExists==false) 
-            {
-                Cart cartItem = new Cart() { GameId = id, MemberId = memberId, IsPhysical = isPhysical };
-                await _SVGSDbContext.Carts.AddAsync(cartItem);
-                await _SVGSDbContext.SaveChangesAsync();
-                TempData["LastActionMessage"] = $"Item is added to the cart.";
-                return RedirectToAction("products", "Product"); //return to the product list page
-            }
-            else 
-            {
-                TempData["LastActionMessage"] = $"Item is already in the cart";
-                return RedirectToAction("details", "Product", new { id = id }); // keep in the same page
-            }
-        }
-
         [HttpGet("Portal/cart")]
         public async Task<IActionResult> Cart()
         {
@@ -174,10 +146,10 @@ namespace InsightApp.Controllers
                 .Where(c => c.MemberId == memberId).ToListAsync();
 
             List<CartItemsViewModel> items = new List<CartItemsViewModel>();
-			double totalPrice = 0;
+            double totalPrice = 0;
 
-            foreach (var item in memberCart) 
-            {                
+            foreach (var item in memberCart)
+            {
                 CartItemsViewModel cartItemsViewModel = new CartItemsViewModel()
                 {
                     CartItemId = item.Id,
@@ -188,11 +160,38 @@ namespace InsightApp.Controllers
 
                 };
                 items.Add(cartItemsViewModel);
-			}
+            }
 
             ViewBag.TotalItemsPrice = await CalculateTotalPrice(memberId);
 
-			return View("cart", items);
+            return View("cart", items);
+        }
+
+        [HttpGet("Portal/add-to-cart-request")]
+        public async Task<IActionResult> AddProductToCart(int id, int isPhysical)
+        {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            //retrieve game details from game Table & include the Category, Language, and Platform tables to retrieve the names
+            bool cartItemExists = await _SVGSDbContext.Carts
+                .AnyAsync(c => c.GameId == id && c.MemberId == memberId && c.IsPhysical==isPhysical);
+            if (cartItemExists==false) 
+            {
+                Cart cartItem = new Cart() { GameId = id, MemberId = memberId, IsPhysical = isPhysical };
+                await _SVGSDbContext.Carts.AddAsync(cartItem);
+                await _SVGSDbContext.SaveChangesAsync();
+                TempData["LastActionMessage"] = $"Item is added to the cart.";
+                return RedirectToAction("products", "Product"); //return to the product list page
+            }
+            else 
+            {
+                TempData["LastActionMessage"] = $"Item is already in the cart";
+                return RedirectToAction("details", "Product", new { id = id }); // keep in the same page
+            }
         }
 
 

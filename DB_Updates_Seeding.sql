@@ -428,16 +428,12 @@ UPDATE OrderItem SET MemberId =3   WHERE id=6;
 UPDATE OrderItem SET MemberId =3   WHERE id=7;
 UPDATE OrderItem SET MemberId =4   WHERE id=8;
 
+-- update OrderItem table ... add Quantity column
+ALTER TABLE OrderItem ADD Quantity INT NOT NULL DEFAULT 1;
 
 
 
 
-
-
-
-
-/*UPDATE GameEvent SET IsDeleted = 0
-WHERE EventId = 1;*/
 
 /*INSERT INTO AspNetUserRoles VALUES ('7915e549-c539-4d5c-22e1-08dceb1104c6', '79F1DCBF-3A49-4D1A-60CA-08DCF7B2798B');*/
 

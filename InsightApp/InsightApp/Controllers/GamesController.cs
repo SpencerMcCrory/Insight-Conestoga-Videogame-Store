@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace InsightApp.Controllers
 {
-    //[Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin")]
     public class GamesController : Controller
     {
         private readonly InsightUpdateCvgs2Context _SVGSDbContext;
@@ -390,27 +390,39 @@ namespace InsightApp.Controllers
             return View("OrdersToFulfill", ordersToFulfill);
         }
 
-        [HttpGet("AdminPanel/Games/OrdersToFulfill/{id?}")]
+        [HttpGet("AdminPanel/Games/FulfillOrder-request")]
         public async Task<IActionResult> FulfillOrder(int id)
         {
-            // Retrieve the order by id
-            var fulfilledOrder = await _SVGSDbContext.OrderTables
-                .Where(o => o.OrderId==id)
-                .FirstOrDefaultAsync();
+            try
+            {
+                // Retrieve the order by id
+                var fulfilledOrder = await _SVGSDbContext.OrderTables
+                    .Where(o => o.OrderId == id)
+                    .FirstOrDefaultAsync();
 
-            //update OrderFulfilled attrbute to true
-            fulfilledOrder.OrderFulfilled=true;
-            
-            //update the order at the DB
-            _SVGSDbContext.OrderTables.Update(fulfilledOrder);
-            await _SVGSDbContext.SaveChangesAsync();
+                if (fulfilledOrder != null)
+                {
+                    //update OrderFulfilled attrbute to true
+                    fulfilledOrder.OrderFulfilled = true;
 
-            List<OrderTable> ordersToFulfill = await _SVGSDbContext.OrderTables
-               .Where(c => c.OrderFulfilled == false).ToListAsync();
+                    //update the order at the DB
+                    _SVGSDbContext.OrderTables.Update(fulfilledOrder);
+                    await _SVGSDbContext.SaveChangesAsync();
+                }
+                else
+                {
+                    return RedirectToAction("ErrorPage", "Home");
+                }
 
-            return View("OrdersToFulfill", ordersToFulfill);
+
+                return RedirectToAction("OrdersToFulfill", "Games");
+            }
+            catch (Exception)
+            {
+
+                return RedirectToAction("ErrorPage", "Home");
+            }
         }
-
 
 
 
