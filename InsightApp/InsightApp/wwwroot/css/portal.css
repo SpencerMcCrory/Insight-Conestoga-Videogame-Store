@@ -267,11 +267,15 @@
     align-items: center;
     text-align: center;
     margin-bottom: 80px;
+    overflow: hidden; /* prevents overflow if the image is larger */
 }
     .empty-cart h5 {
-        margin-top: 60px;
+        margin-top: 10px;
         
         font-style: italic;
+    }
+    .empty-cart img {
+        width: 25%;
     }
 
 /* Cart items section */
@@ -675,4 +679,55 @@ h1 {
     .PrefrencesContainer {
         display: flex;
         flex-direction: row;
+    }
+
+/*==================order success========================*/
+.successContainer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.image-container {
+    overflow: hidden; /* prevents overflow if the image is larger */
+    display: flex;
+    justify-content: center; 
+}
+    .image-container img {
+        width: 50%;
+    }
+
+.btnCont {
+    background-color: rgb(80, 140, 155);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    font-size: 20px;
+    text-decoration: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.5s;
+    margin-top:30px;
+
+}
+
+    .btnCont:hover {
+        box-shadow: rgba(0, 0, 0, 0.35) 0px 10px 20px 0px;
+    }
+
+/*==================order Admin Panel========================*/
+.btnFulfill {
+    background-color: rgb(80, 140, 155);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    font-size: 15px;
+    text-decoration: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+    .btnFulfill:hover {
+        background-color: green;
     }

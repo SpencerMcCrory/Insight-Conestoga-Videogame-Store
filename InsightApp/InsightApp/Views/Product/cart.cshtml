@@ -5,6 +5,7 @@
     <nav style="--bs-breadcrumb-divider: '>'; margin-top:10px; font-size:18px; font-weight: bold;" aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a asp-controller="Member" asp-action="MemberPortal">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="products">Game</a></li>
             <li class="breadcrumb-item active" aria-current="page">Cart</li>
         </ol>
     </nav>
@@ -16,10 +17,15 @@
     {
         <!-- Show message when cart is empty -->
         <div class="empty-cart row">
-            <h5>Your cart is empty.</h5>
+
             <div>
-				<a asp-controller="Product" asp-action="products">Shop Now</a>
-            </div> 
+                <img src="~/Imgs/emptyCart.jpg" alt="No items">
+            </div>
+            <hr />
+            <h5>Your cart is empty.</h5>
+            <div style="align-self:center; margin-top:30px; margin-bottom:30px;">
+                <a asp-controller="Product" asp-action="products" role="button" class="btnCont">Shop Now</a>
+            </div>
         </div>
     }
     else

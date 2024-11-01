@@ -9,6 +9,7 @@
     <nav style="--bs-breadcrumb-divider: '>'; margin-top:10px; font-size:18px; font-weight: bold;" aria-label="breadcrumb">
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a asp-controller="Member" asp-action="MemberPortal">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="products">Game</a></li>
             <li class="breadcrumb-item"><a asp-controller="Product" asp-action="Cart">Cart</a></li>
             <li class="breadcrumb-item active" aria-current="page">Check out</li>
         </ol>
@@ -16,7 +17,7 @@
 </div>
 <h1>Checkout</h1>
 <!-- Payment Information -->
-<form id="creditForm" asp-controller="Product" asp-action="" method="post" enctype="application/x-www-form-urlencoded">
+<form id="creditForm" asp-controller="Product" asp-action="CheckoutPost" method="post" enctype="application/x-www-form-urlencoded">
     <div class="checkout-container">
         <div class="col-12 ">
             <div class=" side">

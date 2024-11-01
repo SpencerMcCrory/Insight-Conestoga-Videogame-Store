@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.CodeAnalysis.Recommendations;
 using Microsoft.EntityFrameworkCore;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace InsightApp.Controllers
 {
@@ -230,12 +231,6 @@ namespace InsightApp.Controllers
 			var countries = await _SVGSDbContext.Country.ToListAsync();
 			var provinces = await _SVGSDbContext.Province.ToListAsync();
 
-            //         if (shippingAddress!=null && shippingAddress.Unit == null)
-            //         {
-            //             shippingAddress.Unit = "";
-
-            //}
-
             if (shippingAddress == null)
             {
                 ViewBag.ShippingAddress = "not-found";
@@ -252,18 +247,6 @@ namespace InsightApp.Controllers
 			};
 			return View("checkoutShippingAddress", checkoutViewModel);
         }
-
-		[HttpGet("Portal/cart/checkout-credit")]
-		public async Task<IActionResult> CheckoutCredit()
-        {
-			//retrieve the memberId from members Table according to the signing-in user (AccountId)
-			string? accountId = _userManager.GetUserId(User);
-			var memberId = await _SVGSDbContext.Members
-				.Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync(); 
-
-			ViewBag.TotalPrice = await CalculateTotalPrice(memberId);
-			return View("checkoutCredit");
-		}
 
 		[HttpPost("Portal/add-edit-shipping-address-requests")]
 		public async Task<IActionResult> AddShippingAddress(CheckoutViewModel checkoutViewModel)
@@ -297,8 +280,125 @@ namespace InsightApp.Controllers
 
 		}
 
+        [HttpGet("Portal/cart/checkout-credit")]
+        public async Task<IActionResult> CheckoutCredit()
+        {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
 
-		private async Task<double> CalculateTotalPrice(int memberId)
+            ViewBag.TotalPrice = await CalculateTotalPrice(memberId);
+            return View("checkoutCredit");
+        }
+
+        [HttpPost("Portal/cart/checkout-post")]
+        public async Task<IActionResult> CheckoutPost()
+        {
+            try
+            {
+                //retrieve the memberId from members Table according to the signing-in user (AccountId)
+                string? accountId = _userManager.GetUserId(User);
+                var memberId = await _SVGSDbContext.Members
+                    .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+                //calculate the total price 
+                double totalPrice = await CalculateTotalPrice(memberId);
+
+                //check if there is a physical item in the cart. if all are digital, OrderFulfilled=true else it will be false. Then the admin will fullfill the order
+                bool allDigital = true;
+                if (await HasPhysicalItems(memberId) == 1) { allDigital = false; }
+
+                OrderTable memberOrder = new OrderTable()
+                {
+                    TotalPayment = totalPrice,
+                    OrderFulfilled = allDigital,
+                    MemberId = memberId,
+                };
+
+
+                //add the new order to the DB Order table---------------------------------------------
+                await _SVGSDbContext.OrderTables.AddAsync(memberOrder);
+                await _SVGSDbContext.SaveChangesAsync();
+
+                // Retrieve the last OrderId
+                int lastOrderId = await _SVGSDbContext.OrderTables
+                    .OrderByDescending(o => o.OrderId)
+                    .Select(o => o.OrderId)
+                    .FirstOrDefaultAsync();
+
+
+                //Retrieve All the cart items
+                var memberCart = await _SVGSDbContext.Carts
+                    .Where(c => c.MemberId == memberId).ToListAsync();
+
+                foreach (var item in memberCart) 
+                {
+                    //Add the item to orderItem table ------------------------------------
+                    OrderItem orderItem = new OrderItem()
+                    {
+                        OrderId= lastOrderId,
+                        GameId = item.GameId,
+                        MemberId= memberId,
+                        IsPhysical = item.IsPhysical
+                    };
+                    
+                    await _SVGSDbContext.OrderItems.AddAsync(orderItem);
+                    await _SVGSDbContext.SaveChangesAsync();
+
+
+                    //Remove the item from cart table ------------------------------------
+                    //Find the item in the Carts table
+                    var cartItem = await _SVGSDbContext.Carts.FindAsync(item.Id);
+
+                    //Check if the item exists
+                    if (cartItem == null)
+                    {
+                        throw new Exception ();
+                    }
+
+                    //Remove the item
+                    _SVGSDbContext.Carts.Remove(cartItem);
+                    await _SVGSDbContext.SaveChangesAsync();
+                }
+
+
+                return RedirectToAction("CheckoutSuccess", "Product");
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("ErrorPage", "Home");
+                
+            }
+        }
+
+        [HttpGet("Portal/CheckoutSuccess")]
+        public  IActionResult CheckoutSuccess()
+        {
+            return View("CheckoutSuccess");
+        }
+
+
+        [HttpGet("Portal/Orders")]
+        public async Task<IActionResult> Orders()
+        {
+
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+            List<OrderTable> memberOrders = await _SVGSDbContext.OrderTables
+                .Where(c => c.MemberId == memberId).ToListAsync();
+
+            return View("Orders", memberOrders);
+        }
+
+        /// <summary>
+        /// calculate the total price of the items in the cart
+        /// </summary>
+        /// <param name="memberId"></param>
+        private async Task<double> CalculateTotalPrice(int memberId)
         {
             double totalPrice = 0;
 			var memberCart = await _SVGSDbContext.Carts
@@ -312,6 +412,10 @@ namespace InsightApp.Controllers
 			return totalPrice;
         }
 
+        /// <summary>
+        /// check the items in the cart and return 1 if there is a physical item otherwise return 0
+        /// </summary>
+        /// <param name="memberId"></param>
 		private async Task<int> HasPhysicalItems(int memberId)
 		{
 			int hasPhysicalItems = 0;
