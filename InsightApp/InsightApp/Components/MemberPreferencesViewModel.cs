@@ -10,13 +10,6 @@ namespace InsightApp.Components
         public List<LanguageTable> AllLanguages { get; set; } = new List<LanguageTable>();
         public List<GamePlatform> AllPlatforms { get; set; } = new List<GamePlatform>();
 
-        //public List<GameCategory>? MemberPrefCategories { get; set; }
-        //public List<LanguageTable>? MemberPrefLanguages { get; set; }
-        //public List<GamePlatform>? MemberPrefPlatforms { get; set; }
-
-
-
-
         public List<int>? SelectedCategoryIds { get; set; } = new List<int>();
         public List<int>? SelectedLanguageIds { get; set; } = new List<int>();
         public List<int>? SelectedPlatformIds { get; set; }= new List<int>();

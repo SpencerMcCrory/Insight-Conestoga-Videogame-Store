@@ -38,7 +38,7 @@ namespace InsightApp.Controllers
         public async Task<ActionResult> MemberProfile(int id , string? activeTab = "profileTab")
         {
             ProfileViewModel profileViewModel = new ProfileViewModel();
-            profileViewModel.ActiveMember = new Member();           
+            profileViewModel.ActiveMember = new Member();
             profileViewModel.ActiveMember.MemberId= id;
             ViewBag.Page = "MemberPortal";
             ViewBag.Account = "Member";
@@ -167,6 +167,77 @@ namespace InsightApp.Controllers
             TempData["LastActionMessage"] = $"The Profile has been updated.";
             return RedirectToAction("MemberProfile", "Member", new { id = memberPasswordViewModel.MemberId, activeTab = "passwordTab" });
 
+        }
+
+        [HttpPost("Portal/edit-preferences-request")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SubmitPreferences(MemberPreferencesViewModel memberPreferencesViewModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                ProfileViewModel profileViewModel = new ProfileViewModel();
+                profileViewModel.ActiveMember = new Member();
+                profileViewModel.ActiveMember.MemberId = memberPreferencesViewModel.MemberId;
+                return View("Profile", profileViewModel);
+            }
+            else
+            {
+                // it's valid so we want to update the existing Members in the DB:
+                var member = await _SVGSDbContext.Members
+                    .Include(m => m.MemberGameCategoryPrefs)
+                    .Include(m => m.MemberPlatformPrefs)
+                    .Include(m => m.MemberLanguagePrefs)
+                    .FirstOrDefaultAsync(m => m.MemberId == memberPreferencesViewModel.MemberId);
+
+                if (member.MemberPlatformPrefs.Count() > 0 || member.MemberGameCategoryPrefs.Count() > 0 || member.MemberLanguagePrefs.Count() > 0)
+                {
+                    await UpdateMemberPreferences(member, memberPreferencesViewModel, true);
+                }
+                else
+                {
+                    await UpdateMemberPreferences(member, memberPreferencesViewModel, false);
+                }
+
+                TempData["LastActionMessage"] = $"The preferences have been updated.";
+
+                return RedirectToAction("MemberProfile", "Member", new { id = memberPreferencesViewModel.MemberId, activeTab = "preferencesTab" });
+            }
+        }
+
+        private async Task UpdateMemberPreferences(Member member, MemberPreferencesViewModel viewModel, bool prefsExist)
+        {
+            if (prefsExist)
+            {
+                member.MemberGameCategoryPrefs.Clear();
+                member.MemberPlatformPrefs.Clear();
+                member.MemberLanguagePrefs.Clear();
+            }
+
+            foreach(int categoryId in viewModel.SelectedCategoryIds)
+            {
+                member.MemberGameCategoryPrefs.Add(new MemberGameCategoryPref
+                {
+                    MemberId = member.MemberId,
+                    CategoryId = categoryId,
+                });
+            }
+            foreach(int platformId in viewModel.SelectedPlatformIds)
+            {
+                member.MemberPlatformPrefs.Add(new MemberPlatformPref
+                {
+                    MemberId = member.MemberId,
+                    PlatformId = platformId,
+                });
+            }
+            foreach (int languageId in viewModel.SelectedLanguageIds)
+            {
+                member.MemberLanguagePrefs.Add(new MemberLanguagePref
+                {
+                    MemberId = member.MemberId,
+                    LanguageId = languageId,
+                });
+            }
+            await _SVGSDbContext.SaveChangesAsync();
         }
 
 
