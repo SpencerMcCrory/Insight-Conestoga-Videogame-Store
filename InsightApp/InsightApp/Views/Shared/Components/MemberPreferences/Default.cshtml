@@ -7,7 +7,7 @@
     <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
 }
 <div class="card-body">
-    <form asp-action="SubmitPreferences" method="post">
+    <form asp-action="SubmitPreferences" asp-controller="Member" method="post" enctype="application/x-www-form-urlencoded">
         <div class="PrefrencesContainer ">
             <div class="prefrencesColumn col-4">
                 <h5>Favorite Platforms</h5>
@@ -45,7 +45,7 @@
                 }
             </div>
         </div>
-
+        <input type="hidden" asp-for="MemberId"/>
         <button type="submit" class=" viewComponent btn btn-custom btn-lg">Save Preferences</button>
     </form>
 </div>

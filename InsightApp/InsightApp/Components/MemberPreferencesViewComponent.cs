@@ -32,20 +32,6 @@ namespace InsightApp.Components
                 .Select(g => g.Platform.PlatformId)
                 .ToListAsync();
 
-            //var memberPrefCategories = await _SVGSDbContext.MemberGameCategoryPrefs
-            //    .Where(g => g.MemberId == memberId)
-            //    .Select(g => g.Category) 
-            //    .ToListAsync();
-
-            //var memberPrefLanguages = await _SVGSDbContext.MemberLanguagePrefs
-            //    .Where(g => g.MemberId == memberId)
-            //    .Select(g => g.Language) 
-            //    .ToListAsync();
-
-            //var memberPrefPlatforms = await _SVGSDbContext.MemberPlatformPrefs
-            //    .Where(g => g.MemberId == memberId)
-            //    .Select(g => g.Platform) 
-            //    .ToListAsync();
 
             MemberPreferencesViewModel memberPreferencesViewModel = new MemberPreferencesViewModel()
             {
@@ -56,10 +42,6 @@ namespace InsightApp.Components
                 SelectedCategoryIds = memberPrefCategoriesSelected,
                 SelectedLanguageIds = memberPrefLanguagesSelected,
                 SelectedPlatformIds = memberPrefPlatformsSelected
-
-                //MemberPrefCategories= memberPrefCategories,
-                //MemberPrefLanguages= memberPrefLanguages,
-                //MemberPrefPlatforms = memberPrefPlatforms
             };
 
             return View(memberPreferencesViewModel);
