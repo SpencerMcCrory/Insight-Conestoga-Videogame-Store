@@ -34,8 +34,13 @@
                 </div>
                 <div class="d-flex align-items-center" style="margin-bottom:15px;">
                     <div class="mb-3 col-6" style="margin-right:10px;">
-                        <label for="card-number" class="required-label">Card Number:</label>
-                        <input type="text" id="card-number" required>
+                        <div class="row align-items-center" style="margin-bottom:5px;">
+                            <label for="card-number" class="required-label col-auto">Card Number:</label>
+                            <a href="https://www.freepik.com/icons/visa" class="col-auto" style="padding:0px;">
+                                <img src="~/Imgs/visaCard2.png" alt="Visa Card" />
+                            </a>
+                        </div>
+                         <input type="text" id="card-number" required>
                     </div>
                     <div class="mb-3 col-4">
                         <span id="card-numberCodeError"></span>
@@ -78,12 +83,11 @@
 </form>
 
 
-
 <script>
     $(document).ready(function () {
     // Define regex patterns
     var cardHolderNamePattern = /^[A-Za-z\s]+$/;
-    var cardNumberPattern = /^\d{13,19}$/;
+    var cardNumberPattern = /^4[0-9]{12}(?:[0-9]{3})?$/;
     var expiryDatePattern = /^(0[1-9]|1[0-2])\/\d{2}$/;
     var cvvPattern = /^\d{3}$/;
 
@@ -104,7 +108,7 @@
         if (cardNumberPattern.test(cardNumber)) {
             $("#card-numberCodeError").text("Valid").removeClass("errorValidation").addClass("validated"); // Clear error
         } else {
-            $("#card-numberCodeError").text("Card number must be 13-19 digits and numeric only.").removeClass("validated").addClass("errorValidation");
+                $("#card-numberCodeError").text("Visa Card [have 13 or 16 digits start with number 4].").removeClass("validated").addClass("errorValidation");
         }
     }
 

@@ -16,7 +16,7 @@ namespace InsightApp.Controllers
             _logger = logger;
         }
 
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [HttpGet("Home/AdminPanel")]
         public IActionResult Index()
         {

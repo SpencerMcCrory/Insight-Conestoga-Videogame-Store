@@ -113,7 +113,7 @@
             <div>
                 <!-- Add to Wishlist -->
                 <div class="actions">
-                    <form asp-controller="" asp-action="" asp-route-id="@Model.ActiveGame.GameId" method="post">
+                    <form asp-controller="Member" asp-action="AddWhislistItem" asp-route-id="@Model.ActiveGame.GameId" method="post">
                         <button type="submit" class="add-favorite" style=" width: 310px;" title="Add to Favorites">
                             Add to Favorites ❤️
                         </button>

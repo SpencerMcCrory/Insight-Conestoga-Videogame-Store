@@ -1,10 +1,12 @@
-﻿using InsightApp.Components;
+﻿using Humanizer;
+using InsightApp.Components;
 using InsightApp.Entities;
 using InsightApp.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Shared;
 
 namespace InsightApp.Controllers
@@ -243,23 +245,83 @@ namespace InsightApp.Controllers
 
         //-----Portal wishlist ------------
         [HttpGet("Portal/wish-list")]
-        public IActionResult wishlist()
+        public async Task<IActionResult> wishlist()
         {
-            WishlistViewModel wishlistViewModel = new WishlistViewModel();
-            
-            //Get all item from Wishlist table include Game table ==> wishlistViewModel.WishlistItems  & wishlistViewModel.MemberId
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
 
-            return View("wishlist", wishlistViewModel);
+            var memberWishlist = await _SVGSDbContext.WishLists
+                .Include(c => c.Game) // Include related Game entities
+                .Where(c => c.MemberId == memberId).ToListAsync();
+
+            List<WishlistViewModel> items = new List<WishlistViewModel>();
+
+            foreach (var item in memberWishlist)
+            {
+                WishlistViewModel wishlistViewModel = new WishlistViewModel()
+                {
+                    WishlistItemId = item.Id,
+                    GameId = item.Game.GameId,
+                    GameName = item.Game.GameName,
+                    GameImageLink = item.Game.GameImageLink,
+                    Price = item.Game.Price
+                };
+                items.Add(wishlistViewModel);
+            }
+            return View("wishlist", items);
         }
 
-        [HttpPost("Portal/wish-list/delete-requests/{gameId}/{memberId}")]
-        public async Task<IActionResult> DeleteWhislistItem(int gameId, int memberId)
+        [HttpGet("Portal/wish-list/delete-requests/{id?}")]
+        public async Task<IActionResult> DeleteWhislistItem(int id)
         {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
 
-            // from Wishlist table, Delete the record where MemberId=memberId AND  GameId=gameId
+            // Find/retrieve/Item to delete:
+            var wishlistItem = _SVGSDbContext.WishLists.Find(id);
+
+            if (wishlistItem != null)
+            {
+                _SVGSDbContext.WishLists.Remove(wishlistItem);
+                await _SVGSDbContext.SaveChangesAsync();
+            }
 
             return RedirectToAction("wishlist", "Member");
 
+        }
+
+        [HttpPost("Portal/wish-list/add-requests/{id?}")]
+        public async Task<IActionResult> AddWhislistItem(int id)
+        {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+            //retrieve game details from game Table & include the Category, Language, and Platform tables to retrieve the names
+            bool itemExists = await _SVGSDbContext.WishLists
+                .AnyAsync(w => w.GameId == id && w.MemberId == memberId);
+            if (itemExists == false)
+            {
+                WishList wishListItem = new WishList()
+                {
+                    MemberId = memberId,
+                    GameId = id
+                };
+                await _SVGSDbContext.WishLists.AddAsync(wishListItem);
+                await _SVGSDbContext.SaveChangesAsync();
+                TempData["LastActionMessage"] = $"Item is added to the wishlist.";
+                return RedirectToAction("details", "Product", new { id = id }); // keep in the same page
+            }
+            else
+            {
+                TempData["LastActionMessage"] = $"Item is already in the wishlist";
+                return RedirectToAction("details", "Product", new { id = id }); // keep in the same page
+            }
         }
 
 

@@ -6,7 +6,7 @@
 
 
     <div class="row row-cols-1 row-cols-md-3 g-4" style="margin-top:40px;">
-            <div class="col">
+        <div class="col">
             <a asp-controller="Product" asp-action="products">
 				<div class="card">
 					<figure style="margin:0px;">
@@ -20,32 +20,34 @@
 				</div>
             </a>
                 
-            </div>
-            <div class="col">
+        </div>
+        <div class="col">
+            <a asp-controller="PortalEvents" asp-action="GetEvents">
                 <div class="card">
-                <figure style="margin:0px;">
-                    <img src="~/Imgs/Events_title.png" class="card-img-top" alt="Events banner">
-                    <figcaption><a href="http://www.freepik.com" style="font-size:8px; color:lightgray;">Designed by Freepik</a></figcaption>
-                </figure>
+                    <figure style="margin:0px;">
+                        <img src="~/Imgs/Events_title.png" class="card-img-top" alt="Events banner">
+                        <figcaption><a href="http://www.freepik.com" style="font-size:8px; color:lightgray;">Designed by Freepik</a></figcaption>
+                    </figure>
                     <div class="card-body">
                         <h5 class="card-title">EVENTS</h5>
                         <p class="card-text"></p>
                     </div>
                 </div>
-            </div>
-            <div class="col">
-                <div class="card">
+            </a>
+        </div>
+        <div class="col">
+            <div class="card">
                 <figure style="margin:0px;">
                     <img src="~/Imgs/Friends_title.png" class="card-img-top" alt="Friends banner">
                     <figcaption><a href="http://www.freepik.com" style="font-size:8px; color:lightgray;">Designed by Freepik</a></figcaption>
                 </figure>
-                    <div class="card-body">
-                        <h5 class="card-title">FRIENDS</h5>
-                        <p class="card-text"></p>
-                    </div>
+                <div class="card-body">
+                    <h5 class="card-title">FRIENDS</h5>
+                    <p class="card-text"></p>
                 </div>
             </div>
-            
         </div>
+            
+    </div>
 </div>
 

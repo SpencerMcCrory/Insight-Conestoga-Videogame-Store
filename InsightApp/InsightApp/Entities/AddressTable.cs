@@ -53,9 +53,6 @@ public partial class AddressTable
     [Unicode(false)]
     public string? DelivaryInstructions { get; set; }
 
-    [InverseProperty("Address")]
-    public virtual ICollection<GameEvent>? GameEvents { get; set; } = new List<GameEvent>();
-
     [ForeignKey("MemberId")]
     [InverseProperty("AddressTables")]
     public virtual Member? Member { get; set; }

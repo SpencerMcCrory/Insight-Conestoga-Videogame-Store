@@ -8,10 +8,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - InsightApp</title>
     
+    <link rel="stylesheet" type="text/css" href="~/css/portal.css">
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/InsightApp.styles.css" asp-append-version="true" />
-    <link rel="stylesheet" type="text/css" href="~/css/portal.css">
+    
 
     <!-- Bootstrap Icons CDN -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.9.1/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -42,7 +43,7 @@
                                 
                                 <a id="shoppingIcon" class="navbar-brand" asp-controller="Product" asp-action="Cart"><span class="icon" style="margin-right:20px;">🛒</span></a>  <!-- Shopping Cart -->
                                 <a id="bagIcon" class="navbar-brand" asp-controller="Product" asp-action="Orders"><span id="boot-icon" class="bi bi-bag-check-fill" style="font-size: 25px; color: rgb(0, 128, 55); opacity: 1; margin-right:20px;"></span></a>  <!-- bag -->
-                                <a id="favIcon" class="navbar-brand" asp-controller="Member" asp-action="MemberPortal"><span class="icon" >❤️</span></a>  <!-- Favorite -->
+                                <a id="favIcon" class="navbar-brand" asp-controller="Member" asp-action="wishlist"><span class="icon">❤️</span></a>  <!-- Favorite -->
                                 <partial name="_LoginPartial" />
                             </div>
                         </div>

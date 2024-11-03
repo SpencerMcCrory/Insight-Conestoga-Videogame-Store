@@ -107,9 +107,10 @@
             </div>
             <!-------EndTime----------->
             <div class="form-group row" style="margin-bottom:15px;">
-                <div class="col-sm-2"><label class="lablesForm">End Time:</label></div>
+                <div class="col-sm-2"><label class="lablesForm">Duration (hrs):</label></div>
                 <div class="col-sm-5">
-                    <input type="time" asp-for="ActiveEvent.EndTime" class="form-control" />
+                    <input type="number" asp-for="ActiveEvent.Duration" class="form-control" min="0.5" max="24" step="0.5">
+                    @* <input type="time" asp-for="ActiveEvent.EndTime" class="form-control" /> *@
                 </div>
                 <div class="col-sm-5">
                     <span asp-validation-for="ActiveEvent.EndTime" class="text-danger"></span>

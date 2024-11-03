@@ -13,7 +13,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace InsightApp.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    //[Authorize(Roles = "Admin")]
     public class GamesController : Controller
     {
         private readonly InsightUpdateCvgs2Context _SVGSDbContext;

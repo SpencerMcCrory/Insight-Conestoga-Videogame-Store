@@ -432,6 +432,47 @@ UPDATE OrderItem SET MemberId =4   WHERE id=8;
 ALTER TABLE OrderItem ADD Quantity INT NOT NULL DEFAULT 1;
 
 
+-- update gameEvent table -- add new column
+ALTER TABLE GameEvent ADD Duration FLOAT DEFAULT NULL;
+
+--Create a new table for Event Adresses---
+CREATE TABLE EventAddressTable (
+	AddressId INT IDENTITY(1,1) PRIMARY KEY,
+	StreetName VARCHAR (40) DEFAULT NULL,
+	StreetNumber VARCHAR (10) DEFAULT NULL,
+	Unit VARCHAR (10) DEFAULT NULL,
+	PostalCode VARCHAR (12) DEFAULT NULL,
+	City VARCHAR (30)  DEFAULT NULL,
+	Province VARCHAR (25) DEFAULT NULL,
+	Country VARCHAR (25) DEFAULT NULL
+);
+
+
+--To modify the GameEvent table to reference a different foreign key (from AddressTable to EventAddressTable),
+-- Step 1: Drop the existing foreign key constraint
+ALTER TABLE GameEvent DROP CONSTRAINT [FK__GameEvent__Addre__571DF1D5];
+
+-- Step 2: To avoid any problems I will make sure that all of events are online events
+UPDATE GameEvent SET EvTypeId =1;
+
+-- Step 3: fill out the EventLink if it is NULL 
+UPDATE GameEvent SET EventLink ='www.event.com' WHERE EventLink IS NULL;
+
+-- STEP 4: Set all the AddressId to NULL
+ UPDATE GameEvent SET AddressId = NULL;
+
+-- Step 5: Add a new foreign key constraint referencing EventAddress table
+ALTER TABLE GameEvent  ADD CONSTRAINT FK_GameEvent_EventAddress
+FOREIGN KEY (AddressId) REFERENCES EventAddressTable (AddressId); 
+
+
+
+
+
+
+
+
+
 
 
 
