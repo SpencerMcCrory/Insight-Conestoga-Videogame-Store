@@ -1,0 +1,31 @@
+﻿.rating-container {
+    position: relative;
+    display: inline-block;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.star {
+    color: gold;
+}
+
+.stars-container.hidden, .save-button.hidden {
+    display: none;
+}
+
+.stars-container {
+    display: flex;
+    gap: 5px;
+    font-size: 24px;
+    color: lightgray;
+}
+
+    .stars-container .rating-star:hover,
+    .stars-container .rating-star.active {
+        color: gold;
+    }
+
+button {
+    margin-top: 10px;
+    display: block;
+}
