@@ -20,6 +20,8 @@ public partial class OrderItem
 
     public int IsPhysical { get; set; }
 
+    public int? Quantity { get; set; } = 1;
+
     [ForeignKey("GameId")]
     [InverseProperty("OrderItems")]
     public virtual Game? Game { get; set; }

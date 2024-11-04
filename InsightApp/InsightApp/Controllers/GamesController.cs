@@ -390,6 +390,19 @@ namespace InsightApp.Controllers
             return View("OrdersToFulfill", ordersToFulfill);
         }
 
+        [HttpGet("AdminPanel/Games/order/{id?}")]
+        public async Task<IActionResult> OrderPhysicalItems(int id)
+        {
+            var orderPhysicalItems= await _SVGSDbContext.OrderItems
+                .Where(o=> o.OrderId == id && o.IsPhysical==1)
+                .Include(o=>o.Game)
+                .ToListAsync();
+            ViewBag.OrderNumber = id.ToString();
+
+            return View("OrderPhisycalItems", orderPhysicalItems);
+        }
+
+
         [HttpGet("AdminPanel/Games/FulfillOrder-request")]
         public async Task<IActionResult> FulfillOrder(int id)
         {
@@ -414,7 +427,7 @@ namespace InsightApp.Controllers
                     return RedirectToAction("ErrorPage", "Home");
                 }
 
-
+                TempData["LastActionMessage"] = $"The order is fulfilled";
                 return RedirectToAction("OrdersToFulfill", "Games");
             }
             catch (Exception)

@@ -326,18 +326,60 @@ namespace InsightApp.Controllers
 
 
         //-----Portal owned games ------------
-        [HttpGet("Portal/myGames")]
-        public IActionResult OwnedGames()
+
+        [HttpGet("Portal/Orders")]
+        public async Task<IActionResult> Orders()
         {
-            OwnedGamesViewModel ownedGamesViewModel = new OwnedGamesViewModel();
 
-            //Get all item from OwnedGame table include Game table ==> ownedGamesViewModel.MyGamesItems  & ownedGamesViewModel.MemberId
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
 
-            return View("OwnedGames", ownedGamesViewModel);
+            List<OrderTable> memberOrders = await _SVGSDbContext.OrderTables
+                .Where(c => c.MemberId == memberId).ToListAsync();
+
+            return View("Orders", memberOrders);
         }
 
-        [HttpGet("Portal/myGames/id")]
-        public IActionResult MyGame()
+        [HttpGet("Portal/Orders/{id?}")]
+        public async Task<IActionResult> OrderItems(int id)
+        {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            var orderItems = await _SVGSDbContext.OrderItems
+                .Where(o => o.OrderId == id && o.MemberId==memberId)
+                .Include(o => o.Game)
+                .ToListAsync();
+            ViewBag.OrderNumber = id.ToString();
+
+            return View("OrderItems", orderItems);
+        }
+
+
+        [HttpGet("Portal/myGames")]
+        public async Task<IActionResult> OwnedGames()
+        {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            var myGames = await _SVGSDbContext.OrderItems
+                .Where(o => o.MemberId == memberId)
+                .Include(o => o.Game)
+                .ToListAsync();
+
+            return View("OwnedGames", myGames);
+        }
+
+        [HttpGet("Portal/myGame/id")]
+        public async Task<IActionResult> MyGame()
         {
           
             return View("MyGame");

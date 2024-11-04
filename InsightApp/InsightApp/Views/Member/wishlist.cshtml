@@ -41,13 +41,7 @@
                 <h6 class="col-4">$ @item.Price</h6>
                 <a id="addToCartLink" asp-controller="Product" asp-action="details" asp-route-id="@item.GameId" role="button" class="add-cart">
                     View <i class="bi bi-eye"></i>
-                </a>
-                @* <form asp-controller="Product" asp-action="details" asp-route-id="@item.WishlistItemId" method="get">
-                    <button type="submit" class="add-favorite" style=" width: 310px;">
-                        View <i class="bi bi-eye"></i>
-                    </button>
-                </form> *@
-                
+                </a> 
             </div>
         }
     }

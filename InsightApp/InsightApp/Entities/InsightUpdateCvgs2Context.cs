@@ -67,6 +67,8 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
 
     public virtual DbSet<WishList> WishLists { get; set; }
 
+    public virtual DbSet<GameRating> GameRatings { get; set; }
+
     public virtual DbSet<Cart> Carts { get; set; }
 
     public virtual DbSet<OwnedGame> OwnedGames { get; set; }
@@ -308,6 +310,15 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
             entity.HasOne(d => d.Game).WithMany(p => p.WishLists).HasConstraintName("FK__WishList__GameId__09A971A2");
 
             entity.HasOne(d => d.Member).WithMany(p => p.WishLists).HasConstraintName("FK__WishList__Member__08B54D69");
+        });
+
+        modelBuilder.Entity<GameRating>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__GameRati__3213E83FAADD8C02");
+
+            entity.HasOne(d => d.Game).WithMany(p => p.GameRatings).HasConstraintName("FK__GameRatin__GameI__2BFE89A6");
+
+            entity.HasOne(d => d.Member).WithMany(p => p.GameRatings).HasConstraintName("FK__GameRatin__Membe__2B0A656D");
         });
 
         modelBuilder.Entity<Cart>(entity =>

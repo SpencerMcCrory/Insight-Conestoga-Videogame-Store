@@ -45,7 +45,7 @@
                     @foreach (var o in Model)
                     {
                         <tr>
-                            <td class="itemsPage"> # @o.OrderId</td>
+                            <td class="itemsPage"><a asp-controller="Member" asp-action="OrderItems" asp-route-id="@o.OrderId"># @o.OrderId </a> </td>
                             <td class="itemsPage"> @o.OrderDate</td>
                             <td class="itemsPage">$ @o.TotalPayment</td>
                             @if (o.OrderFulfilled)

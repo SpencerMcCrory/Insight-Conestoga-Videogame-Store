@@ -45,7 +45,8 @@
                             <td class="itemsPage"> @o.OrderDate</td>
                             <td class="itemsPage"> @o.OrderTime</td>
                             <td class="itemsPage">
-                                <a asp-controller="Games" asp-action="FulfillOrder" asp-route-id="@o.OrderId" role="button" class="btnFulfill">FulFill the order</a>
+                                <a asp-controller="Games" asp-action="OrderPhysicalItems" asp-route-id="@o.OrderId" role="button" class="btnFulfill">View Order</a>
+                                @* <a asp-controller="Games" asp-action="FulfillOrder" asp-route-id="@o.OrderId" role="button" class="btnFulfill">FulFill the order</a> *@
                             </td>
   
                         </tr>

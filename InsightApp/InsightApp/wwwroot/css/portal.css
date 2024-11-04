@@ -521,6 +521,13 @@ h1 {
     .myGames-item:last-child {
         border-bottom: none;
     }
+.myGames-itemButtons {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    padding: 30px;
+    border-bottom: 1px solid #ccc;
+}
 
 .myGames-btn {
     width:180px;

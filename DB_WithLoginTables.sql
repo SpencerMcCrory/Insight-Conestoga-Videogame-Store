@@ -164,7 +164,7 @@ CREATE TABLE GameEvent (
 	IsDeleted BIT DEFAULT 0,
 	AddressId INT DEFAULT NULL,
 	FOREIGN KEY (EvTypeId) REFERENCES EventType (EvTypeId),
-	FOREIGN KEY (AddressId) REFERENCES AddressTable (AddressId),
+	FOREIGN KEY (AddressId) REFERENCES EventAddressTable (AddressId),
 );
 
 
@@ -183,6 +183,7 @@ CREATE TABLE Game (
 	Price FLOAT DEFAULT 0,
 	PhysicalAvailable BIT DEFAULT 0,
 	IsDeleted BIT DEFAULT 0,
+	GameImageLink NVARCHAR (MAX) NULL
 );
 
 CREATE TABLE Review (
@@ -211,7 +212,8 @@ CREATE TABLE OrderItem ( /* junction table */
 	id INT IDENTITY (1,1) PRIMARY KEY,
 	OrderId INT,
 	GameId INT,
-	IsPhysical INT NOT NULL DEFAULT 0 CHECK (IsPhysical IN (0, 1));
+	IsPhysical INT NOT NULL DEFAULT 0 CHECK (IsPhysical IN (0, 1)),
+    Quantity INT NOT NULL DEFAULT 1,
 	FOREIGN KEY (OrderId) REFERENCES OrderTable (OrderId),
 	FOREIGN KEY (GameId) REFERENCES Game (GameId),
 );

@@ -378,20 +378,7 @@ namespace InsightApp.Controllers
         }
 
 
-        [HttpGet("Portal/Orders")]
-        public async Task<IActionResult> Orders()
-        {
-
-            //retrieve the memberId from members Table according to the signing-in user (AccountId)
-            string? accountId = _userManager.GetUserId(User);
-            var memberId = await _SVGSDbContext.Members
-                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
-
-            List<OrderTable> memberOrders = await _SVGSDbContext.OrderTables
-                .Where(c => c.MemberId == memberId).ToListAsync();
-
-            return View("Orders", memberOrders);
-        }
+        
 
         /// <summary>
         /// calculate the total price of the items in the cart
