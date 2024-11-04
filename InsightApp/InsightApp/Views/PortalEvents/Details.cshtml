@@ -12,6 +12,11 @@
         else{
             document.getElementById("pastEventMessage").style.display = "none"; // hide the past event message
         }
+
+        if ("@ViewBag.MyEvent" === "true") {
+            // Disable the register button and optionally show a message
+            document.getElementById("registerButton").style.display = "none"; 
+        }
     });
 
 </script>
@@ -22,7 +27,15 @@
 <nav style="--bs-breadcrumb-divider: '>'; margin-top:10px; font-size:18px; font-weight: bold;" aria-label="breadcrumb">
     <ol class="breadcrumb">
         <li class="breadcrumb-item"><a asp-controller="Member" asp-action="MemberPortal">Home</a></li>
-        <li class="breadcrumb-item"><a asp-controller="PortalEvents" asp-action="GetEvents">Events</a></li>
+        @if (ViewBag.MyEvent == "true")
+        {
+            <li class="breadcrumb-item"><a asp-controller="Member" asp-action="GetMyEvents">My Events</a></li>
+        }
+        else
+        {
+            <li class="breadcrumb-item"><a asp-controller="PortalEvents" asp-action="GetEvents">Events</a></li>
+        }
+        
         <li class="breadcrumb-item active" aria-current="page">@Model.ActiveEvent.EventName</li>
     </ol>
 </nav>
@@ -168,6 +181,7 @@
                 <p style="font-size:50px;">@Model.ActiveEvent.StartDate.ToString("dd").ToUpper()</p>
                 <p>@Model.ActiveEvent.StartDate.ToString("yyyy").ToUpper()</p>
             </div>
+
             <form asp-controller="PortalEvents" asp-action="RegisterToEvent" asp-route-id="@Model.ActiveEvent.EventId" method="post">
                 <button id="registerButton" type="submit" class="btnRegister" style=" width: 100%;">
                     Register Now

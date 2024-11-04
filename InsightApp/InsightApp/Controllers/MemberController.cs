@@ -325,7 +325,7 @@ namespace InsightApp.Controllers
         }
 
 
-        //-----Portal owned games ------------
+        //------------Orders-------
 
         [HttpGet("Portal/Orders")]
         public async Task<IActionResult> Orders()
@@ -386,11 +386,38 @@ namespace InsightApp.Controllers
         }
 
 
-        [HttpGet("Portal/NewProfile")]
-        public IActionResult NewProfile()
-        {
+        //----------events----------------
 
-            return View("NewProfile");
+        [HttpGet("Portal/my-events")]
+        public async Task<IActionResult> GetMyEvents()
+        {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            //will return only the events that (isDeleted=false) && start with SearchText
+            var myRegistrations = await _SVGSDbContext.MemberEventRegists
+                .Where(e => e.MemberId == memberId).ToListAsync();
+
+            List<GameEvent> events = new List<GameEvent>();
+
+            foreach (var ev in myRegistrations)
+            {
+                var myEvent = await _SVGSDbContext.GameEvents
+                    .Where(e => e.EventId== ev.EventId)
+                    .Include(e => e.EvType)
+                    .Include(e => e.Address)
+                    .Where(e => e.IsDeleted == false)
+                    .OrderBy(e => e.StartDate)
+                    .FirstOrDefaultAsync();
+
+                events.Add(myEvent);
+            }
+            ViewBag.MyEvent = "true";
+
+            return View("MyEventsList", events);
         }
 
     }

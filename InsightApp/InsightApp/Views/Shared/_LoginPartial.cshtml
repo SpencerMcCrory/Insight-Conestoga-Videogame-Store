@@ -33,7 +33,7 @@
                 <ul>
                     <li><a id="manage" asp-controller="Member" asp-action="MemberProfile" asp-route-id="@memberId" title="Manage">My Profile</a></li>
                     <li><a asp-controller="Member" asp-action="OwnedGames">My Games</a></li>
-                    <li><a>My Events</a></li>
+                    <li><a asp-controller="Member" asp-action="GetMyEvents">My Events</a></li>
                 </ul>
             </li>
     }

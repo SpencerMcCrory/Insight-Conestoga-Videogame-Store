@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
+using static System.Net.Mime.MediaTypeNames;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace InsightApp.Controllers
@@ -54,7 +55,7 @@ namespace InsightApp.Controllers
         }
 
         [HttpGet("Portal/events/{id}")]
-        public async Task<IActionResult> GetEventById(int id)
+        public async Task<IActionResult> GetEventById(int id, string? myEvent)
         {
             var gameEvent = await _SVGSDbContext.GameEvents
                 .Include(e => e.EvType)
@@ -72,6 +73,10 @@ namespace InsightApp.Controllers
                 eventDetailViewModel.PastEvent = "true";
             }
 
+            if (!string.IsNullOrEmpty(myEvent))
+            {
+                ViewBag.MyEvent = "true";
+            }
 
             return View("Details", eventDetailViewModel);
         }
