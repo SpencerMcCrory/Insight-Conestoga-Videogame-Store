@@ -43,6 +43,9 @@ public partial class Game
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 
     [InverseProperty("Game")]
+    public virtual ICollection<GameRating> GameRatings { get; set; } = new List<GameRating>();
+
+    [InverseProperty("Game")]
     public virtual ICollection<WishList> WishLists { get; set; } = new List<WishList>();
     
     [InverseProperty("Game")]

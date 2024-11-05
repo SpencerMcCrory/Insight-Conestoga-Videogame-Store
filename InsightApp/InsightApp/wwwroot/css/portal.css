@@ -1,6 +1,4 @@
-﻿
-
-.game-header {
+﻿.game-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -35,6 +33,7 @@
 .actions {
     margin-top: 20px;
     display: flex;
+    flex-direction: row; /* flex-row */
     align-items: center;
 }
 
@@ -74,8 +73,7 @@
     border-radius: 5px;
     cursor: pointer;
     transition: background-color 0.2s;
-    width: 200px;
-    height: 40px;
+
 }
 
 .add-cart:hover, .add-favorite:hover {
@@ -245,22 +243,44 @@
 /* Cart container */
 .cart-container {
     max-width: 90%;
+    min-width: 850px;
     margin: 0 auto;
     background-color: white;
     border-radius: 10px;
     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
-    padding:20px;
+    padding: 20px;
+    padding-left: 100px;
+    padding-right: 100px;
 }
 
     /* Cart title */
     .cart-container h3 {
         text-align: center;
         margin-bottom: 30px;
+        
+    }
+
+.empty-cart {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 80px;
+    overflow: hidden; /* prevents overflow if the image is larger */
+}
+    .empty-cart h5 {
+        margin-top: 10px;
+        
+        font-style: italic;
+    }
+    .empty-cart img {
+        width: 25%;
     }
 
 /* Cart items section */
 .cart-items {
     margin-bottom: 10px;
+
 }
 
 /* Cart item layout */
@@ -280,7 +300,7 @@
 
 /* Item details */
 .item-details {
-    flex-grow: 1;
+    flex-grow:0.5;
 }
 
     .item-details h3 {
@@ -303,6 +323,7 @@
     border: none;
     padding: 8px 12px;
     font-size: 1rem;
+    text-decoration:none;
     border-radius: 5px;
     cursor: pointer;
     transition: background-color 0.3s ease;
@@ -327,21 +348,6 @@
     font-weight: bold;
 }
 
-/* Checkout button */
-.checkout-btn {
-    background-color: #007bff;
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    font-size: 1.2rem;
-    border-radius: 5px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-
-    .checkout-btn:hover {
-        background-color: goldenrod;
-    }
 
 /*=======================Check out====================================*/
 
@@ -390,7 +396,7 @@
 
 .summary-total {
     font-weight: bold;
-    text-align: right;
+    /*text-align: right;*/
     margin-top: 10px;
 }
 
@@ -411,12 +417,26 @@
         background-color: goldenrod;
     }
 
-.side{
-    border:solid;
-    border-color:lightgrey;
-    border-radius:5px;
-    padding:20px;
-    margin:10px;
+.nextButton {
+    background-color: black;
+    color: white;
+    border: none;
+    padding: 15px;
+    font-size: 1.2rem;
+    text-decoration: none;
+    text-align:center;
+    border-radius: 5px;
+    cursor: pointer;
+    width: 15%;
+    transition: background-color 0.3s ease;
+}
+
+.side {
+    border: solid;
+    border-color: lightgrey;
+    border-radius: 5px;
+    padding: 20px;
+    margin: 10px;
 }
     .side h6 {
         margin-bottom: 15px;
@@ -428,6 +448,7 @@
 
 .wishlist-container {
     max-width: 90%;
+    min-width:850px;
     margin: 0 auto;
     background-color: white;
     border-radius: 10px;
@@ -444,7 +465,7 @@ h1 {
     display: flex;
     justify-content: start;
     align-items: center;
-    padding: 30px;
+    padding: 15px;
     border-bottom: 1px solid #ccc;
 }
 
@@ -502,6 +523,13 @@ h1 {
     .myGames-item:last-child {
         border-bottom: none;
     }
+.myGames-itemButtons {
+    display: flex;
+    justify-content: end;
+    align-items: center;
+    padding: 30px;
+    border-bottom: 1px solid #ccc;
+}
 
 .myGames-btn {
     width:180px;
@@ -659,3 +687,171 @@ h1 {
         display: flex;
         flex-direction: row;
     }
+
+/*==================order success========================*/
+.successContainer {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.image-container {
+    overflow: hidden; /* prevents overflow if the image is larger */
+    display: flex;
+    justify-content: center; 
+}
+    .image-container img {
+        width: 50%;
+    }
+
+.btnCont {
+    background-color: rgb(80, 140, 155);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    font-size: 20px;
+    text-decoration: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.5s;
+    margin-top:30px;
+
+}
+.btnCont:hover {
+        box-shadow: rgba(0, 0, 0, 0.35) 0px 10px 20px 0px;
+    }
+
+/*==================order Admin Panel========================*/
+.btnFulfill {
+    background-color: rgb(80, 140, 155);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    font-size: 15px;
+    text-decoration: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+    .btnFulfill:hover {
+        background-color: green;
+    }
+
+/*============Event portal================================*/
+
+.evContainer {
+    margin-top: 50px;
+}
+
+.container-1 {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-content: center;
+    background: url(../Imgs/dateBackground.jpg);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    padding-top:10px;
+    padding-bottom:10px;
+}
+    .container-1 p {
+        color: white;
+        font-weight: bold;
+        font-size: 15px;
+        text-align: center;
+        margin:0px;
+
+    }
+
+.formEventFrame {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 40px;
+    padding-top: 40px;
+    padding-left: 100px;
+    padding-right: 100px;
+    padding-bottom: 40px;
+    border: groove;
+    border-radius: 3px;
+    padding: 40px;
+    box-shadow: 33px -20px 37px -27px rgba(80,140,155,0.5);
+}
+
+.rightSideDetails {
+    display: flex;
+    flex-direction: column;
+    justify-items:center;
+    align-items:center;
+    padding: 10px;
+    margin-left: 10px;
+    /*border: groove;*/
+    /*box-shadow: 33px -20px 37px -27px rgba(80,140,155,0.5);*/
+    /*border-radius: 3px;*/
+}
+.leftSideDetails {
+    padding: 10px;
+
+}
+.btnRegister {
+    background-color: rgb(80, 140, 155);
+    color: white;
+    border: none;
+    /*padding-right:50px;
+    padding-left:50px;*/
+    padding: 15px 50px 15px 50px;
+    margin-top: 30px;
+    font-size: 20px;
+    text-decoration: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    justify-self: center;
+}
+    .btnRegister:hover {
+        background-color: goldenrod;
+    }
+
+.container-2 {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-content: center;
+    background: url(../Imgs/calenderBackground.png);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    height:270px;
+    width:270px;
+}
+
+.container-2 p {
+    color: black;
+    font-weight: bold;
+    font-size: 15px;
+    text-align: center;
+    margin: 0px;
+}
+
+#downloadButton {
+    background-color: white;
+    color: rgb(80, 140, 155);
+    border: solid;
+    border-color: rgb(80, 140, 155);
+    padding: 10px 15px;
+    font-size: 15px;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    width: 200px;
+    height: 40px;
+}
+
+
+
+
+

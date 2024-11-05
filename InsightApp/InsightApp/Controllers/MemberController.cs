@@ -1,10 +1,12 @@
-﻿using InsightApp.Components;
+﻿using Humanizer;
+using InsightApp.Components;
 using InsightApp.Entities;
 using InsightApp.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Shared;
 
 namespace InsightApp.Controllers
@@ -38,7 +40,7 @@ namespace InsightApp.Controllers
         public async Task<ActionResult> MemberProfile(int id , string? activeTab = "profileTab")
         {
             ProfileViewModel profileViewModel = new ProfileViewModel();
-            profileViewModel.ActiveMember = new Member();           
+            profileViewModel.ActiveMember = new Member();
             profileViewModel.ActiveMember.MemberId= id;
             ViewBag.Page = "MemberPortal";
             ViewBag.Account = "Member";
@@ -82,7 +84,7 @@ namespace InsightApp.Controllers
                 await _SVGSDbContext.AddressTables.AddAsync(shippingAdr);
                 await _SVGSDbContext.SaveChangesAsync();
 
-                TempData["LastActionMessage"] = $"The Adress is successfully Added";
+                TempData["LastActionMessage"] = $"The Address is successfully Added";
             }
             else
             {
@@ -94,7 +96,7 @@ namespace InsightApp.Controllers
                 _SVGSDbContext.AddressTables.Update(shippingAdr);
                 await _SVGSDbContext.SaveChangesAsync();
 
-                TempData["LastActionMessage"] = $"The Adress is successfully updated";
+                TempData["LastActionMessage"] = $"The Address is successfully updated";
 
             }
 
@@ -169,53 +171,253 @@ namespace InsightApp.Controllers
 
         }
 
+        [HttpPost("Portal/edit-preferences-request")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SubmitPreferences(MemberPreferencesViewModel memberPreferencesViewModel)
+        {
+            if (!ModelState.IsValid)
+            {
+                ProfileViewModel profileViewModel = new ProfileViewModel();
+                profileViewModel.ActiveMember = new Member();
+                profileViewModel.ActiveMember.MemberId = memberPreferencesViewModel.MemberId;
+                return View("Profile", profileViewModel);
+            }
+            else
+            {
+                // it's valid so we want to update the existing Members in the DB:
+                var member = await _SVGSDbContext.Members
+                    .Include(m => m.MemberGameCategoryPrefs)
+                    .Include(m => m.MemberPlatformPrefs)
+                    .Include(m => m.MemberLanguagePrefs)
+                    .FirstOrDefaultAsync(m => m.MemberId == memberPreferencesViewModel.MemberId);
+
+                if (member.MemberPlatformPrefs.Count() > 0 || member.MemberGameCategoryPrefs.Count() > 0 || member.MemberLanguagePrefs.Count() > 0)
+                {
+                    await UpdateMemberPreferences(member, memberPreferencesViewModel, true);
+                }
+                else
+                {
+                    await UpdateMemberPreferences(member, memberPreferencesViewModel, false);
+                }
+
+                TempData["LastActionMessage"] = $"The preferences have been updated.";
+
+                return RedirectToAction("MemberProfile", "Member", new { id = memberPreferencesViewModel.MemberId, activeTab = "preferencesTab" });
+            }
+        }
+
+        private async Task UpdateMemberPreferences(Member member, MemberPreferencesViewModel viewModel, bool prefsExist)
+        {
+            if (prefsExist)
+            {
+                member.MemberGameCategoryPrefs.Clear();
+                member.MemberPlatformPrefs.Clear();
+                member.MemberLanguagePrefs.Clear();
+            }
+
+            foreach(int categoryId in viewModel.SelectedCategoryIds)
+            {
+                member.MemberGameCategoryPrefs.Add(new MemberGameCategoryPref
+                {
+                    MemberId = member.MemberId,
+                    CategoryId = categoryId,
+                });
+            }
+            foreach(int platformId in viewModel.SelectedPlatformIds)
+            {
+                member.MemberPlatformPrefs.Add(new MemberPlatformPref
+                {
+                    MemberId = member.MemberId,
+                    PlatformId = platformId,
+                });
+            }
+            foreach (int languageId in viewModel.SelectedLanguageIds)
+            {
+                member.MemberLanguagePrefs.Add(new MemberLanguagePref
+                {
+                    MemberId = member.MemberId,
+                    LanguageId = languageId,
+                });
+            }
+            await _SVGSDbContext.SaveChangesAsync();
+        }
+
 
         //-----Portal wishlist ------------
         [HttpGet("Portal/wish-list")]
-        public IActionResult wishlist()
+        public async Task<IActionResult> wishlist()
         {
-            WishlistViewModel wishlistViewModel = new WishlistViewModel();
-            
-            //Get all item from Wishlist table include Game table ==> wishlistViewModel.WishlistItems  & wishlistViewModel.MemberId
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
 
-            return View("wishlist", wishlistViewModel);
+            var memberWishlist = await _SVGSDbContext.WishLists
+                .Include(c => c.Game) // Include related Game entities
+                .Where(c => c.MemberId == memberId).ToListAsync();
+
+            List<WishlistViewModel> items = new List<WishlistViewModel>();
+
+            foreach (var item in memberWishlist)
+            {
+                WishlistViewModel wishlistViewModel = new WishlistViewModel()
+                {
+                    WishlistItemId = item.Id,
+                    GameId = item.Game.GameId,
+                    GameName = item.Game.GameName,
+                    GameImageLink = item.Game.GameImageLink,
+                    Price = item.Game.Price
+                };
+                items.Add(wishlistViewModel);
+            }
+            return View("wishlist", items);
         }
 
-        [HttpPost("Portal/wish-list/delete-requests/{gameId}/{memberId}")]
-        public async Task<IActionResult> DeleteWhislistItem(int gameId, int memberId)
+        [HttpGet("Portal/wish-list/delete-requests/{id?}")]
+        public async Task<IActionResult> DeleteWhislistItem(int id)
         {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
 
-            // from Wishlist table, Delete the record where MemberId=memberId AND  GameId=gameId
+            // Find/retrieve/Item to delete:
+            var wishlistItem = _SVGSDbContext.WishLists.Find(id);
+
+            if (wishlistItem != null)
+            {
+                _SVGSDbContext.WishLists.Remove(wishlistItem);
+                await _SVGSDbContext.SaveChangesAsync();
+            }
 
             return RedirectToAction("wishlist", "Member");
 
         }
 
-
-        //-----Portal owned games ------------
-        [HttpGet("Portal/myGames")]
-        public IActionResult OwnedGames()
+        [HttpPost("Portal/wish-list/add-requests/{id?}")]
+        public async Task<IActionResult> AddWhislistItem(int id)
         {
-            OwnedGamesViewModel ownedGamesViewModel = new OwnedGamesViewModel();
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
 
-            //Get all item from OwnedGame table include Game table ==> ownedGamesViewModel.MyGamesItems  & ownedGamesViewModel.MemberId
-
-            return View("OwnedGames", ownedGamesViewModel);
+            //retrieve game details from game Table & include the Category, Language, and Platform tables to retrieve the names
+            bool itemExists = await _SVGSDbContext.WishLists
+                .AnyAsync(w => w.GameId == id && w.MemberId == memberId);
+            if (itemExists == false)
+            {
+                WishList wishListItem = new WishList()
+                {
+                    MemberId = memberId,
+                    GameId = id
+                };
+                await _SVGSDbContext.WishLists.AddAsync(wishListItem);
+                await _SVGSDbContext.SaveChangesAsync();
+                TempData["LastActionMessage"] = $"Item is added to the wishlist.";
+                return RedirectToAction("details", "Product", new { id = id }); // keep in the same page
+            }
+            else
+            {
+                TempData["LastActionMessage"] = $"Item is already in the wishlist";
+                return RedirectToAction("details", "Product", new { id = id }); // keep in the same page
+            }
         }
 
-        [HttpGet("Portal/myGames/id")]
-        public IActionResult MyGame()
+
+        //------------Orders-------
+
+        [HttpGet("Portal/Orders")]
+        public async Task<IActionResult> Orders()
+        {
+
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+            List<OrderTable> memberOrders = await _SVGSDbContext.OrderTables
+                .Where(c => c.MemberId == memberId).ToListAsync();
+
+            return View("Orders", memberOrders);
+        }
+
+        [HttpGet("Portal/Orders/{id?}")]
+        public async Task<IActionResult> OrderItems(int id)
+        {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            var orderItems = await _SVGSDbContext.OrderItems
+                .Where(o => o.OrderId == id && o.MemberId==memberId)
+                .Include(o => o.Game)
+                .ToListAsync();
+            ViewBag.OrderNumber = id.ToString();
+
+            return View("OrderItems", orderItems);
+        }
+
+
+        [HttpGet("Portal/myGames")]
+        public async Task<IActionResult> OwnedGames()
+        {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            var myGames = await _SVGSDbContext.OrderItems
+                .Where(o => o.MemberId == memberId)
+                .Include(o => o.Game)
+                .ToListAsync();
+
+            return View("OwnedGames", myGames);
+        }
+
+        [HttpGet("Portal/myGame/id")]
+        public async Task<IActionResult> MyGame()
         {
           
             return View("MyGame");
         }
 
 
-        [HttpGet("Portal/NewProfile")]
-        public IActionResult NewProfile()
-        {
+        //----------events----------------
 
-            return View("NewProfile");
+        [HttpGet("Portal/my-events")]
+        public async Task<IActionResult> GetMyEvents()
+        {
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            //will return only the events that (isDeleted=false) && start with SearchText
+            var myRegistrations = await _SVGSDbContext.MemberEventRegists
+                .Where(e => e.MemberId == memberId).ToListAsync();
+
+            List<GameEvent> events = new List<GameEvent>();
+
+            foreach (var ev in myRegistrations)
+            {
+                var myEvent = await _SVGSDbContext.GameEvents
+                    .Where(e => e.EventId== ev.EventId)
+                    .Include(e => e.EvType)
+                    .Include(e => e.Address)
+                    .Where(e => e.IsDeleted == false)
+                    .OrderBy(e => e.StartDate)
+                    .FirstOrDefaultAsync();
+
+                events.Add(myEvent);
+            }
+            ViewBag.MyEvent = "true";
+
+            return View("MyEventsList", events);
         }
 
     }

@@ -18,7 +18,7 @@ public partial class OrderTable
 
     public double? TotalPayment { get; set; }
 
-    public bool? OrderFulfilled { get; set; }
+    public bool OrderFulfilled { get; set; }
 
     public int MemberId { get; set; }
 

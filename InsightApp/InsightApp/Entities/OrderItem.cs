@@ -16,8 +16,11 @@ public partial class OrderItem
     public int? OrderId { get; set; }
 
     public int? GameId { get; set; }
+    public int? MemberId { get; set; }
 
-    public bool? IsShipped { get; set; }
+    public int IsPhysical { get; set; }
+
+    public int? Quantity { get; set; } = 1;
 
     [ForeignKey("GameId")]
     [InverseProperty("OrderItems")]
@@ -26,4 +29,8 @@ public partial class OrderItem
     [ForeignKey("OrderId")]
     [InverseProperty("OrderItems")]
     public virtual OrderTable? Order { get; set; }
+
+    [ForeignKey("MemberId")]
+    [InverseProperty("OrderItems")]
+    public virtual Member? Member { get; set; }
 }

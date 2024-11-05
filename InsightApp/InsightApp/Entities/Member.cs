@@ -80,10 +80,16 @@ public partial class Member
     public virtual ICollection<Review> Reviews { get; set; } = new List<Review>();
 
     [InverseProperty("Member")]
+    public virtual ICollection<GameRating> GameRatings { get; set; } = new List<GameRating>();
+
+    [InverseProperty("Member")]
     public virtual ICollection<WishList> WishLists { get; set; } = new List<WishList>();
 
     [InverseProperty("Member")]
     public virtual ICollection<Cart> Carts { get; set; } = new List<Cart>();
+
+    [InverseProperty("Member")]
+    public virtual ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
 
     [InverseProperty("Member")]
     public virtual ICollection<OwnedGame> OwnedGames { get; set; } = new List<OwnedGame>();

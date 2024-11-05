@@ -9,10 +9,11 @@ using InsightApp.Entities;
 using InsightApp.Models;
 using System.Reflection.Metadata;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 
 namespace InsightApp.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    //[Authorize(Roles = "Admin")]
     public class GamesController : Controller
     {
         private readonly InsightUpdateCvgs2Context _SVGSDbContext;
@@ -82,9 +83,6 @@ namespace InsightApp.Controllers
             return View("List", gamesListModel);
         }
 
-
-
-
         // GET: Games/Details/5
         [HttpGet("AdminPanel/Games/{id}")]
         public async Task<IActionResult> Details(int? id)
@@ -97,8 +95,6 @@ namespace InsightApp.Controllers
             ViewBag.Title = "Game Details";
             return await EditGame(id);
         }
-
-
 
         // GET: Games/New
         [HttpGet("AdminPanel/Games/add-request")]
@@ -413,6 +409,105 @@ namespace InsightApp.Controllers
             await _SVGSDbContext.SaveChangesAsync();
         }
 
+        // POST: soft deleting game
+        [HttpPost("AdminPanel/Games/Delete/{id}"), ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id)
+        {
+
+            //-------This is the soft delete version------------------------
+            // Find the game entity using its ID
+            var game = await _SVGSDbContext.Games
+                .Include(g => g.GameDetailsCategories)
+                .Include(g => g.GameDetailsLanguages)
+                .Include(g => g.GameDetailsPlatforms)
+                .FirstOrDefaultAsync(g => g.GameId == id);
+
+            if (game == null)
+            {
+                return NotFound();
+            }
+
+            // Instead of deleting, mark the game as soft-deleted
+            game.IsDeleted = true;
+
+            // Update the game entity in the database context
+            _SVGSDbContext.Games.Update(game);
+
+            // Save changes to the database
+            await _SVGSDbContext.SaveChangesAsync();
+
+            // Redirect to the list of games after soft deletion
+            return RedirectToAction(nameof(List));
+        }
+
+        [HttpGet("AdminPanel/Games/OrdersToFulfill")]
+        public async Task<IActionResult> OrdersToFulfill()
+        {
+            List<OrderTable> ordersToFulfill = await _SVGSDbContext.OrderTables
+                .Where(c => c.OrderFulfilled == false).ToListAsync();
+
+            return View("OrdersToFulfill", ordersToFulfill);
+        }
+
+        [HttpGet("AdminPanel/Games/order/{id?}")]
+        public async Task<IActionResult> OrderPhysicalItems(int id)
+        {
+            var orderPhysicalItems= await _SVGSDbContext.OrderItems
+                .Where(o=> o.OrderId == id && o.IsPhysical==1)
+                .Include(o=>o.Game)
+                .ToListAsync();
+            ViewBag.OrderNumber = id.ToString();
+
+            return View("OrderPhisycalItems", orderPhysicalItems);
+        }
+
+
+        [HttpGet("AdminPanel/Games/FulfillOrder-request")]
+        public async Task<IActionResult> FulfillOrder(int id)
+        {
+            try
+            {
+                // Retrieve the order by id
+                var fulfilledOrder = await _SVGSDbContext.OrderTables
+                    .Where(o => o.OrderId == id)
+                    .FirstOrDefaultAsync();
+
+                if (fulfilledOrder != null)
+                {
+                    //update OrderFulfilled attrbute to true
+                    fulfilledOrder.OrderFulfilled = true;
+
+                    //update the order at the DB
+                    _SVGSDbContext.OrderTables.Update(fulfilledOrder);
+                    await _SVGSDbContext.SaveChangesAsync();
+                }
+                else
+                {
+                    return RedirectToAction("ErrorPage", "Home");
+                }
+
+                TempData["LastActionMessage"] = $"The order is fulfilled";
+                return RedirectToAction("OrdersToFulfill", "Games");
+            }
+            catch (Exception)
+            {
+
+                return RedirectToAction("ErrorPage", "Home");
+            }
+        }
+
+
+
+        private bool GameExists(int id)
+        {
+            return _SVGSDbContext.Games.Any(e => e.GameId == id);
+        }
+
+
+
+
+
         //---------------------------------------Hard deleting a game from database---------------------------------
         //[HttpGet("AdminPanel/Games/Delete/{id}")]
         //public async Task<IActionResult> HardDeleteConfirmed(int id)
@@ -458,42 +553,5 @@ namespace InsightApp.Controllers
         //    return RedirectToAction(nameof(List));
 
         //}
-
-        // POST: soft deleting game
-        [HttpPost("AdminPanel/Games/Delete/{id}"), ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(int id)
-        {
-
-            //-------This is the soft delete version------------------------
-            // Find the game entity using its ID
-            var game = await _SVGSDbContext.Games
-                .Include(g => g.GameDetailsCategories)
-                .Include(g => g.GameDetailsLanguages)
-                .Include(g => g.GameDetailsPlatforms)
-                .FirstOrDefaultAsync(g => g.GameId == id);
-
-            if (game == null)
-            {
-                return NotFound();
-            }
-
-            // Instead of deleting, mark the game as soft-deleted
-            game.IsDeleted = true;
-
-            // Update the game entity in the database context
-            _SVGSDbContext.Games.Update(game);
-
-            // Save changes to the database
-            await _SVGSDbContext.SaveChangesAsync();
-
-            // Redirect to the list of games after soft deletion
-            return RedirectToAction(nameof(List));
-        }
-
-        private bool GameExists(int id)
-        {
-            return _SVGSDbContext.Games.Any(e => e.GameId == id);
-        }
     }
 }

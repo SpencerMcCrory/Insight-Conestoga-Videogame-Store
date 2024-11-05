@@ -4,7 +4,10 @@ namespace InsightApp.Models
 {
     public class WishlistViewModel
     {
-        public List<Game> WishlistItems { get; set; } = new List<Game>();
-        public int MemberId { get; set;}
+        public int WishlistItemId { get; set; }
+        public int? GameId { get; set; }
+        public string? GameName { get; set; }
+        public string? GameImageLink { get; set; } = "";
+        public double? Price { get; set; }
     }
 }

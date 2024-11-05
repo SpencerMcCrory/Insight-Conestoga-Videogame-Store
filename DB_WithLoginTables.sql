@@ -119,6 +119,17 @@ CREATE TABLE AddressTable (
 	FOREIGN KEY (MemberId) REFERENCES Member (MemberId)
 );
 
+CREATE TABLE EventAddressTable (
+	AddressId INT IDENTITY(1,1) PRIMARY KEY,
+	StreetName VARCHAR (40) DEFAULT NULL,
+	StreetNumber VARCHAR (10) DEFAULT NULL,
+	Unit VARCHAR (10) DEFAULT NULL,
+	PostalCode VARCHAR (12) DEFAULT NULL,
+	City VARCHAR (30)  DEFAULT NULL,
+	Province VARCHAR (25) DEFAULT NULL,
+	Country VARCHAR (25) DEFAULT NULL
+);
+
 CREATE TABLE GameCategory (
 	CategoryId  INT IDENTITY(1,1) PRIMARY KEY,
 	CategoryName VARCHAR (30) NOT NULL,
@@ -147,12 +158,13 @@ CREATE TABLE GameEvent (
 	EndDate DATE DEFAULT NULL,
 	StartTime TIME,
 	EndTime TIME,
+	Duration FLOAT DEFAULT NULL,
 	EvTypeId INT NOT NULL,
 	EventLink VARCHAR (100) DEFAULT NULL,
 	IsDeleted BIT DEFAULT 0,
 	AddressId INT DEFAULT NULL,
 	FOREIGN KEY (EvTypeId) REFERENCES EventType (EvTypeId),
-	FOREIGN KEY (AddressId) REFERENCES AddressTable (AddressId),
+	FOREIGN KEY (AddressId) REFERENCES EventAddressTable (AddressId),
 );
 
 
@@ -171,6 +183,7 @@ CREATE TABLE Game (
 	Price FLOAT DEFAULT 0,
 	PhysicalAvailable BIT DEFAULT 0,
 	IsDeleted BIT DEFAULT 0,
+	GameImageLink NVARCHAR (MAX) NULL
 );
 
 CREATE TABLE Review (
@@ -190,7 +203,7 @@ CREATE TABLE OrderTable (
 	OrderDate DATE DEFAULT GETDATE(),
 	OrderTime TIME DEFAULT CURRENT_TIMESTAMP,
 	TotalPayment FLOAT,
-	OrderFulfilled BIT DEFAULT 1,
+	OrderFulfilled BIT DEFAULT NULL,
 	MemberId INT NOT NULL,
 	FOREIGN KEY (MemberId) REFERENCES Member (MemberId),
 );
@@ -199,7 +212,8 @@ CREATE TABLE OrderItem ( /* junction table */
 	id INT IDENTITY (1,1) PRIMARY KEY,
 	OrderId INT,
 	GameId INT,
-	IsShipped BIT DEFAULT 0,
+	IsPhysical INT NOT NULL DEFAULT 0 CHECK (IsPhysical IN (0, 1)),
+    Quantity INT NOT NULL DEFAULT 1,
 	FOREIGN KEY (OrderId) REFERENCES OrderTable (OrderId),
 	FOREIGN KEY (GameId) REFERENCES Game (GameId),
 );
@@ -288,6 +302,7 @@ CREATE TABLE Cart ( /* junction table */
 	id INT IDENTITY (1,1) PRIMARY KEY,
 	MemberId INT,
 	GameId INT,
+	IsPhysical INT NOT NULL DEFAULT 0 CHECK (IsPhysical IN (0, 1)),
 	FOREIGN KEY (MemberId) REFERENCES Member (MemberId),
 	FOREIGN KEY (GameId) REFERENCES Game (GameId),
 );
