@@ -139,7 +139,9 @@ namespace InsightApp.Controllers
             // Retrieve the user's existing rating for this game, if it exists
             var userRating = await _SVGSDbContext.GameRatings.FirstOrDefaultAsync(r => r.GameId == gameId && r.MemberId == memberId);
 
-            return Json(new { rating = userRating.RateValue });
+            // If userRating is null, return a response with rating set to null (no rating found)
+            double? ratingValue = userRating != null ? userRating.RateValue : 0;
+            return Json(new { rating = ratingValue});
         }
 
         [HttpGet("Portal/products")]
