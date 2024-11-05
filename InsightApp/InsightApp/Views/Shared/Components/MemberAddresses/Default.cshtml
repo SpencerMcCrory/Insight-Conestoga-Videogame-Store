@@ -25,9 +25,9 @@
 			<div class="row gx-3 mb-3">
 				<!-- Form Group (Unit)-->
 				<div class="col-md-6">
-					<label class="small mb-1 required-label" for="unit">Unit</label>
-					<input class="form-control" id="unit" type="text" asp-for="MemberAddress.Unit">
-					<span asp-validation-for="MemberAddress.Unit" class="text-danger"></span>
+					<label class="small mb-1" for="unit">Unit</label>
+					<input class="form-control" id="unit" type="text" asp-for="MemberAddress.Unit" data-val="false">
+					@* <span asp-validation-for="MemberAddress.Unit" class="text-danger"></span> *@
 				</div>
 				<!-- Form Group (Street No)-->
 				<div class="col-md-6">
@@ -124,8 +124,8 @@
 				<!-- Form Group (Unit)-->
 				<div class="col-md-6">
 					<label class="small mb-1" for="unitShipping">Unit</label>
-					<input class="form-control" id="unitShipping" type="text" asp-for="ShippingAddress.Unit">
-					<span asp-validation-for="ShippingAddress.Unit" class="text-danger"></span>
+					<input class="form-control" id="unitShipping" type="text" asp-for="ShippingAddress.Unit" data-val="false">
+					@* <span asp-validation-for="ShippingAddress.Unit" class="text-danger"></span> *@
 				</div>
 				<!-- Form Group (Street No)-->
 				<div class="col-md-6">
@@ -250,18 +250,18 @@
 			{
 				var postalCode = $("#postalCode").val();
 				if (postalCodePattern.test(postalCode)) {
-				$("#postalCodeError").text("Valid postal code format!").removeClass("error").addClass("valid");
+				$("#postalCodeError").text("").removeClass("errorValidation").addClass("valid");
 				} else {
-				$("#postalCodeError").text("Invalid postal code 'A1A 2B2'.").removeClass("valid").addClass("error");
+				$("#postalCodeError").text("Invalid postal code 'A1A 2B2'.").removeClass("valid").addClass("errorValidation");
 					event.preventDefault(); // Prevent form submission if validation fails
 				}
 				if(!sameAsAddressCheckbox.checked)
 				{
 					var postalCodeShipping = $("#postalCodeShipping").val();
 					if (postalCodePattern.test(postalCodeShipping)) {
-						$("#postalCodeShippingError").text("Valid postal code format!").removeClass("error").addClass("valid");
+					$("#postalCodeShippingError").text("").removeClass("errorValidation").addClass("valid");
 					} else {
-					$("#postalCodeShippingError").text("Invalid postal code 'A1A 2B2'").removeClass("valid").addClass("error");
+					$("#postalCodeShippingError").text("Invalid postal code 'A1A 2B2'").removeClass("valid").addClass("errorValidation");
 						event.preventDefault(); // Prevent form submission if validation fails
 					}
 				}

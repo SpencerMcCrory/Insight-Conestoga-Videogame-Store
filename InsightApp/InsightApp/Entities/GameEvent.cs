@@ -20,15 +20,17 @@ public partial class GameEvent
     [Unicode(false)]
     public string Details { get; set; } = null!;
 
-    
+    [Required]
     [FutureDate(ErrorMessage = "The Start Date must be in the future.")]
-    public DateOnly? StartDate { get; set; } 
+    public DateOnly StartDate { get; set; }
 
     public DateOnly? EndDate { get; set; }
 
     public TimeOnly? StartTime { get; set; }
 
     public TimeOnly? EndTime { get; set; }
+
+    public double? Duration { get; set; }
 
     public int EvTypeId { get; set; }
 
@@ -42,7 +44,7 @@ public partial class GameEvent
 
     [ForeignKey("AddressId")]
     [InverseProperty("GameEvents")]
-    public virtual AddressTable? Address { get; set; }
+    public virtual EventAddressTable? Address { get; set; }
 
     [ForeignKey("EvTypeId")]
     [InverseProperty("GameEvents")]

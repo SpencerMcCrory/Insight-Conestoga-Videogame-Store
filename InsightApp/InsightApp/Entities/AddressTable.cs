@@ -24,9 +24,9 @@ public partial class AddressTable
     [Required(ErrorMessage = "Please enter a Street Number.")]
     public string StreetNumber { get; set; }
 
-    [StringLength(10)]
-    [Unicode(false)]
-    public string Unit { get; set; } = "";
+	[StringLength(10)]
+	[Unicode(false)]
+	public string? Unit { get; set; } = "";
 
     [StringLength(12)]
     [Unicode(false)]
@@ -52,9 +52,6 @@ public partial class AddressTable
 
     [Unicode(false)]
     public string? DelivaryInstructions { get; set; }
-
-    [InverseProperty("Address")]
-    public virtual ICollection<GameEvent>? GameEvents { get; set; } = new List<GameEvent>();
 
     [ForeignKey("MemberId")]
     [InverseProperty("AddressTables")]

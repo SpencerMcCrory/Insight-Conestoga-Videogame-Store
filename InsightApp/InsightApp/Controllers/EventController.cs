@@ -8,7 +8,7 @@ using Microsoft.Identity.Client;
 
 namespace InsightApp.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    //[Authorize(Roles = "Admin")]
     public class EventController : Controller
     {
         private InsightUpdateCvgs2Context _SVGSDbContext;
@@ -63,7 +63,7 @@ namespace InsightApp.Controllers
             EventViewModel eventViewModel = new EventViewModel()
             {
                 EventTypes = await _SVGSDbContext.EventTypes.OrderBy(t => t.EvTypeId).ToListAsync(),
-                ActiveEvent = new GameEvent()
+                ActiveEvent = new GameEvent() { StartDate= DateOnly.FromDateTime(DateTime.Today.AddDays(1)) } //to put the default date as tomorrow 
             };
 
             return View("AddEvent", eventViewModel);
@@ -132,22 +132,39 @@ namespace InsightApp.Controllers
         [HttpPost("AdminPanel/events/edit-requests")]
         public async Task<IActionResult> ProcessEditRequest(EventViewModel eventViewModel)
         {
+
             if (ModelState.IsValid)
             {
                 var eventType = await _SVGSDbContext.EventTypes
                 .Where(e => e.EvTypeId == eventViewModel.ActiveEvent.EvTypeId).FirstOrDefaultAsync();
-                
+
                 //the event is virtual and there is a value for Address id,
-                //will remove the address record from Address table then change the addressId to null in the Gameevent table
+                //will remove the address record from Address table then change the addressId to null in the GameEvent table
+
                 
                 if (eventType.EvTypeName.ToLower()=="virtual" && eventViewModel.ActiveEvent.AddressId !=null)
                 {
+
+                    // Find the address in EventAddressTable to delete:
+                    var eventAddress = _SVGSDbContext.EventAddressTables.Find(eventViewModel.ActiveEvent.AddressId);
+
+                    //update the gameEvent
                     eventViewModel.ActiveEvent.AddressId = null;
+                    _SVGSDbContext.GameEvents.Update(eventViewModel.ActiveEvent);
+                    await _SVGSDbContext.SaveChangesAsync();
+
+                    //Delete the address from EventAddressTable
+                    if (eventAddress != null)
+                    {
+                        _SVGSDbContext.EventAddressTables.Remove(eventAddress);
+                        await _SVGSDbContext.SaveChangesAsync();
+                    }
                 }
-                
-                // it's valid so we want to update the existing GameEvents in the DB:
-                _SVGSDbContext.GameEvents.Update(eventViewModel.ActiveEvent);
-                await _SVGSDbContext.SaveChangesAsync();
+                else
+                {
+                    _SVGSDbContext.GameEvents.Update(eventViewModel.ActiveEvent);
+                    await _SVGSDbContext.SaveChangesAsync();
+                }
 
                 TempData["LastActionMessage"] = $"The event \"{eventViewModel.ActiveEvent.EventName}\" was updated.";
 

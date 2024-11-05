@@ -9,5 +9,7 @@ namespace InsightApp.Models
         public List<EventType>? EventTypes { get; set; }
 
         public int? Registrations { get; set; }
+
+        public string PastEvent { get; set; } = "false";
     }
 }

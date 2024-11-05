@@ -10,7 +10,7 @@ namespace InsightApp.Services
         private const string ROLENAME_ADMIN = "Admin";
         private const string ROLENAME_MEMBER = "Member";
         private const string ADMIN_ID = "A80643A1-5F2D-4177-B8DE-A5737CE5022D";
-        private const string ADMIN_BASE_PASSWORD = "InsightAdminAccount123!@#";
+        private const string ADMIN_BASE_PASSWORD = "InsightAdminAccount123!@#";  //adamjohn@insight.com//
         private static readonly string[] _roleNameData = { ROLENAME_ADMIN, ROLENAME_MEMBER };
 
 

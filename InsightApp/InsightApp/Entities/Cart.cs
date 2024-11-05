@@ -13,6 +13,8 @@ namespace InsightApp.Entities
 
         public int? GameId { get; set; }
 
+        public int IsPhysical { get; set; }
+
         [ForeignKey("GameId")]
         [InverseProperty("Carts")]
         public virtual Game? Game { get; set; }

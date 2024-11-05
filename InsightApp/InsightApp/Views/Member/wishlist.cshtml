@@ -1,4 +1,4 @@
-﻿@model WishlistViewModel
+﻿@model List<WishlistViewModel>
 
 <div class="breadcrumbsPortal">
     <!------Breadcrumb------>
@@ -9,35 +9,42 @@
         </ol>
     </nav>
 </div>
-
+@* <h1 style="margin-bottom:25px;">My Wishlist</h1> *@
 <div class="wishlist-container">
-    <h1>My Wishlist</h1>
-    @foreach (var item in Model.WishlistItems)
+    
+    @if (Model == null || !Model.Any())
     {
-        <!-- Example of product item -->
-        <div class="product-item">
-            <a class="col-1" role="button" asp-controller="Member" asp-action="DeleteWhislistItem" asp-route-gameId="@item.GameId" asp-route-memberId="@Model.MemberId"><i class="bi bi-trash3 trash-icon"></i></a>
-            <div class="product-info col-9">
-                <img src="~/Imgs/Games/Life is Strange.jpg" alt="Product Image">
-                <h2>@item.GameName</h2>
+        <!-- Show message when cart is empty -->
+        <div class="empty-cart row">
+
+            <div>
+                <img src="~/Imgs/empty.jpg" alt="No items">
             </div>
-            <button class="cart-btn col-2" asp-controller="Product" asp-action="AddToCart" asp-route-gameId="@item.GameId" asp-route-memberId="@Model.MemberId">
-                Add to cart <i class="bi bi-cart3"></i>
-            </button>
+            <hr />
+            <h5>Your wishlist is empty</h5>
+            <div style="align-self:center; margin-top:30px; margin-bottom:30px;">
+                @* <a asp-controller="Product" asp-action="products" role="button" class="btnCont">Shop Now</a> *@
+            </div>
         </div>
     }
-
-    <!-----==========  DELETE THIS PART AFTER RETIVING THE CART ITEMS .... its just demo============---->
-    <div class="product-item">
-        <a class="col-1" role="button"><i class="bi bi-trash3 trash-icon"></i></a>
-        <div class="product-info col-9">
-            <img src="~/Imgs/Games/Life is Strange.jpg" alt="Product Image">
-            <h2>GameName</h2>
-        </div>
-        <button class="cart-btn col-2">
-            Add to cart <i class="bi bi-cart3"></i>
-        </button>
-    </div>
-    <!-----=======================================================================================---->
+    else
+    {
+        @foreach (var item in Model)
+        {
+            <!-- Example of product item -->
+            <div class="product-item">
+                <a class="col-1" style="padding-left:30px;" role="button" asp-controller="Member" asp-action="DeleteWhislistItem" asp-route-id="@item.WishlistItemId"><i class="bi bi-trash3 trash-icon"></i></a>
+                <div class="product-info col-4">
+                    <img src="@Url.Content(item.GameImageLink)" alt="Game Cover Image">
+                    <h2>@item.GameName</h2>
+                </div>
+                <h6 class="col-4">$ @item.Price</h6>
+                <a id="addToCartLink" asp-controller="Product" asp-action="details" asp-route-id="@item.GameId" role="button" class="add-cart">
+                    View <i class="bi bi-eye"></i>
+                </a> 
+            </div>
+        }
+    }
+    
 
 </div>

@@ -37,6 +37,12 @@ namespace InsightApp.Components
                 memberAddressesViewModel.IsAdressesSame = AreAddressEqual(memberAddress, shippingAddress);// check if both addresses are equals
 
             }
+            else if (memberAddress == null || shippingAddress == null)
+            {
+				memberAddressesViewModel.MemberAddress = memberAddress;
+				memberAddressesViewModel.ShippingAddress = shippingAddress;
+				memberAddressesViewModel.IsAdressesSame = false;
+			}
             else
             {
                 memberAddressesViewModel.MemberAddress = new AddressTable();

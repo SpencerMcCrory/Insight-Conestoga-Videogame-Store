@@ -23,6 +23,7 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
     public virtual DbSet<Account> Accounts { get; set; }
 
     public virtual DbSet<AddressTable> AddressTables { get; set; }
+    public virtual DbSet<EventAddressTable> EventAddressTables { get; set; }
 
     public virtual DbSet<Employee> Employees { get; set; }
 
@@ -66,6 +67,12 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
 
     public virtual DbSet<WishList> WishLists { get; set; }
 
+    public virtual DbSet<GameRating> GameRatings { get; set; }
+
+    public virtual DbSet<Cart> Carts { get; set; }
+
+    public virtual DbSet<OwnedGame> OwnedGames { get; set; }
+
     public virtual DbSet<GameAverageRating> GameAverageRatings { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -85,7 +92,7 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
 
         modelBuilder.Entity<AddressTable>(entity =>
         {
-            entity.HasKey(e => e.AddressId).HasName("PK__AddressT__091C2AFBA86D2720");
+            entity.HasKey(e => e.AddressId).HasName("PK__AddressT__091C2AFBF6A3594E");
 
             entity.Property(e => e.City).HasDefaultValueSql("(NULL)");
             entity.Property(e => e.DelivaryInstructions).HasDefaultValueSql("(NULL)");
@@ -96,6 +103,19 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
             entity.Property(e => e.Unit).HasDefaultValueSql("(NULL)");
 
             entity.HasOne(d => d.Member).WithMany(p => p.AddressTables).HasConstraintName("FK__AddressTa__Membe__47DBAE45");
+        });
+
+        modelBuilder.Entity<EventAddressTable>(entity =>
+        {
+            entity.HasKey(e => e.AddressId).HasName("PK__EventAdd__091C2AFB96CC631C");
+
+            entity.Property(e => e.City).HasDefaultValueSql("(NULL)");
+            entity.Property(e => e.Country).HasDefaultValueSql("(NULL)");
+            entity.Property(e => e.PostalCode).HasDefaultValueSql("(NULL)");
+            entity.Property(e => e.Province).HasDefaultValueSql("(NULL)");
+            entity.Property(e => e.StreetName).HasDefaultValueSql("(NULL)");
+            entity.Property(e => e.StreetNumber).HasDefaultValueSql("(NULL)");
+            entity.Property(e => e.Unit).HasDefaultValueSql("(NULL)");
         });
 
         modelBuilder.Entity<Employee>(entity =>
@@ -165,14 +185,14 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
 
         modelBuilder.Entity<GameEvent>(entity =>
         {
-            entity.HasKey(e => e.EventId).HasName("PK__GameEven__7944C810802A4255");
+            entity.HasKey(e => e.EventId).HasName("PK__GameEven__7944C81050BC91AB");
 
-            entity.Property(e => e.AddressId).HasDefaultValueSql("(NULL)");
+            entity.Property(e => e.Duration).HasDefaultValueSql("(NULL)");
             entity.Property(e => e.EndDate).HasDefaultValueSql("(NULL)");
             entity.Property(e => e.EventLink).HasDefaultValueSql("(NULL)");
             entity.Property(e => e.IsDeleted).HasDefaultValue(false);
 
-            entity.HasOne(d => d.Address).WithMany(p => p.GameEvents).HasConstraintName("FK__GameEvent__Addre__571DF1D5");
+            entity.HasOne(d => d.Address).WithMany(p => p.GameEvents).HasConstraintName("FK_GameEvent_EventAddress");
 
             entity.HasOne(d => d.EvType).WithMany(p => p.GameEvents)
                 .OnDelete(DeleteBehavior.ClientSetNull)
@@ -243,11 +263,13 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
         {
             entity.HasKey(e => e.Id).HasName("PK__OrderIte__3213E83F0E19F077");
 
-            entity.Property(e => e.IsShipped).HasDefaultValue(false);
+            entity.Property(e => e.IsPhysical).HasDefaultValue(0);
 
             entity.HasOne(d => d.Game).WithMany(p => p.OrderItems).HasConstraintName("FK__OrderItem__GameI__6EF57B66");
 
             entity.HasOne(d => d.Order).WithMany(p => p.OrderItems).HasConstraintName("FK__OrderItem__Order__6E01572D");
+            
+            entity.HasOne(d => d.Member).WithMany(p => p.OrderItems).HasConstraintName("FK_YourTable_Member");
         });
 
         modelBuilder.Entity<OrderTable>(entity =>
@@ -255,7 +277,7 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
             entity.HasKey(e => e.OrderId).HasName("PK__OrderTab__C3905BCF65A61B01");
 
             entity.Property(e => e.OrderDate).HasDefaultValueSql("(getdate())");
-            entity.Property(e => e.OrderFulfilled).HasDefaultValue(true);
+            entity.Property(e => e.OrderFulfilled);
             entity.Property(e => e.OrderTime).HasDefaultValueSql("(getdate())");
 
             entity.HasOne(d => d.Member).WithMany(p => p.OrderTables)
@@ -290,9 +312,20 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
             entity.HasOne(d => d.Member).WithMany(p => p.WishLists).HasConstraintName("FK__WishList__Member__08B54D69");
         });
 
+        modelBuilder.Entity<GameRating>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__GameRati__3213E83FAADD8C02");
+
+            entity.HasOne(d => d.Game).WithMany(p => p.GameRatings).HasConstraintName("FK__GameRatin__GameI__2BFE89A6");
+
+            entity.HasOne(d => d.Member).WithMany(p => p.GameRatings).HasConstraintName("FK__GameRatin__Membe__2B0A656D");
+        });
+
         modelBuilder.Entity<Cart>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Cart__3213E83F608080A8");
+            
+            entity.Property(e => e.IsPhysical).HasDefaultValue(0);
 
             entity.HasOne(d => d.Game).WithMany(p => p.Carts).HasConstraintName("FK__Cart__GameId__236943A5");
 

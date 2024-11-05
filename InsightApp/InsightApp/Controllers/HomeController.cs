@@ -1,6 +1,8 @@
+using InsightApp.Entities;
 using InsightApp.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Hosting;
 using System.Diagnostics;
 
 namespace InsightApp.Controllers
@@ -14,7 +16,7 @@ namespace InsightApp.Controllers
             _logger = logger;
         }
 
-        [Authorize(Roles = "Admin")]
+        //[Authorize(Roles = "Admin")]
         [HttpGet("Home/AdminPanel")]
         public IActionResult Index()
         {
@@ -32,6 +34,14 @@ namespace InsightApp.Controllers
         {
             return View();
         }
+
+        [AllowAnonymous]
+        [HttpGet ("ErrorPage")]
+        public IActionResult ErrorPage() 
+        {
+            return View();
+        }
+
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
