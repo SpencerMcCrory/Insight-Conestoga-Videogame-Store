@@ -23,13 +23,13 @@
                     // Set the previously saved rating as the selected rating
                     selectedRating = userRating;
                     fillStarsUpTo(selectedRating);
+                    $('#save-button').prop('disabled', false); // Enable button if a rating already exists
                 }
 
                 // Show the modal
                 $('#rateModal').fadeIn();
             },
             error: function () {
-                alert("An error occurred while retrieving your rating.");
                 $('#rateModal').fadeIn(); // Show the modal even if rating retrieval fails
             }
         });
@@ -64,6 +64,7 @@
         click: function () {
             selectedRating = $(this).data("value"); // Update selectedRating when user clicks
             fillStarsUpTo(selectedRating); // Fill stars up to the clicked rating
+            $('#save-button').prop('disabled', false); // Enable button if a rating already exists
         },
     });
 
