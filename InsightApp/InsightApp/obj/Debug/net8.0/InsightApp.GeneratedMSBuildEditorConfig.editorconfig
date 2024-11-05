@@ -214,6 +214,18 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR2FtZXNcTGlzdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Games/OrderPhisycalItems.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR2FtZXNcT3JkZXJQaGlzeWNhbEl0ZW1zLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Games/OrdersToFulfill.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcR2FtZXNcT3JkZXJzVG9GdWxmaWxsLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Home/ErrorPage.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxFcnJvclBhZ2UuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Home/FirstPage.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxGaXJzdFBhZ2UuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -230,8 +242,20 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyXE1lbWJlclBvcnRhbC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Member/MyEventsList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyXE15RXZlbnRzTGlzdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Member/MyGame.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyXE15R2FtZS5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Member/OrderItems.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyXE9yZGVySXRlbXMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Member/Orders.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyXE9yZGVycy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Member/ownedGames.cshtml]
@@ -246,12 +270,28 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVtYmVyXHdpc2hsaXN0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/PortalEvents/Details.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUG9ydGFsRXZlbnRzXERldGFpbHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/PortalEvents/EventsList.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUG9ydGFsRXZlbnRzXEV2ZW50c0xpc3QuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Product/cart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdFxjYXJ0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Product/checkout.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdFxjaGVja291dC5jc2h0bWw=
+[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Product/checkoutCredit.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdFxjaGVja291dENyZWRpdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Product/checkoutShippingAddress.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdFxjaGVja291dFNoaXBwaW5nQWRkcmVzcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Product/CheckoutSuccess.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUHJvZHVjdFxDaGVja291dFN1Y2Nlc3MuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Product/details.cshtml]
@@ -280,10 +320,6 @@ build_metadata.AdditionalFiles.CssScope =
 
 [C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXEVycm9yLmNzaHRtbA==
-build_metadata.AdditionalFiles.CssScope = 
-
-[C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Shared/LoginPartial_Copy.cshtml]
-build_metadata.AdditionalFiles.TargetPath = Vmlld3NcU2hhcmVkXExvZ2luUGFydGlhbF9Db3B5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [C:/Users/spenc/Source/Repos/MSEnterpriseG4/InsightApp/InsightApp/Views/Shared/_LoginPartial.cshtml]
