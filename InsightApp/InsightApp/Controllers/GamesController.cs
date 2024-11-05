@@ -10,6 +10,7 @@ using InsightApp.Models;
 using System.Reflection.Metadata;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using System.Text;
 
 namespace InsightApp.Controllers
 {
@@ -504,10 +505,7 @@ namespace InsightApp.Controllers
             return _SVGSDbContext.Games.Any(e => e.GameId == id);
         }
 
-
-
-
-
+      
         //---------------------------------------Hard deleting a game from database---------------------------------
         //[HttpGet("AdminPanel/Games/Delete/{id}")]
         //public async Task<IActionResult> HardDeleteConfirmed(int id)

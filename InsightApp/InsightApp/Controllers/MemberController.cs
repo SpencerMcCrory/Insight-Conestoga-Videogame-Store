@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Shared;
+using System.Text;
 
 namespace InsightApp.Controllers
 {
@@ -382,6 +383,57 @@ namespace InsightApp.Controllers
         public async Task<IActionResult> MyGame()
         {
           
+            return View("MyGame");
+        }
+
+        [HttpGet("Portal/DownloadGame/{gameId}")]
+        public async Task<IActionResult> DownloadGame(int gameId)
+        {
+            // Retrieve the game details from the database
+            var game = await _SVGSDbContext.Games
+                .Where(g => g.GameId == gameId)
+                .Include(g => g.GameDetailsCategories).ThenInclude(c => c.Category)
+                .Include(g => g.GameDetailsLanguages).ThenInclude(l => l.Language)
+                .Include(g => g.GameDetailsPlatforms).ThenInclude(p => p.Platform)
+                .FirstOrDefaultAsync();
+
+            if (game == null)
+            {
+                return NotFound("Game not found.");
+            }
+
+            // Prepare the content of the .txt file
+            var contentBuilder = new StringBuilder();
+            contentBuilder.AppendLine($"Game Title: {game.GameName}\n");
+            contentBuilder.AppendLine($"Price: ${game.Price}\n");
+            contentBuilder.AppendLine($"Details: {game.Details}\n");
+            contentBuilder.AppendLine("Categories:");
+            foreach (var category in game.GameDetailsCategories)
+            {
+                contentBuilder.AppendLine($"  - {category.Category.CategoryName}");
+            }
+            contentBuilder.AppendLine("\nLanguages:");
+            foreach (var language in game.GameDetailsLanguages)
+            {
+                contentBuilder.AppendLine($"  - {language.Language.LanguageName}");
+            }
+            contentBuilder.AppendLine("\nPlatforms:");
+            foreach (var platform in game.GameDetailsPlatforms)
+            {
+                contentBuilder.AppendLine($"  - {platform.Platform.PlatformName}");
+            }
+
+            // Convert the content to a byte array
+            var fileContents = Encoding.UTF8.GetBytes(contentBuilder.ToString());
+
+            // Return the file as a downloadable response
+            return File(fileContents, "text/plain", $"{game.GameName}_Details.txt");
+        }
+
+        [HttpPost("Portal/myGame/id")]
+        public async Task<IActionResult> MyGame(int gameId)
+        {
+
             return View("MyGame");
         }
 
