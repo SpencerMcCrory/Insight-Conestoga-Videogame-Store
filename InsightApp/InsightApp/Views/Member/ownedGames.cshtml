@@ -31,7 +31,8 @@
             </div>
 
             <div >
-                @if (item.IsPhysical == 1) @*the download button will show only for physical items*@
+                @*the download button will show only for digital items*@
+                @if (item.IsPhysical == 0) 
                 {
                     <a id="downloadButton" asp-controller="" asp-action="" asp-route-id="@item.GameId" role="button">
                         Download <i class="bi bi-download"></i>

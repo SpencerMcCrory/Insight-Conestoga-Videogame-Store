@@ -22,28 +22,31 @@
     </div>
 </form>
 
+
 <div class="evContainer">
     @foreach (var e in Model.EventList)
     {
         <a asp-controller="PortalEvents" asp-action="GetEventById" asp-route-id="@e.EventId" style="text-decoration:none;">
-            <div class="card mb-3" style="max-width: 750px;">
+            <div class="card mb-3" style="max-width: 750px; border:none;">
                 <div class="row g-0">
-                    <div class="container-1 col-md-4">
+                    <div class="container-11 col-md-3">
                         <p>@e.StartDate.ToString("MMMM").ToUpper()</p>
                         <p style="font-size:40px;">@e.StartDate.ToString("dd").ToUpper()</p>
                         <p>@e.StartDate.ToString("yyyy").ToUpper()</p>
                     </div>
                     <div class="col-md-8 d-flex row align-content-center">
-                            <div >
-                                <h4 class="card-title" style="align-self:center;">@e.EventName</h4>
-                            </div>
-                            <div class="col-12">
-                                <h6 class="container-1h6" style="align-self:center;">@e.EvType.EvTypeName</h6>
-                            </div>
+                        <div>
+                            <h4 class="card-title" style="align-self:center; color:rgb(80, 140, 155);">@e.EventName</h4>
+                        </div>
+                        <div class="col-12">
+                            <h6 class="container-1h6" style="align-self:center;">@e.EvType.EvTypeName</h6>
+                        </div>
                     </div>
                 </div>
             </div>
         </a>
-        
+        <hr />
+
     }
 </div>
+

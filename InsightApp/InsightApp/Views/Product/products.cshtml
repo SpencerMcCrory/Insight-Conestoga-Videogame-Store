@@ -31,7 +31,15 @@
             <div class="card-content">
                 <div>
                     <h6>@g.GameName</h6>
-                    <h6>$ @g.GamePrice</h6>
+                    @if (@g.GamePrice == 0)
+                    {
+                        <h6>FREE</h6>
+                    }
+                    else
+                    {
+                        <h6>$ @g.GamePrice</h6>
+                    }
+                    
                 </div>
 
                 <a asp-controller="Product" asp-action="details" asp-route-id="@g.GameId" role="button" class="btnView">View</a>

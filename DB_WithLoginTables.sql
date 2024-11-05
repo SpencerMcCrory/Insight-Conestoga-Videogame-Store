@@ -325,8 +325,92 @@ CREATE TABLE GameRating (
 	FOREIGN KEY (GameId) REFERENCES Game (GameId),
 );
 
----Create view -------------
+---------------------------Create view -------------------------
 CREATE VIEW GameAverageRating AS
 SELECT GameId, ROUND(AVG(RateValue), 1) AS AverageRating
 FROM  GameRating
 GROUP BY GameId;
+
+
+---------------------------GameListReport----------------------
+CREATE VIEW GameListReport AS
+SELECT 
+    g.GameId, g.GameName,
+    
+    -- Concatenate distinct category names
+    (SELECT STRING_AGG(gc.CategoryName, ', ')
+     FROM GameDetailsCategory gdc
+     JOIN GameCategory gc ON gdc.CategoryId = gc.CategoryId
+     WHERE gdc.GameId = g.GameId) AS Categories,
+    
+    -- Concatenate distinct platform names
+    (SELECT STRING_AGG(gp.PlatformName, ', ')
+     FROM GameDetailsPlatform gdp
+     JOIN GamePlatform gp ON gdp.PlatformId = gp.PlatformId
+     WHERE gdp.GameId = g.GameId) AS Platforms,
+    
+    -- Calculate average rating
+    AVG(gr.RateValue) AS AverageRating
+FROM 
+    Game g
+    
+    -- Join with GameRating to calculate average rating
+    LEFT JOIN GameRating gr ON g.GameId = gr.GameId
+    
+GROUP BY 
+    g.GameId, g.GameName;
+
+------------------------- SalesReport--------------------------
+CREATE VIEW SalesReport AS
+SELECT 
+    o.OrderId,
+    o.OrderDate,
+    SUM(oi.Quantity) AS NumberOfItems,
+    o.TotalPayment
+FROM 
+    OrderTable o
+    INNER JOIN OrderItem oi ON o.OrderId = oi.OrderId
+GROUP BY 
+    o.OrderId, 
+    o.OrderDate, 
+    o.TotalPayment;
+
+
+---------------------------WishListReport---------------------------
+CREATE VIEW WishListReport AS
+SELECT 
+    g.GameId,
+    g.GameName,
+    g.Details,
+    g.Price,
+    
+    -- Concatenate distinct category names for each game
+    (SELECT STRING_AGG(gc.CategoryName, ', ')
+     FROM GameDetailsCategory gdc
+     JOIN GameCategory gc ON gdc.CategoryId = gc.CategoryId
+     WHERE gdc.GameId = g.GameId) AS Categories,
+    
+    -- Concatenate distinct platform names for each game
+    (SELECT STRING_AGG(gp.PlatformName, ', ')
+     FROM GameDetailsPlatform gdp
+     JOIN GamePlatform gp ON gdp.PlatformId = gp.PlatformId
+     WHERE gdp.GameId = g.GameId) AS Platforms,
+    
+    -- Count of GameId in the WishList table for each game
+    (SELECT COUNT(w.GameId)
+     FROM WishList w
+     WHERE w.GameId = g.GameId) AS FrequencyInWishList
+
+FROM 
+    Game g;
+---------------------------MemberListReport---------------------------
+CREATE VIEW MemberListReport AS
+SELECT 
+    m.*,
+    a.UserName,
+    a.Email
+FROM 
+    Member m
+    INNER JOIN AspNetUsers a ON m.AccountId = a.Id;
+
+
