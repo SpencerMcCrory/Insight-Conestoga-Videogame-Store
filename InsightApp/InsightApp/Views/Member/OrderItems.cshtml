@@ -33,7 +33,7 @@
             <div>
                 @if (item.IsPhysical == 0) @*the download button will show only for physical items*@
                 {
-                    <a id="downloadButton"  asp-route-id="@item.GameId" role="button" class="add-cart">
+                    <a id="downloadButton" asp-controller="Member" asp-action="DownloadGame" asp-route-gameId="@item.GameId" role="button" class="add-cart">
                         Download <i class="bi bi-download"></i>
                     </a>
                 }

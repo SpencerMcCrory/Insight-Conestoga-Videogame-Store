@@ -314,6 +314,7 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
 
         modelBuilder.Entity<GameRating>(entity =>
         {
+            entity.ToTable("GameRating");
             entity.HasKey(e => e.Id).HasName("PK__GameRati__3213E83FAADD8C02");
 
             entity.HasOne(d => d.Game).WithMany(p => p.GameRatings).HasConstraintName("FK__GameRatin__GameI__2BFE89A6");

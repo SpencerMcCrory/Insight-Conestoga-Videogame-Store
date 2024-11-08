@@ -72,7 +72,78 @@ namespace InsightApp.Controllers
 
             return View("details", productDetailViewModel);
         }
-        
+
+        [HttpPost]
+        public async Task<IActionResult> SaveRating(int gameId, float rating)
+        {
+
+            // Retrieve the accountId of the logged-in user
+            string accountId = _userManager.GetUserId(User);
+
+            // Get the memberId associated with this accountId
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId)
+                .Select(m => m.MemberId)
+                .FirstOrDefaultAsync();
+
+            try
+            {
+                // Check if this user has already rated this game
+                var existingRating = await _SVGSDbContext.GameRatings.FirstOrDefaultAsync(r => r.GameId == gameId && r.MemberId == memberId);
+
+                if (existingRating != null)
+                {
+                    // Update the existing rating
+                    existingRating.RateValue = rating;
+                    _SVGSDbContext.GameRatings.Update(existingRating);
+                }
+                else
+                {
+                    // Add a new rating if none exists
+                    var newRating = new GameRating
+                    {
+                        GameId = gameId,
+                        MemberId = memberId,
+                        RateValue = rating,
+                    };
+                    await _SVGSDbContext.GameRatings.AddAsync(newRating);
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("Error retrieving rating: " + ex.Message);
+                return Json(new { success = false, message = "An error occurred while saving the rating. Please try again." });
+            }
+            // Save changes to the database
+            await _SVGSDbContext.SaveChangesAsync();
+
+            var newAverageRating = await _SVGSDbContext.GameAverageRatings.Where(g => g.GameId == gameId).Select(g => g.AverageRating).FirstOrDefaultAsync();
+
+            // Render the partial view and pass the new average rating
+            return PartialView("_GameRatingPartial", newAverageRating);
+        }
+
+        //this function will get how many stars the user has previously selected
+        [HttpGet("/Product/GetUserRating/{gameId}")]
+        public async Task<IActionResult> GetUserRating(int gameId)
+        {
+            // Retrieve the accountId of the logged-in user
+            string accountId = _userManager.GetUserId(User);
+
+            // Get the memberId associated with this accountId
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId)
+                .Select(m => m.MemberId)
+                .FirstOrDefaultAsync();
+
+            // Retrieve the user's existing rating for this game, if it exists
+            var userRating = await _SVGSDbContext.GameRatings.FirstOrDefaultAsync(r => r.GameId == gameId && r.MemberId == memberId);
+
+            // If userRating is null, return a response with rating set to null (no rating found)
+            double? ratingValue = userRating != null ? userRating.RateValue : 0;
+            return Json(new { rating = ratingValue});
+        }
+
         [HttpGet("Portal/products")]
         [HttpPost("Portal/products")]
         public async Task<IActionResult> products(GamesListModel gamesListModel)

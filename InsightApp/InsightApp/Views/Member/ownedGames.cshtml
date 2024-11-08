@@ -34,7 +34,7 @@
                 @if (item.IsPhysical==0) 
                 {
                     Console.WriteLine("is physical"+item.IsPhysical.ToString());
-                    <a id="downloadButton" asp-controller="" asp-action="" asp-route-id="@item.GameId" role="button">
+                    <a id="downloadButton" asp-controller="Member" asp-action="DownloadGame" asp-route-gameId="@item.GameId" role="button">
                         Download <i class="bi bi-download"></i>
                     </a>
                 }
