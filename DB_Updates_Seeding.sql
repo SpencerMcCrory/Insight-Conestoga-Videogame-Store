@@ -8,6 +8,8 @@ INSERT INTO GameCategory VALUES ('Racing');/*(e.g., Need for Speed).*/
 INSERT INTO GameCategory VALUES ('Horror');/*(e.g., Resident Evil).*/
 INSERT INTO GameCategory VALUES ('Platformer');/*(e.g., Super Mario).*/
 
+
+
 -- ReviewStatus table
 INSERT INTO ReviewStatus VALUES ('Approved');
 INSERT INTO ReviewStatus VALUES ('Pending');
@@ -128,6 +130,7 @@ INSERT INTO Game (GameName, Details, Price)  VALUES
 ('Minecraft', 'game details',40);
 INSERT INTO Game (GameName, Details, Price)  VALUES 
 ('Monopoly', 'game details',50);
+
 
 
 -- OrderTable table

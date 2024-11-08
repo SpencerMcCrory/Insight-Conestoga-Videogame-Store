@@ -1,5 +1,6 @@
 ﻿using InsightApp.Attributes;
 using InsightApp.Entities;
+using System.ComponentModel.DataAnnotations;
 
 namespace InsightApp.Models
 {
@@ -25,6 +26,7 @@ namespace InsightApp.Models
 
         [MustHaveOneItem(ErrorMessage = "Please select at least one platform.")]
         public List<int?> SelectedPlatformIds { get; set; }
+
 
         // Constructor to ensure collections are initialized
         public EditGameViewModel()

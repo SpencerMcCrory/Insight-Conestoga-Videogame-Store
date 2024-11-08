@@ -21,7 +21,7 @@
     <!-----------------------form------------------------------->
     <div class="formFrame">
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-        <form asp-action="SaveEditGame" method="post" enctype="application/x-www-form-urlencoded">
+        <form asp-action="SaveEditGame" method="post" enctype="multipart/form-data">
 
             <!-- Game Name -->
             <div class="form-group row" style="margin-bottom:15px;">
@@ -57,6 +57,39 @@
                      <span style="font-size:small;" class="text-danger">(Price being null or 0 saves game as free)</span>
                 </div>
             </div>
+
+            <!-- Display the current image -->
+            @if (Model.Game.GameId != 0)
+            {
+                <div class="form-group row" style="margin-bottom:15px;">
+                    <div class="col-sm-2">
+                        <label class="lablesForm">Current Game Image:</label>
+                    </div>
+                    <div class="col-sm-5">
+                        @if (!string.IsNullOrEmpty(Model.Game.GameImageLink))
+                        {
+                            <img src="@Url.Content(Model.Game.GameImageLink)" alt="Game Image" style="width: 100px; height: auto;" />
+                        }
+                        else
+                        {
+                            <p class="text-danger">No image uploaded</p>
+                        }
+                    </div>
+            </div>
+            }
+
+            <!-- Image Upload Button -->
+            <div class="form-group row" style="margin-bottom:15px;">
+                <div class="col-sm-2">
+                    <label class="lablesForm">@ViewBag.ImageExists Game Image:</label>
+                </div>
+                <div class="col-sm-7">
+                    <input type="file" name="GameImage" class="form-control" accept=".jpg, .jpeg, .png" />
+                    <span class="text-danger">@ViewBag.ImageError</span>
+                    <input type="hidden" asp-for="Game.GameImageLink" />
+                </div>
+            </div>
+            
 
             <!-- Categories, Languages, and Platforms in a row -->
             <div class="form-group row" style="margin-bottom:15px;">

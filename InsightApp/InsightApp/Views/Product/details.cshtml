@@ -127,17 +127,18 @@
 
                     </div>
                 </div>
-                <div>
-                    <!-- Add to Wishlist -->
-                    <div class="actions">
-                        <form asp-controller="Member" asp-action="AddWhislistItem" asp-route-id="@Model.ActiveGame.GameId" method="post">
-                            <button type="submit" class="add-favorite" style=" width: 310px;" title="Add to Favorites">
-                                Add to Wish List ❤️
-                            </button>
-                        </form>
-                    </div>
-                </div>
+                
             }
+            <div>
+                <!-- Add to Wishlist -->
+                <div class="actions">
+                    <form asp-controller="Member" asp-action="AddWhislistItem" asp-route-id="@Model.ActiveGame.GameId" method="post">
+                        <button type="submit" class="add-favorite" style=" width: 310px;" title="Add to Favorites">
+                            Add to Wish List ❤️
+                        </button>
+                    </form>
+                </div>
+            </div>
             
             <div class="gameSpecifications">
                 <p>Details:</p>

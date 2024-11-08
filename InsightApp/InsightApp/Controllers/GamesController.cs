@@ -101,6 +101,7 @@ namespace InsightApp.Controllers
         public async Task<IActionResult> AddNewGame()
         {
             // Call EditGame with null to indicate a new game
+            ViewBag.ImageExists = "Add";
             return await EditGame(null);
         }
 
@@ -108,6 +109,7 @@ namespace InsightApp.Controllers
         public async Task<IActionResult> ViewEditGame(int id)
         {
             // Call EditGame with null to indicate a new game
+            ViewBag.ImageExists = "Replace";
             return await EditGame(id);
         }
 
@@ -181,16 +183,6 @@ namespace InsightApp.Controllers
                 viewModel.Platforms = await _SVGSDbContext.GamePlatforms
                                             .Where(p => viewModel.SelectedPlatformIds.Contains(p.PlatformId))
                                             .ToListAsync();
-                string imagePath = "wwwroot/Imgs/Games/" + viewModel.Game.GameName.ToString() + ".jpg";
-
-                if (!System.IO.File.Exists(imagePath))
-                {
-                    ViewBag.ImgPath = "Imgs/Games/placeholder440x530.jpg";  // Path to your placeholder image
-                }
-                else
-                {
-                    ViewBag.ImgPath = "Imgs/Games/" + viewModel.Game.GameName.ToString() + ".jpg";
-                }
             }
             
 
@@ -199,11 +191,17 @@ namespace InsightApp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SaveEditGame(EditGameViewModel viewModel)
+        public async Task<IActionResult> SaveEditGame(EditGameViewModel viewModel, IFormFile? GameImage)
         {
             viewModel.Categories = await _SVGSDbContext.GameCategories.ToListAsync();
             viewModel.Languages = await _SVGSDbContext.LanguageTables.ToListAsync();
             viewModel.Platforms = await _SVGSDbContext.GamePlatforms.ToListAsync();
+            if (viewModel.Game.GameName != null) {
+                viewModel.Game.GameName = viewModel.Game.GameName.Trim();
+            }
+            var allGames = await _SVGSDbContext.Games.OrderBy(g => g.GameName).ToListAsync();
+
+
 
             // Manually validate that at least one item is selected for each
             if (viewModel.SelectedCategoryIds == null || !viewModel.SelectedCategoryIds.Any())
@@ -217,6 +215,24 @@ namespace InsightApp.Controllers
             if (viewModel.SelectedPlatformIds == null || !viewModel.SelectedPlatformIds.Any())
             {
                 ModelState.AddModelError("SelectedPlatformIds", "Please select at least one platform.");
+            }
+            // Check if the game name already exists in the database
+            if (allGames.Any(g => g.GameName.Equals(viewModel.Game.GameName, StringComparison.OrdinalIgnoreCase) && g.GameId != viewModel.Game.GameId))
+            {
+                ModelState.AddModelError("Game.GameName", "This game name already exists. Please choose a different name.");
+            }
+            if (GameImage == null || viewModel.Game.GameImageLink == null)
+            {
+                ViewBag.ImageError = "Please upload an image (.jpeg or .png).";
+            }
+            if (GameImage == null && viewModel.Game.GameImageLink == null)
+            {
+                ViewBag.ImageError = "Please upload an image (.jpeg or .png).";
+                ModelState.AddModelError("GameImageLink", "Please upload an image (.jpeg or .png).");
+            }
+            else
+            {
+                ViewBag.ImageError = "";
             }
 
             // Check if the model state is valid
@@ -250,6 +266,45 @@ namespace InsightApp.Controllers
                 viewModel.Game.PhysicalAvailable = physicalAvailableValue == "true";
             }
 
+            // Define the target directory path
+            string targetDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "Imgs", "Games");
+
+            // Ensure the directory exists
+            if (!Directory.Exists(targetDirectory))
+            {
+                Directory.CreateDirectory(targetDirectory);
+            }
+
+            // Check if a file has been uploaded
+            if (GameImage != null && GameImage.Length > 0)
+            {
+                try
+                {
+                    // Sanitize the game name to remove spaces and special characters
+                    string sanitizedGameName = string.Concat(viewModel.Game.GameName.Split(Path.GetInvalidFileNameChars()));
+
+                    // Create the file name using only the sanitized game name and file extension
+                    string uniqueFileName = $"{sanitizedGameName}{Path.GetExtension(GameImage.FileName)}";
+                    string filePath = Path.Combine(targetDirectory, uniqueFileName);
+
+                    // Save the file to the target directory
+                    using (var stream = new FileStream(filePath, FileMode.Create))
+                    {
+                        GameImage.CopyTo(stream);
+                    }
+
+
+                    // Store the relative path to the image in the model (to save in the database)
+                    viewModel.Game.GameImageLink = $"~/Imgs/Games/{uniqueFileName}";
+                }
+                catch (Exception ex)
+                {
+                    // Log the exception or display an error message
+                    Console.WriteLine($"An error occurred: {ex.Message}");
+                }
+                
+            }
+
             // Check if this is a new game (GameId is 0 or not set)
             if (viewModel.Game.GameId == 0)
             {
@@ -280,6 +335,11 @@ namespace InsightApp.Controllers
                 existingGame.Price = viewModel.Game.Price;
                 existingGame.PhysicalAvailable = viewModel.Game.PhysicalAvailable;
                 existingGame.IsDeleted = viewModel.Game.IsDeleted;
+                if(viewModel.Game.GameImageLink != "")
+                {
+                    existingGame.GameImageLink = viewModel.Game.GameImageLink;
+                }
+                
 
                 // Save changes to the game
                 _SVGSDbContext.Games.Update(existingGame);
