@@ -104,6 +104,16 @@
     text-decoration: underline;
 }
 
-    .rate-link:hover {
+.rate-link:hover {
         color: dodgerblue;
-    }
+}
+
+.gameSpecifications{
+    margin-top: 80px;
+}
+
+.game-details-title {
+    font-weight:500;
+    margin-right: 5px;
+    color: #333;
+}

@@ -94,7 +94,40 @@ namespace InsightApp.Controllers
                 return View();
             }
             ViewBag.Title = "Game Details";
-            return await EditGame(id);
+            //retrieve game details from game Table & include the Category, Language, and Platform tables to retrieve the names
+            var game = await _SVGSDbContext.Games
+                .Where(g => g.GameId == id)
+                .Include(g => g.GameDetailsCategories).ThenInclude(c => c.Category)
+                .Include(g => g.GameDetailsLanguages).ThenInclude(l => l.Language)
+                .Include(g => g.GameDetailsPlatforms).ThenInclude(p => p.Platform)
+                .Include(g => g.Reviews)
+                .FirstOrDefaultAsync();
+
+            //retrieve the game average rating from GameAverageRatings View
+            var averageRating = await _SVGSDbContext.GameAverageRatings.Where(g => g.GameId == id).Select(g => g.AverageRating).FirstOrDefaultAsync();
+
+
+
+
+            //TO DO get a list of games related to this current product  (Recommended games related)
+
+            //relatedGames=
+
+
+            //TO DO get a list of games related to this member preferences  (Recommended games you may like)
+            //
+            //gamesFromPreferences=
+
+
+            ProductDetailsViewModel productDetailViewModel = new ProductDetailsViewModel()
+            {
+                ActiveGame = game,
+                AverageRating = averageRating
+                //RelatedGames = relatedGames,
+                //GamesFromPreferences = gamesFromPreferences
+            };
+
+            return View("Details", productDetailViewModel);
         }
 
         // GET: Games/New
