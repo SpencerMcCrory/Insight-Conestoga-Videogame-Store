@@ -93,8 +93,26 @@
                     </div>
                     <!-- Game Rating -->
                     <div id="rating-container">
-                        @await Html.PartialAsync("_GameRatingPartial", Model.AverageRating)
-                         <span class="text-warning">Cannot rate game from admin panel</span>
+                        <div class="ratingProductDetails">
+                            Rating: <span style="color:gold; font-size:18px;" id="game-rating">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    if (i <= (int)Model.AverageRating)
+                                    {
+                                        <i class="bi bi-star-fill star-full"></i> <!-- Full star with color -->
+                                    }
+                                    else if (i == Math.Ceiling(Model.AverageRating) && Model.AverageRating % 1 != 0)
+                                    {
+                                        <i class="bi bi-star-half star-half"></i> <!-- Half star with color -->
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-star star-empty"></i> <!-- Empty star with color -->
+                                    }
+                                }
+                            </span> (@Model.AverageRating / 5)
+
+                        </div>
                     </div>
 
                 </div>
@@ -120,47 +138,7 @@
                 <div class="ratingProductDetails">
                     <p>Price: $ @Model.ActiveGame.Price</p>
                 </div>
-                <div>
-                    <!-- Add To Cart -->
-                    <div class="actions">
-                        <div class="col-md-3 align-self-center" style="margin-right:15px">
-                            <select id="isPhysicalSelect" class="form-select" aria-label="Default select example">
-                                @* onchange="updateCartLink()" *@
-                                <option selected value="0">Digital</option>
-                                <option value="1">Physical</option>
-                            </select>
-                        </div>
-                        @*<div id="QuantityDiv" class="col-md-3 align-self-center" style="margin-right:15px; margin-left:15px;">
-                        <label for="quantity">Quantity:</label>
-                        <input type="number" id="quantity" name="quantity" min="1" max="100" step="1" value="1">
-                        </div> *@
-                        <div class=" align-self-center" style="padding-left:3px;">
-                            <div class="align-self-center" style="padding-left:3px;">
-                                <a id="addToCartLink" role="button"
-                                   class="add-cart disabled-link" style="display: none;">
-                                    Add to Cart 🛒
-                                </a>
-
-                                <a id="downloadButton" class="btn btn-primary disabled-link" role="button"
-                                   download style="display: none;">
-                                    Download <i class="bi bi-download"></i>
-                                </a>
-                            </div>
-
-                        </div>
-
-                    </div>
-                </div>
-                <div>
-                    <!-- Add to Wishlist -->
-                    <div class="actions">
-                        <form >
-                            <button type="button" class="add-favorite disabled-link" style=" width: 310px;" title="Add to Favorites">
-                                Add to Favorites ❤️
-                            </button>
-                        </form>
-                    </div>
-                </div>
+                
                 <div class="gameSpecifications">
                     <ul style="list-style: none; padding: 0;">
                         <li>
@@ -235,67 +213,6 @@
         </div> *@
     </div>
 
-    <script>
-        $(document).ready(function () {
-            // Check if the select dropdown and QuantityDiv exist before proceeding
-            const isPhysicalSelect = document.getElementById("isPhysicalSelect");
-            const quantityDiv = document.getElementById("QuantityDiv");
-
-            if (isPhysicalSelect) {
-                // Add event listener to handle changes
-                isPhysicalSelect.addEventListener("change", function () {
-                    updateCartLink();
-                    hideShowQuantity();
-                });
-
-                // Initial display based on the selected value
-                const selectedValue = isPhysicalSelect.value;
-                if (quantityDiv) {
-                    quantityDiv.hidden = selectedValue == 0;
-                }
-            }
-
-            // Function to update the cart link based on the selected value
-            function updateCartLink() {
-                const selectedValue = isPhysicalSelect.value;
-                const addToCartLink = document.getElementById('addToCartLink');
-
-                if (addToCartLink) {
-                    // Update the link's asp-route-isPhysical parameter with the selected value
-                    const currentHref = addToCartLink.getAttribute('href');
-                    const newHref = currentHref.replace(/(isPhysical=)\d+/, `$1${selectedValue}`);
-                    addToCartLink.setAttribute('href', newHref);
-                }
-            }
-
-            // Function to hide or show the quantity input
-            function hideShowQuantity() {
-                if (quantityDiv) {
-                    const selectedValue = isPhysicalSelect.value;
-                    quantityDiv.hidden = selectedValue == 0;
-                }
-            }
-
-            // Function to toggle buttons based on selected value
-            function updateButtonDisplay() {
-                var isPhysicalSelect = $('#isPhysicalSelect').val();
-                if (isPhysicalSelect === "1") { // Physical option selected
-                    $('#addToCartLink').show();
-                    $('#downloadButton').hide();
-                } else { // Digital option selected
-                    $('#addToCartLink').hide();
-                    $('#downloadButton').show();
-                }
-            }
-
-            // Initial check on page load
-            updateButtonDisplay();
-
-            $('#isPhysicalSelect').change(function () {
-                updateButtonDisplay();
-            });
-        });
-    </script>
 
 
 </body>

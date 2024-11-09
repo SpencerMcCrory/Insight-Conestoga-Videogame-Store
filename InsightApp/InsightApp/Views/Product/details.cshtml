@@ -105,46 +105,51 @@
                 </div>
 
                 <div class="ratingProductDetails">
-                    <p>Price: $ @Model.ActiveGame.Price</p>
+                    @if (@Model.ActiveGame.Price == 0)
+                    {
+                        <p>Price: FREE</p>
+                    }
+                    else
+                    {
+                        <p>Price: $ @Model.ActiveGame.Price</p>
+                    }
                 </div>
-                <div>
-                    <!-- Add To Cart -->
-                    <div class="actions">
-                        <div class="col-md-3 align-self-center" style="margin-right:15px">
-                            <select id="isPhysicalSelect" class="form-select" aria-label="Default select example">
-                                <option selected value="0">Digital</option>
-                                <option value="1">Physical</option>
-                            </select>
-                        </div>
+                @if (@Model.ActiveGame.Price == 0)
+                {
+                    <a asp-controller="Member" asp-action="DownloadGame" asp-route-gameId="@Model.ActiveGame.GameId" role="button" class="add-cart" style=" width: 310px;">
+                        Download <i class="bi bi-download"></i>
+                    </a>
+                }
+                else
+                {
+                    <div>
+                        <!-- Add To Cart -->
+                        <div class="actions">
+                            <div class="col-md-3 align-self-center" style="margin-right:15px">
+                                <select id="isPhysicalSelect" class="form-select" aria-label="Default select example">
+                                    <option selected value="0">Digital</option>
+                                    <option value="1">Physical</option>
+                                </select>
+                            </div>
                             @*<div id="QuantityDiv" class="col-md-3 align-self-center" style="margin-right:15px; margin-left:15px;">
-                            <label for="quantity">Quantity:</label>
-                            <input type="number" id="quantity" name="quantity" min="1" max="100" step="1" value="1">
+                        <label for="quantity">Quantity:</label>
+                        <input type="number" id="quantity" name="quantity" min="1" max="100" step="1" value="1">
                         </div> *@
-                        <div class =" align-self-center" style="padding-left:3px;">
-                            <div class="align-self-center" style="padding-left:3px;">
-                                <a id="addToCartLink" asp-controller="Product" asp-action="AddProductToCart"
-                                   asp-route-id="@Model.ActiveGame.GameId" asp-route-isPhysical="1" role="button"
-                                   class="add-cart" style="display: none;">
+                            <div class=" align-self-center" style="padding-left:3px;">
+                                <a id="addToCartLink" asp-controller="Product" asp-action="AddProductToCart" asp-route-id="@Model.ActiveGame.GameId" asp-route-isPhysical="0" role="button" class="add-cart">
                                     Add to Cart 🛒
-                                </a>
-
-                                <a id="downloadButton" asp-controller="Member" asp-action="DownloadGame"
-                                   asp-route-gameId="@Model.ActiveGame.GameId" class="btn btn-primary" role="button"
-                                   download style="display: none;">
-                                    Download <i class="bi bi-download"></i>
                                 </a>
                             </div>
 
                         </div>
-                    
                     </div>
-                </div>
+                }
                 <div>
                     <!-- Add to Wishlist -->
                     <div class="actions">
                         <form asp-controller="Member" asp-action="AddWhislistItem" asp-route-id="@Model.ActiveGame.GameId" method="post">
                             <button type="submit" class="add-favorite" style=" width: 310px;" title="Add to Favorites">
-                                Add to Favorites ❤️
+                                Add to Wish List ❤️
                             </button>
                         </form>
                     </div>
@@ -228,8 +233,6 @@
             // Check if the select dropdown and QuantityDiv exist before proceeding
             const isPhysicalSelect = document.getElementById("isPhysicalSelect");
             const quantityDiv = document.getElementById("QuantityDiv");
-            const gamePrice = parseFloat('@Model.ActiveGame.Price');
-            console.log("Game Price:", gamePrice);
 
             if (isPhysicalSelect) {
                 // Add event listener to handle changes
@@ -265,33 +268,6 @@
                     quantityDiv.hidden = selectedValue == 0;
                 }
             }
-
-            // Function to toggle buttons based on selected value
-            function updateButtonDisplay() {
-                const selectedValue = $('#isPhysicalSelect').val();
-                
-                if (selectedValue === "0") {
-                    if (gamePrice === 0) {
-                        // Digital and Free
-                        $('#addToCartLink').hide();
-                        $('#downloadButton').show();
-                    }
-                    else {
-                        $('#addToCartLink').show();
-                        $('#downloadButton').hide();
-                    }
-                } else { // Physical or not Free
-                    $('#addToCartLink').show();
-                    $('#downloadButton').hide();
-                }
-            }
-
-            // Initial check on page load
-            updateButtonDisplay();
-
-            $('#isPhysicalSelect').change(function () {
-                updateButtonDisplay();
-            });
         });
     </script>
     <script src="~/js/rating.js"></script> <!-- Link to your custom rating javascript -->
