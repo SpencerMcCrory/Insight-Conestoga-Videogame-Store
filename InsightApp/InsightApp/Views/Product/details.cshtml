@@ -228,6 +228,8 @@
             // Check if the select dropdown and QuantityDiv exist before proceeding
             const isPhysicalSelect = document.getElementById("isPhysicalSelect");
             const quantityDiv = document.getElementById("QuantityDiv");
+            const gamePrice = parseFloat('@Model.ActiveGame.Price');
+            console.log("Game Price:", gamePrice);
 
             if (isPhysicalSelect) {
                 // Add event listener to handle changes
@@ -266,13 +268,21 @@
 
             // Function to toggle buttons based on selected value
             function updateButtonDisplay() {
-                var isPhysicalSelect = $('#isPhysicalSelect').val();
-                if (isPhysicalSelect === "1") { // Physical option selected
+                const selectedValue = $('#isPhysicalSelect').val();
+                
+                if (selectedValue === "0") {
+                    if (gamePrice === 0) {
+                        // Digital and Free
+                        $('#addToCartLink').hide();
+                        $('#downloadButton').show();
+                    }
+                    else {
+                        $('#addToCartLink').show();
+                        $('#downloadButton').hide();
+                    }
+                } else { // Physical or not Free
                     $('#addToCartLink').show();
                     $('#downloadButton').hide();
-                } else { // Digital option selected
-                    $('#addToCartLink').hide();
-                    $('#downloadButton').show();
                 }
             }
 
