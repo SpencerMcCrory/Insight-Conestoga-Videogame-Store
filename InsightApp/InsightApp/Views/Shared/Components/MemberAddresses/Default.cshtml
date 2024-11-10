@@ -69,8 +69,8 @@
 			<div class="row gx-3 mb-3">
 				<!-- Form Group (Province)-->
 				<div class="col-md-6">
-					<label class="small mb-1 required-label" for="inputPhone">Province</label>
-					<select class="form-control" asp-for="MemberAddress.Province">
+					<label class="small mb-1 required-label" >Province</label>
+					<select class="form-control" id="MemberAddress_Province" asp-for="MemberAddress.Province">
 						<option value="">Select...</option>
 						@foreach (Province province in Model.Provinces)
 						{
@@ -81,8 +81,8 @@
 				</div>
 				<!-- Form Group (Country)-->
 				<div class="col-md-6">
-					<label class="small mb-1 required-label" for="inputPhone">Country</label>
-					<select class="form-control" asp-for="MemberAddress.Country">
+					<label class="small mb-1 required-label" >Country</label>
+					<select class="form-control" id="MemberAddress_Country" asp-for="MemberAddress.Country">
 						<option value="">Select...</option>
 						@foreach (Country country in Model.Countries)
 						{
@@ -164,8 +164,8 @@
 			<div class="row gx-3 mb-3">
 				<!-- Form Group (Province)-->
 				<div class="col-md-6">
-					<label class="small mb-1 required-label" for="inputPhone">Province</label>
-					<select class="form-control" asp-for="ShippingAddress.Province">
+					<label class="small mb-1 required-label">Province</label>
+					<select class="form-control" id="shippingAddress_Province" asp-for="ShippingAddress.Province">
 						<option value="">Select...</option>
 						@foreach (Province province in Model.Provinces)
 						{
@@ -176,8 +176,8 @@
 				</div>
 				<!-- Form Group (Country)-->
 				<div class="col-md-6">
-					<label class="small mb-1 required-label" for="inputPhone">Country</label>
-					<select class="form-control" asp-for="ShippingAddress.Country">
+					<label class="small mb-1 required-label">Country</label>
+					<select class="form-control" id="shippingAddress_Country" asp-for="ShippingAddress.Country">
 						<option value="">Select...</option>
 						@foreach (Country country in Model.Countries)
 						{
@@ -229,6 +229,17 @@
 	function handleRadioChange() {
 		if (sameAsAddressCheckbox.checked) {
 			shippingAddressDiv.hidden = true; // will hide the shipping address div
+			
+			// Copy values from billing address to shipping address
+			$("#unitShipping").val($("#unit").val());
+			$("#streetNoShipping").val($("#streetNo").val());
+			$("#streetNameShipping").val($("#streetName").val());
+			$("#cityShipping").val($("#city").val());
+			$("#postalCodeShipping").val($("#postalCode").val());
+			$("#shippingAddress_Province").val($("#MemberAddress_Province").val());
+			$("#shippingAddress_Country").val($("#MemberAddress_Country").val());
+
+			
 		}
 		else {
 			shippingAddressDiv.hidden = false; // will show the shipping address div
