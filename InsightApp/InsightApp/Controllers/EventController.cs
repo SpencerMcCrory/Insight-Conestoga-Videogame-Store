@@ -8,7 +8,7 @@ using Microsoft.Identity.Client;
 
 namespace InsightApp.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    //[Authorize(Roles = "Admin")]
     public class EventController : Controller
     {
         private InsightUpdateCvgs2Context _SVGSDbContext;

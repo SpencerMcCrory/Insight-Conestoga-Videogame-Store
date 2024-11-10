@@ -9,15 +9,13 @@ namespace InsightApp.Entities;
 
 public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, AccountRole, Guid>
 {
-    private readonly bool _isTesting;
     public InsightUpdateCvgs2Context()
     {
     }
 
-    public InsightUpdateCvgs2Context(DbContextOptions<InsightUpdateCvgs2Context> options, bool isTesting = false)
+    public InsightUpdateCvgs2Context(DbContextOptions<InsightUpdateCvgs2Context> options)
         : base(options)
     {
-        _isTesting = isTesting;
     }
 
     public virtual DbSet<Country> Country { get; set; }
@@ -78,12 +76,7 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
     public virtual DbSet<GameAverageRating> GameAverageRatings { get; set; }
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-    {
-        if (!optionsBuilder.IsConfigured)
-        {
-            optionsBuilder.UseSqlServer("name=SVGSContext");
-        }
-    }
+        => optionsBuilder.UseSqlServer("name=SVGSContext");
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

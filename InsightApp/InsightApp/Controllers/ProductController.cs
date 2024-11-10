@@ -85,50 +85,42 @@ namespace InsightApp.Controllers
                 .Where(m => m.AccountId.ToString() == accountId)
                 .Select(m => m.MemberId)
                 .FirstOrDefaultAsync();
-            if (rating < 0 || rating > 5) //invalid rating is possible by editing javascript code for page prevent from getting into database and return to page with toast message
+
+            try
             {
-                var currentAverageRating = await _SVGSDbContext.GameAverageRatings.Where(g => g.GameId == gameId).Select(g => g.AverageRating).FirstOrDefaultAsync();
-                return RedirectToAction("details", gameId);
+                // Check if this user has already rated this game
+                var existingRating = await _SVGSDbContext.GameRatings.FirstOrDefaultAsync(r => r.GameId == gameId && r.MemberId == memberId);
+
+                if (existingRating != null)
+                {
+                    // Update the existing rating
+                    existingRating.RateValue = rating;
+                    _SVGSDbContext.GameRatings.Update(existingRating);
+                }
+                else
+                {
+                    // Add a new rating if none exists
+                    var newRating = new GameRating
+                    {
+                        GameId = gameId,
+                        MemberId = memberId,
+                        RateValue = rating,
+                    };
+                    await _SVGSDbContext.GameRatings.AddAsync(newRating);
+                }
             }
-            else
+            catch (Exception ex)
             {
-                try
-                {
-                    // Check if this user has already rated this game
-                    var existingRating = await _SVGSDbContext.GameRatings.FirstOrDefaultAsync(r => r.GameId == gameId && r.MemberId == memberId);
-
-                    if (existingRating != null)
-                    {
-                        // Update the existing rating
-                        existingRating.RateValue = rating;
-                        _SVGSDbContext.GameRatings.Update(existingRating);
-                    }
-                    else
-                    {
-                        // Add a new rating if none exists
-                        var newRating = new GameRating
-                        {
-                            GameId = gameId,
-                            MemberId = memberId,
-                            RateValue = rating,
-                        };
-                        await _SVGSDbContext.GameRatings.AddAsync(newRating);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Console.WriteLine("Error retrieving rating: " + ex.Message);
-                    return Json(new { success = false, message = "An error occurred while saving the rating. Please try again." });
-                }
-                // Save changes to the database
-                await _SVGSDbContext.SaveChangesAsync();
-
-                var newAverageRating = await _SVGSDbContext.GameAverageRatings.Where(g => g.GameId == gameId).Select(g => g.AverageRating).FirstOrDefaultAsync();
-
-                // Render the partial view and pass the new average rating
-                return PartialView("_GameRatingPartial", newAverageRating);
+                Console.WriteLine("Error retrieving rating: " + ex.Message);
+                return Json(new { success = false, message = "An error occurred while saving the rating. Please try again." });
             }
-            
+            // Save changes to the database
+            await _SVGSDbContext.SaveChangesAsync();
+
+            var newAverageRating = await _SVGSDbContext.GameAverageRatings.Where(g => g.GameId == gameId).Select(g => g.AverageRating).FirstOrDefaultAsync();
+
+            // Render the partial view and pass the new average rating
+            return PartialView("_GameRatingPartial", newAverageRating);
         }
 
         //this function will get how many stars the user has previously selected

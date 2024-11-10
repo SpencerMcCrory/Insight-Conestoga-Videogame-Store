@@ -52,66 +52,56 @@ namespace InsightApp.Controllers
         [HttpPost("Portal/add-edit-address-requests")]
         public async Task<IActionResult> AddAddressesById(MemberAddressesViewModel memberAddressesViewModel)
         {
-            if (ModelState.IsValid)
-            {
-                //----Member Address------
-                AddressTable memberAdr = memberAddressesViewModel.MemberAddress;
-                memberAdr.MemberId = memberAddressesViewModel.MemberId;
+            //----Member Address------
+            AddressTable memberAdr = memberAddressesViewModel.MemberAddress;
+            memberAdr.MemberId = memberAddressesViewModel.MemberId;
             
-                //-----Shipping Address-----
-                AddressTable shippingAdr = memberAddressesViewModel.ShippingAddress;
-                shippingAdr.MemberId = memberAddressesViewModel.MemberId;
+            //-----Shipping Address-----
+            AddressTable shippingAdr = memberAddressesViewModel.ShippingAddress;
+            shippingAdr.MemberId = memberAddressesViewModel.MemberId;
 
 
-                //if same address checked copy the main properies will be the same
-                if (memberAddressesViewModel.IsAdressesSame == true)
-                {
-                    shippingAdr.Unit=memberAdr.Unit;
-                    shippingAdr.StreetNumber=memberAdr.StreetNumber;
-                    shippingAdr.StreetName=memberAdr.StreetName;
-                    shippingAdr.City=memberAdr.City;
-                    shippingAdr.PostalCode=memberAdr.PostalCode;
-                    shippingAdr.Province=memberAdr.Province;
-                    shippingAdr.Country=memberAdr.Country;
-                }
+            //if same address checked copy the main properies will be the same
+            if (memberAddressesViewModel.IsAdressesSame == true)
+            {
+                shippingAdr.Unit=memberAdr.Unit;
+                shippingAdr.StreetNumber=memberAdr.StreetNumber;
+                shippingAdr.StreetName=memberAdr.StreetName;
+                shippingAdr.City=memberAdr.City;
+                shippingAdr.PostalCode=memberAdr.PostalCode;
+                shippingAdr.Province=memberAdr.Province;
+                shippingAdr.Country=memberAdr.Country;
+            }
 
 
-                //if new addresses, create new address records ( MemberAddress => isShipping=false + ShippingAddress=> isShipping=true)
-                if (memberAdr.AddressId == 0 && shippingAdr.AddressId == 0)
-                {
-                    // it's valid so we want to add the new address to the DB ((Member Address)):
-                    await _SVGSDbContext.AddressTables.AddAsync(memberAdr);
-                    await _SVGSDbContext.SaveChangesAsync();
+            //if new addresses, create new address records ( MemberAddress => isShipping=false + ShippingAddress=> isShipping=true)
+            if (memberAdr.AddressId == 0 && shippingAdr.AddressId == 0)
+            {
+                // it's valid so we want to add the new address to the DB ((Member Address)):
+                await _SVGSDbContext.AddressTables.AddAsync(memberAdr);
+                await _SVGSDbContext.SaveChangesAsync();
 
-                    // it's valid so we want to add the new address to the DB ((Shipping Address)):
-                    await _SVGSDbContext.AddressTables.AddAsync(shippingAdr);
-                    await _SVGSDbContext.SaveChangesAsync();
+                // it's valid so we want to add the new address to the DB ((Shipping Address)):
+                await _SVGSDbContext.AddressTables.AddAsync(shippingAdr);
+                await _SVGSDbContext.SaveChangesAsync();
 
-                    TempData["LastActionMessage"] = $"The Address is successfully Added";
-                }
-                else
-                {
-                    // it's valid so we want to add the new address to the DB ((Member Address)):
-                    _SVGSDbContext.AddressTables.Update(memberAdr);
-                    await _SVGSDbContext.SaveChangesAsync();
-
-                    // it's valid so we want to add the new address to the DB ((Shipping Address)):
-                    _SVGSDbContext.AddressTables.Update(shippingAdr);
-                    await _SVGSDbContext.SaveChangesAsync();
-
-                    TempData["LastActionMessage"] = $"The Address is successfully updated";
-
-                }
-
-                return RedirectToAction("MemberProfile", "Member", new { id = memberAddressesViewModel.MemberId, activeTab = "addressTab" });
+                TempData["LastActionMessage"] = $"The Address is successfully Added";
             }
             else
             {
-                ProfileViewModel profileViewModel = new ProfileViewModel();
-                profileViewModel.ActiveMember = new Member();
-                profileViewModel.ActiveMember.MemberId = memberAddressesViewModel.MemberId;
-                return RedirectToAction("MemberProfile", "Member", new { id = memberAddressesViewModel.MemberId, activeTab = "addressTab" });
+                // it's valid so we want to add the new address to the DB ((Member Address)):
+                _SVGSDbContext.AddressTables.Update(memberAdr);
+                await _SVGSDbContext.SaveChangesAsync();
+
+                // it's valid so we want to add the new address to the DB ((Shipping Address)):
+                _SVGSDbContext.AddressTables.Update(shippingAdr);
+                await _SVGSDbContext.SaveChangesAsync();
+
+                TempData["LastActionMessage"] = $"The Address is successfully updated";
+
             }
+
+            return RedirectToAction("MemberProfile", "Member", new { id = memberAddressesViewModel.MemberId, activeTab = "addressTab" });
             
         }
 
@@ -399,10 +389,6 @@ namespace InsightApp.Controllers
         [HttpGet("Portal/DownloadGame/{gameId}")]
         public async Task<IActionResult> DownloadGame(int gameId)
         {
-            string? accountId = _userManager.GetUserId(User);
-            var memberId = await _SVGSDbContext.Members
-                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
-
             // Retrieve the game details from the database
             var game = await _SVGSDbContext.Games
                 .Where(g => g.GameId == gameId)
@@ -410,20 +396,10 @@ namespace InsightApp.Controllers
                 .Include(g => g.GameDetailsLanguages).ThenInclude(l => l.Language)
                 .Include(g => g.GameDetailsPlatforms).ThenInclude(p => p.Platform)
                 .FirstOrDefaultAsync();
+
             if (game == null)
             {
                 return NotFound("Game not found.");
-            }
-
-            //Check if user owns game or if it is free
-            var ownedGames = await _SVGSDbContext.OrderItems
-                .Where(o => o.MemberId == memberId)
-                .Include(o => o.Game)
-                .ToListAsync();
-            if (!ownedGames.Any(oi => oi.GameId == gameId) && game.Price != 0)
-            {
-                TempData["LastActionMessage"] = $"You don't own this game";
-                return RedirectToAction("details", "Product", new { id = gameId }); // redirect to game page
             }
 
             // Prepare the content of the .txt file
