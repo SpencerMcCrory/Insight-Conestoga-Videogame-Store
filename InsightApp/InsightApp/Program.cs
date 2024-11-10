@@ -5,6 +5,7 @@ using AspNetCore.ReCaptcha;
 using InsightApp.Services;
 using InsightApp.Areas.Identity.Pages.Account;
 using Microsoft.AspNetCore.Identity;
+using InsightApp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,14 +23,8 @@ string appPassword = builder.Configuration["EmailServiceConfig:AppPassword"];
 builder.Services.AddTransient<EmailService>();
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 builder.Services.AddDbContext<InsightUpdateCvgs2Context>(options => options.UseSqlServer(connStr));
-builder.Services.AddIdentity<Account, AccountRole>(options =>
-{
-    options.SignIn.RequireConfirmedAccount = true;
-    options.User.RequireUniqueEmail = true;
-    options.Lockout.AllowedForNewUsers = true;
-    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(3);
-    options.Lockout.MaxFailedAccessAttempts = 3;
-}).AddEntityFrameworkStores<InsightUpdateCvgs2Context>().AddDefaultTokenProviders();
+builder.Services.AddIdentity<Account, AccountRole>(ProgramConstants.GetIdentityOptions()
+).AddEntityFrameworkStores<InsightUpdateCvgs2Context>().AddDefaultTokenProviders();
 builder.Services.AddTransient<RoleDataSeeder>();
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -92,8 +87,6 @@ app.MapGet("/", async context =>
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=FirstPage}/{id?}");
-app.MapRazorPages();
-
 app.MapRazorPages();
 
 app.Run();
