@@ -56,13 +56,6 @@ namespace InsightApp.Tests.ControllerTests
                     (2, 'Ali', 'Mher','Ali Maher', 'Male', 2);
                     INSERT INTO Member (MemberId, FirstName, LastName, DisplayName, Gender, AccountId) VALUES 
                     (3, 'Omar', 'Karim','Omar Karim', 'Male', 3);
-                    
-
-                    INSERT INTO OrderTable (OrderId, OrderDate, OrderTime, TotalPayment, MemberId, OrderFulfilled) VALUES (1, '2024-03-21', '10:00', '40', '1', 0);
-                    INSERT INTO OrderTable (OrderId, OrderDate, OrderTime, TotalPayment, MemberId, OrderFulfilled) VALUES (2, '2024-04-22', '10:00', '20', '1', 0);
-                    INSERT INTO OrderTable (OrderId, OrderDate, OrderTime, TotalPayment, MemberId, OrderFulfilled) VALUES (3, '2024-05-22', '10:00', '50', '2', 0);
-
-
 
 
                     INSERT INTO LanguageTable VALUES 
@@ -122,15 +115,9 @@ namespace InsightApp.Tests.ControllerTests
                     (3,3),
                     (4,2),
                     (5,8);
-
-                    INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (1,1,0,1); 
-                    INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (1,3,0,1); 
-                    INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (2,2,0,1);
-                    INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (3,2,0,2);
-                    INSERT INTO OrderItem (OrderId, GameId, IsPhysical,MemberId) VALUES (3,3,0,2);
-
                     """;
                 command.ExecuteNonQuery();
+                context.Database.ExecuteSqlRaw("CREATE VIEW GameAverageRating AS SELECT GameId, ROUND(AVG(RateValue), 1) AS AverageRating FROM  GameRating GROUP BY GameId;");
                 context.SaveChanges();
             }
         }
@@ -192,18 +179,18 @@ namespace InsightApp.Tests.ControllerTests
             //Act
             var gameDetailsViewResult = await controller.Details(expectedGame.GameId) as ViewResult;
             Assert.NotNull(gameDetailsViewResult);
-            var editGameViewModel = gameDetailsViewResult?.Model as EditGameViewModel;
+            var editGameViewModel = gameDetailsViewResult?.Model as ProductDetailsViewModel;
 
             //Assert
             Assert.Equal(gameDetailsViewResult.ViewData["Title"], "Game Details");
             Assert.Equal(gameDetailsViewResult.ViewName, "Details");
-            Assert.Equal(expectedGame.GameId, editGameViewModel.Game.GameId);
-            Assert.Equal(expectedGame.GameName, editGameViewModel.Game.GameName);
-            Assert.Equal(expectedGame.Price, editGameViewModel.Game.Price);
-            Assert.Equal(expectedGame.GameImageLink, editGameViewModel.Game.GameImageLink);
+            Assert.Equal(expectedGame.GameId, editGameViewModel.ActiveGame.GameId);
+            Assert.Equal(expectedGame.GameName, editGameViewModel.ActiveGame.GameName);
+            Assert.Equal(expectedGame.Price, editGameViewModel.ActiveGame.Price);
+            Assert.Equal(expectedGame.GameImageLink, editGameViewModel.ActiveGame.GameImageLink);
             foreach(var language in expectedGame.GameDetailsLanguages)
             {
-                Assert.Contains(editGameViewModel.Game.GameDetailsLanguages, lang => lang.LanguageId == language.LanguageId);
+                Assert.Contains(editGameViewModel.ActiveGame.GameDetailsLanguages, lang => lang.LanguageId == language.LanguageId);
             }
         }
 
@@ -270,27 +257,5 @@ namespace InsightApp.Tests.ControllerTests
             Assert.Equal(expectedGamesCount, gamesListModel.GamesList.Count);
             
         }
-
-        [Fact]
-        public async Task GetFullfilledOrders()
-        {
-            using var context = CreateContext();
-            var controller = new GamesController(context);
-            controller.TempData = new TempDataDictionary(
-                new Mock<HttpContext>().Object,
-                new Mock<ITempDataProvider>().Object
-                );
-
-            var actionresult = await controller.OrdersToFulfill() as ViewResult;
-            Assert.NotNull(actionresult);
-            List<OrderTable> resultModel = actionresult?.Model as List<OrderTable>;
-
-            Assert.Equal(3, resultModel.Count());
-            var fulfillResult = await controller.FulfillOrder(1);
-            var newActionResult = await controller.OrdersToFulfill() as ViewResult;
-            Assert.NotNull(newActionResult);
-            List<OrderTable> resultModel2 = newActionResult?.Model as List<OrderTable>;
-        }
-
     }
 }

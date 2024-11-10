@@ -105,6 +105,7 @@ namespace InsightApp.Tests.ControllerTests
                     (5,8);
                     """;
                 command.ExecuteNonQuery();
+                context.Database.ExecuteSqlRaw("CREATE VIEW GameAverageRating AS SELECT GameId, ROUND(AVG(RateValue), 1) AS AverageRating FROM  GameRating GROUP BY GameId;");
                 context.SaveChanges();
             }
         }
@@ -119,8 +120,8 @@ namespace InsightApp.Tests.ControllerTests
 
 
         [Theory] //currently this validates that the game details returned match the game id, name, price, imageLink and languages.
-        [MemberData(nameof(Games))]  
-            public async Task GetGProductDetails_ValidGameId_ReturnCorrectGame(Game expectedGame)
+        [MemberData(nameof(Games))]
+            public async Task GetProductDetails_ValidGameId_ReturnCorrectGame(Game expectedGame)
             {   
                 //Arrange
                 using var context = CreateContext();
@@ -129,18 +130,18 @@ namespace InsightApp.Tests.ControllerTests
                 //Act
                 var gameDetailsViewResult = await controller.Details(expectedGame.GameId) as ViewResult;
                 Assert.NotNull(gameDetailsViewResult);
-                var editGameViewModel = gameDetailsViewResult?.Model as EditGameViewModel;
+                var editGameViewModel = gameDetailsViewResult?.Model as ProductDetailsViewModel;
 
                 //Assert
                 Assert.Equal(gameDetailsViewResult.ViewData["Title"], "Game Details");
                 Assert.Equal(gameDetailsViewResult.ViewName, "Details");
-                Assert.Equal(expectedGame.GameId, editGameViewModel.Game.GameId);
-                Assert.Equal(expectedGame.GameName, editGameViewModel.Game.GameName);
-                Assert.Equal(expectedGame.Price, editGameViewModel.Game.Price);
-                Assert.Equal(expectedGame.GameImageLink, editGameViewModel.Game.GameImageLink);
+                Assert.Equal(expectedGame.GameId, editGameViewModel.ActiveGame.GameId);
+                Assert.Equal(expectedGame.GameName, editGameViewModel.ActiveGame.GameName);
+                Assert.Equal(expectedGame.Price, editGameViewModel.ActiveGame.Price);
+                Assert.Equal(expectedGame.GameImageLink, editGameViewModel.ActiveGame.GameImageLink);
                 foreach(var language in expectedGame.GameDetailsLanguages)
                 {
-                    Assert.Contains(editGameViewModel.Game.GameDetailsLanguages, lang => lang.LanguageId == language.LanguageId);
+                    Assert.Contains(editGameViewModel.ActiveGame.GameDetailsLanguages, lang => lang.LanguageId == language.LanguageId);
                 }
             }
 
