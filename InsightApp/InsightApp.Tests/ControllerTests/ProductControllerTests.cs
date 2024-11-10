@@ -42,9 +42,6 @@ namespace InsightApp.Tests.ControllerTests
             if (context.Database.EnsureCreated())
             {
                 using var command = context.Database.GetDbConnection().CreateCommand();
-                // check if already exists? not sure but there's an error
-                //command.CommandText = File.ReadAllText(@"..\..\..\..\..\DB_WithLoginTables.sql");
-                //command.ExecuteNonQuery();
                 command.CommandText = """
                     INSERT INTO LanguageTable VALUES 
                     (1, 'English'),
