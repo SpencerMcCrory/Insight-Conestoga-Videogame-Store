@@ -8,8 +8,9 @@ namespace InsightApp
         public static Action<IdentityOptions> GetIdentityOptions() => options =>
         {
             options.SignIn.RequireConfirmedEmail = true;
+			options.SignIn.RequireConfirmedAccount = true;
 
-            options.User.RequireUniqueEmail = true;
+			options.User.RequireUniqueEmail = true;
 
             options.Lockout.AllowedForNewUsers = true;
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(3);
