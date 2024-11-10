@@ -54,7 +54,7 @@ namespace InsightApp.Controllers
         [HttpPost("Portal/add-edit-address-requests")]
         public async Task<IActionResult> AddAddressesById(MemberAddressesViewModel memberAddressesViewModel)
         {
-            
+
             if (ModelState.IsValid)
             {
                 //----Member Address------

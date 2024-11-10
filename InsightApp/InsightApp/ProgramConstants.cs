@@ -8,7 +8,6 @@ namespace InsightApp
         public static Action<IdentityOptions> GetIdentityOptions() => options =>
         {
             options.SignIn.RequireConfirmedEmail = true;
-			options.SignIn.RequireConfirmedAccount = true;
 
 			options.User.RequireUniqueEmail = true;
 

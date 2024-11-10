@@ -102,7 +102,7 @@ namespace InsightApp.Tests.ControllerTests
             await _context.SaveChangesAsync();
 
             //Act
-            var memberProfileViewComponent = new MemberProfileViewComponent(_context, _userManager);
+            var memberProfileViewComponent = new MemberProfileViewComponent(_context);
             var memberProfileViewResult = await memberProfileViewComponent.InvokeAsync(memberResult.Entity.MemberId) as ViewViewComponentResult;
             Assert.NotNull(memberProfileViewResult);
             var memberProfileViewModel = memberProfileViewResult?.ViewData.ModelExplorer.Model as MemberProfileViewModel;
@@ -182,7 +182,7 @@ namespace InsightApp.Tests.ControllerTests
             //Act
             Assert.True(Utilities.UtilityMethods.ValidateModel(inputProfileViewModel.ActiveMember).Count == 0);
             await controller.EditMemberProfileId(inputProfileViewModel) ;
-            var memberProfileViewComponent = new MemberProfileViewComponent(_context, _userManager);
+            var memberProfileViewComponent = new MemberProfileViewComponent(_context);
             var memberProfileViewResult = await memberProfileViewComponent.InvokeAsync(inputProfileViewModel.ActiveMember.MemberId) as ViewViewComponentResult;
             Assert.NotNull(memberProfileViewResult);
             var memberProfileViewModel = memberProfileViewResult?.ViewData.ModelExplorer.Model as MemberProfileViewModel;
