@@ -16,6 +16,13 @@
             <input class="form-control" id="inputUsername" style="background-color:lightgrey;" type="text" asp-for="ActiveMember.DisplayName" readonly>
             <span asp-validation-for="ActiveMember.DisplayName" class="text-danger"></span>
         </div>
+
+        <!-- Form Group (Email)-->
+        <div class="mb-3">
+            <label class="small mb-1" for="inputUsername">Email</label>
+            <input class="form-control" id="inputEmail" style="background-color:lightgrey;" type="text" value="@ViewBag.Email" readonly>
+        </div>
+
         <!-- Form Row-->
         <div class="row gx-3 mb-3">
             <!-- Form Group (first name)-->

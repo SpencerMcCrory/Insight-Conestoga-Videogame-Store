@@ -7,7 +7,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Shared;
+using System.Net;
 using System.Text;
 
 namespace InsightApp.Controllers
@@ -52,6 +54,7 @@ namespace InsightApp.Controllers
         [HttpPost("Portal/add-edit-address-requests")]
         public async Task<IActionResult> AddAddressesById(MemberAddressesViewModel memberAddressesViewModel)
         {
+            
             if (ModelState.IsValid)
             {
                 //----Member Address------
@@ -89,6 +92,19 @@ namespace InsightApp.Controllers
 
                     TempData["LastActionMessage"] = $"The Address is successfully Added";
                 }
+                else if (memberAdr.AddressId == 0 && shippingAdr.AddressId != 0) //the user has a shipping address but does not have a personal address, save the new personal address and update the shipping address
+                {
+					//create new personal address records
+				    await _SVGSDbContext.AddressTables.AddAsync(memberAdr);
+					await _SVGSDbContext.SaveChangesAsync();
+
+                    //update the shipping address
+					_SVGSDbContext.AddressTables.Update(shippingAdr);
+					await _SVGSDbContext.SaveChangesAsync();
+
+					TempData["LastActionMessage"] = $"The Address is successfully updated";
+
+				}
                 else
                 {
                     // it's valid so we want to add the new address to the DB ((Member Address)):

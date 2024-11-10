@@ -10,7 +10,7 @@ namespace InsightApp.Entities;
 public partial class AddressTable
 {
     [Key]
-    public int AddressId { get; set; }
+    public int? AddressId { get; set; }
 
     public int? MemberId { get; set; }
 

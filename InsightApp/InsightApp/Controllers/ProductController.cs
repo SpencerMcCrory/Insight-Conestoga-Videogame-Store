@@ -353,7 +353,7 @@ namespace InsightApp.Controllers
 
                 TempData["LastActionMessage"] = $"The Address is successfully updated";
 			}
-			return RedirectToAction("Checkout", "Product");
+			return RedirectToAction("CheckoutShippingAddress", "Product");
 
 
 		}

@@ -85,70 +85,70 @@
 
 <script>
     $(document).ready(function () {
-    // Define regex patterns
-    var cardHolderNamePattern = /^[A-Za-z\s]+$/;
-    var cardNumberPattern = /^4[0-9]{12}(?:[0-9]{3})?$/;
-    var expiryDatePattern = /^(0[1-9]|1[0-2])\/\d{2}$/;
-    var cvvPattern = /^\d{3}$/;
+        // Define regex patterns
+        var cardHolderNamePattern = /^[A-Za-z\s]+$/;
+        var cardNumberPattern = /^4[0-9]{12}(?:[0-9]{3})?$/;
+        var expiryDatePattern = /^(0[1-9]|1[0-2])\/\d{2}$/;
+        var cvvPattern = /^\d{3}$/;
 
-    // Function to validate card holder name
-    function validateCardHolderName() {
-        var cardHolderName = $("#cardHolderName").val();
-        if (cardHolderNamePattern.test(cardHolderName)) {
-            $("#cardHolderNameCodeError").text("Valid").removeClass("errorValidation").addClass("validated"); // Clear error
-        } else {
-            $("#cardHolderNameCodeError").text("Card holder name can only contain letters and spaces.").removeClass("validated").addClass("errorValidation");
-                            
-        }
-    }
-
-    // Function to validate card number
-    function validateCardNumber() {
-        var cardNumber = $("#card-number").val();
-        if (cardNumberPattern.test(cardNumber)) {
-            $("#card-numberCodeError").text("Valid").removeClass("errorValidation").addClass("validated"); // Clear error
-        } else {
-                $("#card-numberCodeError").text("Visa Card [have 13 or 16 digits start with number 4].").removeClass("validated").addClass("errorValidation");
-        }
-    }
-
-    // Function to validate expiry date
-    function validateExpiryDate() {
-        var expiryDate = $("#expiry-date").val();
-        if (expiryDatePattern.test(expiryDate)) {
-            // Split the expiry date into MM and YY parts
-            var parts = expiryDate.split('/');
-            var month = parseInt(parts[0], 10);
-            var year = parseInt("20" + parts[1], 10);
-            var currentDate = new Date();
-            var currentYear = currentDate.getFullYear();
-            var currentMonth = currentDate.getMonth() + 1; // Months are 0-based
-
-            if (year > currentYear || (year === currentYear && month > currentMonth)) {
-                $("#expiry-dateCodeError").text("Valid").removeClass("errorValidation").addClass("validated"); // Clear error
+        // Function to validate card holder name
+        function validateCardHolderName() {
+            var cardHolderName = $("#cardHolderName").val();
+            if (cardHolderNamePattern.test(cardHolderName)) {
+                $("#cardHolderNameCodeError").text("Valid").removeClass("errorValidation").addClass("validated"); // Clear error
             } else {
-                $("#expiry-dateCodeError").text("Expiry date must be at least one month in the future.").removeClass("validated").addClass("errorValidation");
+                $("#cardHolderNameCodeError").text("Card holder name can only contain letters and spaces.").removeClass("validated").addClass("errorValidation");
+                            
             }
-        } else {
-            $("#expiry-dateCodeError").text("Expiry date must be in MM/YY format.").removeClass("validated").addClass("errorValidation");
         }
-    }
 
-    // Function to validate CVV
-    function validateCVV() {
-        var cvv = $("#cvv").val();
-        if (cvvPattern.test(cvv)) {
-            $("#cvvCodeError").text("Valid").removeClass("errorValidation").addClass("validated"); // Clear error
-        } else {
-            $("#cvvCodeError").text("CVV must be a 3-digit number.").removeClass("validated").addClass("errorValidation");
+        // Function to validate card number
+        function validateCardNumber() {
+            var cardNumber = $("#card-number").val();
+            if (cardNumberPattern.test(cardNumber)) {
+                $("#card-numberCodeError").text("Valid").removeClass("errorValidation").addClass("validated"); // Clear error
+            } else {
+                    $("#card-numberCodeError").text("Visa Card [have 13 or 16 digits start with number 4].").removeClass("validated").addClass("errorValidation");
+            }
         }
-    }
 
-    // Validate on input change
-    $("#cardHolderName").on("change", validateCardHolderName);
-    $("#card-number").on("change", validateCardNumber);
-    $("#expiry-date").on("change", validateExpiryDate);
-    $("#cvv").on("change", validateCVV);
+        // Function to validate expiry date
+        function validateExpiryDate() {
+            var expiryDate = $("#expiry-date").val();
+            if (expiryDatePattern.test(expiryDate)) {
+                // Split the expiry date into MM and YY parts
+                var parts = expiryDate.split('/');
+                var month = parseInt(parts[0], 10);
+                var year = parseInt("20" + parts[1], 10);
+                var currentDate = new Date();
+                var currentYear = currentDate.getFullYear();
+                var currentMonth = currentDate.getMonth() + 1; // Months are 0-based
+
+                if (year > currentYear || (year === currentYear && month > currentMonth)) {
+                    $("#expiry-dateCodeError").text("Valid").removeClass("errorValidation").addClass("validated"); // Clear error
+                } else {
+                    $("#expiry-dateCodeError").text("Expiry date must be at least one month in the future.").removeClass("validated").addClass("errorValidation");
+                }
+            } else {
+                $("#expiry-dateCodeError").text("Expiry date must be in MM/YY format.").removeClass("validated").addClass("errorValidation");
+            }
+        }
+
+        // Function to validate CVV
+        function validateCVV() {
+            var cvv = $("#cvv").val();
+            if (cvvPattern.test(cvv)) {
+                $("#cvvCodeError").text("Valid").removeClass("errorValidation").addClass("validated"); // Clear error
+            } else {
+                $("#cvvCodeError").text("CVV must be a 3-digit number.").removeClass("validated").addClass("errorValidation");
+            }
+        }
+
+        // Validate on input change
+        $("#cardHolderName").on("change", validateCardHolderName);
+        $("#card-number").on("change", validateCardNumber);
+        $("#expiry-date").on("change", validateExpiryDate);
+        $("#cvv").on("change", validateCVV);
 
     // Validate on form submit
     $("#creditForm").on("submit", function (event) {
@@ -164,7 +164,6 @@
         }
     });
 });
-
 
 </script>
 

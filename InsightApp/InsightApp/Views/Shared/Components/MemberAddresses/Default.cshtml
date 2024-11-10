@@ -238,34 +238,48 @@
 	// Add event listeners to radio buttons
 	sameAsAddressCheckbox.addEventListener('change', handleRadioChange);
 
-	//-------------------------------------------------------------------------
+//-------------------------------------------------------------------------
 
-		$(document).ready(function()
-		{
-			// Define a regex pattern for Canadian postal code validation
-			var postalCodePattern = /^[A-Z]\d[A-Z][ ]\d[A-Z]\d$/;
+	$(document).ready(function() {
+		// Define a regex pattern for Canadian postal code validation
+		var postalCodePattern = /^[A-Z]\d[A-Z][ ]\d[A-Z]\d$/;
 
-			// Validate on form submit
-			$("#addressForm").on("submit", function(event)
-			{
-				var postalCode = $("#postalCode").val();
-				if (postalCodePattern.test(postalCode)) {
+		// Function to validate postal code
+		function validatePostalCode() {
+			var postalCode = $("#postalCode").val();
+			if (postalCodePattern.test(postalCode)) {
 				$("#postalCodeError").text("").removeClass("errorValidation").addClass("valid");
-				} else {
+			} else {
 				$("#postalCodeError").text("Invalid postal code 'A1A 2B2'.").removeClass("valid").addClass("errorValidation");
-					event.preventDefault(); // Prevent form submission if validation fails
-				}
-				if(!sameAsAddressCheckbox.checked)
-				{
-					var postalCodeShipping = $("#postalCodeShipping").val();
-					if (postalCodePattern.test(postalCodeShipping)) {
-					$("#postalCodeShippingError").text("").removeClass("errorValidation").addClass("valid");
-					} else {
-					$("#postalCodeShippingError").text("Invalid postal code 'A1A 2B2'").removeClass("valid").addClass("errorValidation");
-						event.preventDefault(); // Prevent form submission if validation fails
-					}
-				}
+			}
+		}
 
-			});
+		// Function to validate shipping postal code
+		function validateShippingPostalCode() {
+			var postalCodeShipping = $("#postalCodeShipping").val();
+			if (postalCodePattern.test(postalCodeShipping)) {
+				$("#postalCodeShippingError").text("").removeClass("errorValidation").addClass("valid");
+			} else {
+				$("#postalCodeShippingError").text("Invalid postal code 'A1A 2B2'").removeClass("valid").addClass("errorValidation");
+			}
+		}
+
+		// Validate on input change
+		$("#postalCode").on("change", validatePostalCode);
+		$("#postalCodeShipping").on("change", validateShippingPostalCode);
+
+		// Validate on form submit
+		$("#addressForm").on("submit", function(event) {
+			validatePostalCode();
+
+			if (!sameAsAddressCheckbox.checked) {
+				validateShippingPostalCode();
+			}
+
+			// Prevent form submission if any errors exist
+			if ($(".errorValidation:visible").length > 0) {
+				event.preventDefault(); // Prevent form submission
+			}
 		});
+	});
 </script>

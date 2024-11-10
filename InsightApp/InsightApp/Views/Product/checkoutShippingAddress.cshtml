@@ -161,82 +161,31 @@
 		// Define a regex pattern for Canadian postal code validation
 		var postalCodePattern = /^[A-Z]\d[A-Z][ ]\d[A-Z]\d$/;
 
-	// Define a regex pattern for Card Holder Name validation (letters and spaces only)
-	var cardHolderNamePattern = /^[A-Za-z\s]+$/;
-
-	// Define a regex pattern for Card Number validation (numeric only, 13-19 digits)
-	var cardNumberPattern = /^\d{13, 19}$/;
-
-	// Define a regex pattern for Expiry Date validation (MM/YY format)
-	var expiryDatePattern = /^(0[1-9]|1[0-2])\/\d{2}$/;
-
-	// Define a regex pattern for CVV validation (3 digits only)
-	var cvvPattern = /^\d{3}$/;
-
-	// Validate on form submit
-	$("#shippingAddressForm").on("submit", function (event) {
-			var postalCode = $("#shippingPostalCode").val();
-	var cardHolderName = $("#inputUsername").val();
-	var cardNumber = $("#card-number").val();
-	var expiryDate = $("#expiry-date").val();
-	var cvv = $("#cvv").val();
-
-	// Postal code validation
-	if (postalCodePattern.test(postalCode)) {
-		$("#shippingPostalCodeError").text("").removeClass("errorValidation").addClass("valid");
+		// Function to validate shipping postal code
+		function validateShippingPostalCode() {
+			console.log("Validating postal code..."); // Add this for debugging
+			var postalCodeShipping = $("#shippingPostalCode").val();
+			if (postalCodePattern.test(postalCodeShipping)) {
+				$("#shippingPostalCodeError").text("").removeClass("errorValidation").addClass("valid");
 			} else {
-		$("#shippingPostalCodeError").text("Invalid postal code 'A1A 2B2'.").removeClass("valid").addClass("errorValidation");
-	event.preventDefault(); // Prevent form submission if validation fails
+				$("#shippingPostalCodeError").text("Invalid postal code 'A1A 2B2'").removeClass("valid").addClass("errorValidation");
 			}
+		}
 
-	// Card Holder Name validation
-	if (cardHolderNamePattern.test(cardHolderName)) {
-		$("#inputUsername").next(".text-danger").text(""); // Clear any previous error
-			} else {
-		$("#inputUsername").next(".text-danger").text("Card holder name can only contain letters and spaces.");
-	event.preventDefault(); // Prevent form submission if validation fails
-			}
+		// Validate on input change
+		$("#shippingPostalCode").on("change", validateShippingPostalCode);
 
-	// Card Number validation
-	if (cardNumberPattern.test(cardNumber)) {
-		$("#card-number").next(".text-danger").text(""); // Clear any previous error
-			} else {
-		$("#card-number").next(".text-danger").text("Card number must be 13-19 digits and numeric only.");
-	event.preventDefault(); // Prevent form submission if validation fails
-			}
+		// Validate on form submit
+		$("#shippingAddressForm").on("submit", function (event) {
+			validateShippingPostalCode();
 
-	// Expiry Date validation
-	if (expiryDatePattern.test(expiryDate)) {
-				// Split the expiry date into MM and YY parts
-				var parts = expiryDate.split('/');
-	var month = parseInt(parts[0], 10);
-	var year = parseInt("20" + parts[1], 10);
-
-	// Get the current date and check if the expiry date is at least one month in the future
-	var currentDate = new Date();
-	var currentYear = currentDate.getFullYear();
-	var currentMonth = currentDate.getMonth() + 1; // Months are 0-based in JavaScript
-
-				if (year > currentYear || (year === currentYear && month > currentMonth)) {
-		$("#expiry-date").next(".text-danger").text(""); // Clear any previous error
-				} else {
-		$("#expiry-date").next(".text-danger").text("Expiry date must be at least one month in the future.");
-	event.preventDefault(); // Prevent form submission if validation fails
-				}
-			} else {
-		$("#expiry-date").next(".text-danger").text("Expiry date must be in MM/YY format.");
-	event.preventDefault(); // Prevent form submission if validation fails
-			}
-
-	// CVV validation
-	if (cvvPattern.test(cvv)) {
-		$("#cvv").next(".text-danger").text(""); // Clear any previous error
-			} else {
-		$("#cvv").next(".text-danger").text("CVV must be a 3-digit number.");
-	event.preventDefault(); // Prevent form submission if validation fails
+			// Prevent form submission if any errors exist
+			if ($(".errorValidation:visible").length > 0) {
+				event.preventDefault(); // Prevent form submission
 			}
 		});
-	});
+	}); // <-- Add this closing parenthesis and semicolon
 </script>
+
 
 
