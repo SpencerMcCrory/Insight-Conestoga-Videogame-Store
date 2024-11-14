@@ -405,13 +405,6 @@ namespace InsightApp.Controllers
             return View("OwnedGames", myGames);
         }
 
-        [HttpGet("Portal/myGame/id")]
-        public async Task<IActionResult> MyGame()
-        {
-          
-            return View("MyGame");
-        }
-
         [HttpGet("Portal/DownloadGame/{gameId}")]
         public async Task<IActionResult> DownloadGame(int gameId)
         {
@@ -470,11 +463,21 @@ namespace InsightApp.Controllers
             return File(fileContents, "text/plain", $"{game.GameName}_Details.txt");
         }
 
-        [HttpPost("Portal/myGame/id")]
-        public async Task<IActionResult> MyGame(int gameId)
+
+        //--------------------------------Review games-----------------
+
+        [HttpGet("Portal/SubmitReview/id")]
+        public async Task<IActionResult> ReviewGame()
         {
 
-            return View("MyGame");
+            return View("SubmitReview");
+        }
+
+        [HttpPost("Portal/SubmitReview/id")]
+        public async Task<IActionResult> SubmitReview(int gameId)
+        {
+
+            return View("SubmitReview");
         }
 
 
