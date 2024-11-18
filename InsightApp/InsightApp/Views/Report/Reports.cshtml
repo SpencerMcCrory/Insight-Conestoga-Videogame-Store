@@ -1,4 +1,5 @@
-﻿
+﻿@model ReportsViewModel
+
 <div class="d-inline-flex p-2 bd-highlight flex-column justify-content-start">
     <h7 class="myHeader">Conestoga Virtual Game Store - Admin Panel</h7>
 
@@ -12,129 +13,101 @@
 </div>
 
 <div class="pageBody">
-
-    <!------Title------------->
-    <div class="d-flex justify-content-center" style="margin-top:10px">
-        <h2 class="pageTitle" style="color:rgb(80, 140, 155); margin-bottom:0px;">Reports</h2>
-    </div>
-
-    <!------Search bar & Add new Event Button---->
-
-    <div class="flex-column">
-        <div class="filter-section flex-column align-content-center">
-            <label for="reportTypeDropdown" class="filter-label">Select Report Type:</label>
-            <select id="reportTypeDropdown" class="filter-dropdown" onchange="toggleGameOptions()">
-                <option value="" disabled selected>Choose a report type</option>
-                <option value="GameList">Game List Report</option>
-                <option value="GameDetail">Game Detail Report</option>
-                <option value="MemberList">Member List Report</option>
-                <option value="MemberDetail">Member Detail Report</option>
-                <option value="WishList">Wish List Report</option>
-                <option value="sales">Sales Report</option>
-            </select>
-        </div>
-
-        
-
-        <div id="gameOptions" class="game-options flex-row align-content-center" style="display: none; margin-top: 10px;">
-            <div class="game-options flex-column align-content-center">
-				<label for="gameCategoryDropdown" class="filter-label">Category:</label>
-				<select id="gameCategoryDropdown" class="filter-dropdown">
-					<option value="" disabled selected>Choose a category</option>
-					<option value="Action">Action</option>
-					<option value="Adventure">Adventure</option>
-					<option value="Puzzle">Puzzle</option>
-					<option value="Sports">Sports</option>
-					<!-- Add more categories as needed -->
-				</select>
+    <div class="d-flex row justify-content-between" style="border-bottom:solid; border-color:lightgray; padding-bottom:15px;">
+        <!------Reports list---->
+        <div class="flex-column col-8">
+            <div class="flex-column align-content-center">
+                <label for="reportTypeDropdown" class="filter-label">Select Report Type:</label>
+                <select id="reportTypeDropdown" class="filter-dropdown" onchange="changeReportType()">
+                    <option value="" disabled selected>Choose a report type</option>
+                    <option value="GameRating">Game Rating Report</option>
+                    <option value="GameDetail">Game Detail Report</option>
+                    <option value="MemberList">Member List Report</option>
+                    <option value="MemberDetail">Member Detail Report</option>
+                    <option value="WishList">Wish List Report</option>
+                    <option value="sales">Sales Report</option>
+                </select>
             </div>
-            
-            <div class="game-options flex-column align-content-center">
-				<label for="gamePlatformDropdown" class="filter-label">Platform:</label>
-				<select id="gamePlatformDropdown" class="filter-dropdown">
-					<option value="" disabled selected>Choose a platform</option>
-					<option value="PC">PC</option>
-					<option value="PlayStation">PlayStation</option>
-					<option value="Xbox">Xbox</option>
-					<option value="Switch">Switch</option>
-					<!-- Add more platforms as needed -->
-				</select>
+
+            <div id="filterGameOptions"  class="flex-column col-8">
+                <div  class="d-flex" >
+                    <div class="flex-column align-content-center">
+                        <label for="gameCategoryDropdown" class="filter-label">Category:</label>
+                        <select id="gameCategoryDropdown" class="filter-dropdown">
+                            <option value="All" selected>All</option>
+                            @foreach (GameCategory gameCategory in Model.GameCategories)
+                            {
+                                <option value="@gameCategory.CategoryName">@gameCategory.CategoryName</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="flex-column align-content-center">
+                        <label for="gamePlatformDropdown" class="filter-label">Platform:</label>
+                        <select id="gamePlatformDropdown" class="filter-dropdown">
+                            <option value="All" selected>All</option>
+                            @foreach (GamePlatform gamePlatform in Model.GamePlatforms)
+                            {
+                                <option value="@gamePlatform.PlatformName">@gamePlatform.PlatformName</option>
+                            }
+                        </select>
+                    </div>
+
+                </div>
+                <div>
+                    <button class="downLoadReportButton" onclick="generateReport()">Generate Report </button>
+                    @* <button class="downLoadReportButton">download <i class="bi bi-download"> </i></button> *@
+                </div>
             </div>
-            
         </div>
-        <button class="filter-button" onclick="applyFilter()">Apply Filter</button>
     </div>
 
-
-    <!----------------table------------->
-    <div class="d-flex flex-row bd-highlight mb-3" style="border:solid; border-inline-color:darkblue; border-radius:15px; margin-top:20px; height:500px;">
-        <vc:wish-list-report />
-    </div>
 </div>
 
 
-
-<style>
-    .flex-column {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .filter-section {
-        margin: 10px 0;
-    }
-
-    .filter-label {
-        font-weight: bold;
-        padding-top:8px;
-        margin-right:10px;
-    }
-
-    .filter-dropdown {
-        padding: 8px;
-        border-radius: 4px;
-        border: 1px solid #ccc;
-        width: 220px;
-        margin-right:20px;
-    }
-
-    .filter-button {
-        padding: 8px 16px;
-        background-color: #007bff;
-        color: white;
-        border: none;
-        border-radius: 4px;
-        cursor: pointer;
-        align-self: flex-start;
-    }
-
-        .filter-button:hover {
-            background-color: #0056b3;
-        }
-</style>
-
-<!-- JavaScript to handle dropdown visibility -->
 <script>
-    function toggleGameOptions() {
-        const reportType = document.getElementById("reportTypeDropdown").value;
-        const gameOptions = document.getElementById("gameOptions");
 
-        // Show game options if "Game List Report" is selected
-        gameOptions.style.display = reportType === "GameList" ? "flex" : "none";
+    // Initially hide the filterGameOptions section
+    window.onload = function () {
+        const reportType = document.getElementById("reportTypeDropdown").value;
+        const filterGameOptions = document.getElementById("filterGameOptions");
+        const wishListReport = document.getElementById("wishlistreport");
+
+        filterGameOptions.style.display = "none"; 
+    };
+
+    function changeReportType() {
+        const reportType = document.getElementById("reportTypeDropdown").value;
+        const filterGameOptions = document.getElementById("filterGameOptions");
+        const wishListReport = document.getElementById("wishlistreport");
+
+        // Hide all report sections initially
+        filterGameOptions.style.display = "none";
+
+        // Show the game options for specific report types
+        if (reportType === "GameRating" || reportType === "GameDetail" || reportType === "WishList") {
+            filterGameOptions.style.display = "flex"; 
+        }
+
     }
 
-    function applyFilter() {
+    // Your existing generateReport function
+    function generateReport() {
         const selectedType = document.getElementById("reportTypeDropdown").value;
         const gameCategory = document.getElementById("gameCategoryDropdown").value;
         const gamePlatform = document.getElementById("gamePlatformDropdown").value;
 
-        if (selectedType === "GameList" && (!gameCategory || !gamePlatform)) {
-            alert("Please select a category and platform for the Game List Report.");
-            return;
+        //Generate Wish List report
+        if (selectedType === "WishList") {
+            let reportUrl = `reports/WishListReport?category=${gameCategory}&platform=${gamePlatform}`;
+            window.open(reportUrl, '_blank'); // Open the new tab and load the report
         }
 
-        alert(`Filter applied for: ${selectedType}`);
-        // Add additional logic for filtering reports here
+        //Generate Game Rating report
+        if (selectedType === "GameRating") {
+            let reportUrl = `reports/GameRatingReport?category=${gameCategory}&platform=${gamePlatform}`;
+            window.open(reportUrl, '_blank'); // Open the new tab and load the report
+        }
     }
+
 </script>

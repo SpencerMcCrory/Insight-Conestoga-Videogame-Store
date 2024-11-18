@@ -34,7 +34,7 @@ namespace InsightApp.Controllers
                 var allEvents = await _SVGSDbContext.GameEvents
                     .Include(e => e.EvType)
                     .Include(e => e.Address)
-                    .Where(e => e.IsDeleted == false)
+                    .Where(e => e.IsDeleted == false && e.StartDate> DateOnly.FromDateTime(DateTime.Today))  //to show only the future events 
                     .OrderBy(e => e.StartDate).ToListAsync();
 
                 eventListModel.EventList = allEvents;
@@ -46,7 +46,7 @@ namespace InsightApp.Controllers
                 var allEvents = await _SVGSDbContext.GameEvents
                     .Include(e => e.EvType)
                     .Include(e => e.Address)
-                    .Where(e => e.IsDeleted == false && (e.EventName.Contains(eventListModel.SearchText) || e.EvType.EvTypeName.Contains(eventListModel.SearchText)))
+                    .Where(e => e.IsDeleted == false && e.StartDate > DateOnly.FromDateTime(DateTime.Today) && (e.EventName.Contains(eventListModel.SearchText) || e.EvType.EvTypeName.Contains(eventListModel.SearchText))) //to show only the future events 
                     .OrderBy(e => e.EventName).ToListAsync();
 
                 eventListModel.EventList = allEvents;

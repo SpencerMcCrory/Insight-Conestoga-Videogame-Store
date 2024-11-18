@@ -1,21 +1,164 @@
-﻿using InsightApp.Entities;
+﻿using InsightApp.Components;
+using InsightApp.Entities;
+using InsightApp.Models;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Text;
+
+
 
 namespace InsightApp.Controllers
 {
-    //[Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin")]
     public class ReportController : Controller
     {
         private InsightUpdateCvgs2Context _SVGSDbContext;
-        public ReportController(InsightUpdateCvgs2Context sVGSDbContext)
+        private readonly UserManager<Entities.Account> _userManager;
+        public ReportController(InsightUpdateCvgs2Context sVGSDbContext, UserManager<Entities.Account> userManager)
         {
             _SVGSDbContext = sVGSDbContext;
+            _userManager = userManager;
         }
 
         [HttpGet("AdminPanel/reports")]
         public async Task<IActionResult> GetGenerateReports()
         {
-            return View("Reports");
+            try
+            {
+                ReportsViewModel reportsViewModel = new ReportsViewModel();
+                var categories = await _SVGSDbContext.GameCategories.ToListAsync();
+                var platforms = await _SVGSDbContext.GamePlatforms.ToListAsync();
+                var eventTyps = await _SVGSDbContext.EventTypes.ToListAsync();
+                if (!categories.Any() || !platforms.Any()|| !eventTyps.Any())
+                {
+                    throw new Exception();
+                }
+                else
+                {
+                    reportsViewModel.GameCategories = categories;
+                    reportsViewModel.GamePlatforms = platforms;
+                    reportsViewModel.EventTypes = eventTyps;
+                }
+                
+
+                return View("Reports", reportsViewModel);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("ErrorPage", "Home");
+
+            }
         }
+
+        [HttpGet("AdminPanel/reports/WishListReport/{category?}/{platform?}")]
+        public async Task<IActionResult> GenerateWishListReport(string category, string platform)
+        {
+            try
+            {
+                //retrieve the userId from Accounts Table according to the signing-in user (AccountId)
+                string? accountId = _userManager.GetUserId(User);
+
+                var userName = await _SVGSDbContext.Accounts
+                    .Where(u => u.Id.ToString() == accountId).Select(u => u.UserName).FirstOrDefaultAsync();
+
+                List<WishListReport> wishListReport= new List<WishListReport>();
+                
+                if (category=="All" && platform=="All")
+                {
+                     wishListReport = await _SVGSDbContext.WishListReports
+                    .ToListAsync();
+                }
+                else if (category == "All" && platform != "All")
+                {
+                     wishListReport = await _SVGSDbContext.WishListReports
+                    .Where(r => r.Platforms.Contains(platform))
+                    .ToListAsync();
+                }
+                else if (category != "All" && platform == "All")
+                {
+                     wishListReport = await _SVGSDbContext.WishListReports
+                    .Where(e =>  e.Categories.Contains(category))
+                    .ToListAsync();
+                }
+                else if (category != "All" && platform != "All")
+                {
+                     wishListReport = await _SVGSDbContext.WishListReports
+                    .Where(r => r.Platforms.Contains(platform) && r.Categories.Contains(category))
+                    .ToListAsync();
+                }
+
+
+                ReportsGenerationViewModel reportsGenerationViewModel = new ReportsGenerationViewModel()
+                {
+                    userId = accountId,
+                    userName = userName,
+                    WishListReport = wishListReport
+                };
+
+                return View("WishListReport", reportsGenerationViewModel);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("ErrorPage", "Home");
+
+            }
+        }
+
+
+        [HttpGet("AdminPanel/reports/GameRatingReport/{category?}/{platform?}")]
+        public async Task<IActionResult> GenerateGameRatingReport(string category, string platform)
+        {
+            try
+            {
+                //retrieve the userId from Accounts Table according to the signing-in user (AccountId)
+                string? accountId = _userManager.GetUserId(User);
+
+                var userName = await _SVGSDbContext.Accounts
+                    .Where(u => u.Id.ToString() == accountId).Select(u => u.UserName).FirstOrDefaultAsync();
+
+                List<GameRatingReport> gameRatingReport = new List<GameRatingReport>();
+
+                if (category == "All" && platform == "All")
+                {
+                    gameRatingReport = await _SVGSDbContext.GameRatingReports
+                   .ToListAsync();
+                }
+                else if (category == "All" && platform != "All")
+                {
+                    gameRatingReport = await _SVGSDbContext.GameRatingReports
+                   .Where(r => r.Platforms.Contains(platform))
+                   .ToListAsync();
+                }
+                else if (category != "All" && platform == "All")
+                {
+                    gameRatingReport = await _SVGSDbContext.GameRatingReports
+                   .Where(e => e.Categories.Contains(category))
+                   .ToListAsync();
+                }
+                else if (category != "All" && platform != "All")
+                {
+                    gameRatingReport = await _SVGSDbContext.GameRatingReports
+                   .Where(r => r.Platforms.Contains(platform) && r.Categories.Contains(category))
+                   .ToListAsync();
+                }
+
+                ReportsGenerationViewModel reportsGenerationViewModel = new ReportsGenerationViewModel()
+                {
+                    userId = accountId,
+                    userName = userName,
+                    GameRatingReport = gameRatingReport
+                };
+
+                return View("GameRatingReport", reportsGenerationViewModel);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("ErrorPage", "Home");
+
+            }
+        }
+
     }
 }

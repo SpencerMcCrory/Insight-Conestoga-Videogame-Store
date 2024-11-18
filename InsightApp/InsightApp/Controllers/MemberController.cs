@@ -494,7 +494,7 @@ namespace InsightApp.Controllers
 
             //will return only the events that (isDeleted=false) && start with SearchText
             var myRegistrations = await _SVGSDbContext.MemberEventRegists
-                .Where(e => e.MemberId == memberId).ToListAsync();
+                .Where(e => e.MemberId == memberId ).ToListAsync();
 
             List<GameEvent> events = new List<GameEvent>();
 
@@ -508,7 +508,12 @@ namespace InsightApp.Controllers
                     .OrderBy(e => e.StartDate)
                     .FirstOrDefaultAsync();
 
-                events.Add(myEvent);
+                //to add only the events that start in the current day or in the future 
+                if (myEvent.StartDate>=DateOnly.FromDateTime(DateTime.Today))
+                {
+                    events.Add(myEvent);
+                }
+                
             }
             ViewBag.MyEvent = "true";
 

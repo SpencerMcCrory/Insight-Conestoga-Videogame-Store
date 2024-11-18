@@ -11,7 +11,7 @@ public partial class Game
 {
     [Key]
     public int GameId { get; set; }
-
+   
     [StringLength(30)]
     [Unicode(false)]
     public string GameName { get; set; } = null!;

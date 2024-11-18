@@ -1,6 +1,6 @@
 ﻿namespace InsightApp.Entities
 {
-    public class GameListReport
+    public class GameRatingReport
     {
         public int? GameId { get; set; }
         public string? GameName { get; set; }
@@ -9,4 +9,3 @@
         public double? AverageRating { get; set; }
     }
 }
-

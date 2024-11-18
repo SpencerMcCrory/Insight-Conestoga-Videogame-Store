@@ -76,7 +76,7 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
     public virtual DbSet<OwnedGame> OwnedGames { get; set; }
 
     public virtual DbSet<GameAverageRating> GameAverageRatings { get; set; }
-    public virtual DbSet<GameListReport> GameListReports { get; set; }
+    public virtual DbSet<GameRatingReport> GameRatingReports { get; set; }
     public virtual DbSet<MemberListReport> MemberListReports { get; set; }
     public virtual DbSet<SalesReport> SalesReports { get; set; }
     public virtual DbSet<WishListReport> WishListReports { get; set; }
@@ -355,7 +355,7 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
         });
 
         modelBuilder.Entity<GameAverageRating>().HasNoKey().ToView("GameAverageRating");
-        modelBuilder.Entity<GameListReport>().HasNoKey().ToView("GameListReport");
+        modelBuilder.Entity<GameRatingReport>().HasNoKey().ToView("GameRatingReport");
         modelBuilder.Entity<MemberListReport>().HasNoKey().ToView("MemberListReport");
         modelBuilder.Entity<SalesReport>().HasNoKey().ToView("SalesReport");
         modelBuilder.Entity<WishListReport>().HasNoKey().ToView("WishListReport");
