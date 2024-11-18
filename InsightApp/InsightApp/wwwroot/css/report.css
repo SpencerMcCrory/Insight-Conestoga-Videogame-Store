@@ -72,3 +72,15 @@
     width: 220px;
     margin-right: 20px;
 }
+
+.filterParameters {
+    display: flex;
+    flex-direction: row;
+    gap: 30px;
+    width:50%;
+}
+
+.filterParameter {
+    background-color: lightgray;
+    padding:5px 10px 5px 10px;
+}

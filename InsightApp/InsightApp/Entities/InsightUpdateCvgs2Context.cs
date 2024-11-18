@@ -80,6 +80,8 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
     public virtual DbSet<MemberListReport> MemberListReports { get; set; }
     public virtual DbSet<SalesReport> SalesReports { get; set; }
     public virtual DbSet<WishListReport> WishListReports { get; set; }
+    public virtual DbSet<EventsRegistrationsReport> EventsRegistrationsReports { get; set; }
+    public virtual DbSet<MemberOrderDetailsReport> MemberOrderDetailsReports { get; set; }
 
 
     protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
@@ -355,11 +357,13 @@ public partial class InsightUpdateCvgs2Context : IdentityDbContext<Account, Acco
         });
 
         modelBuilder.Entity<GameAverageRating>().HasNoKey().ToView("GameAverageRating");
+
         modelBuilder.Entity<GameRatingReport>().HasNoKey().ToView("GameRatingReport");
         modelBuilder.Entity<MemberListReport>().HasNoKey().ToView("MemberListReport");
         modelBuilder.Entity<SalesReport>().HasNoKey().ToView("SalesReport");
         modelBuilder.Entity<WishListReport>().HasNoKey().ToView("WishListReport");
-
+        modelBuilder.Entity<EventsRegistrationsReport>().HasNoKey().ToView("EventsRegistrationsReport"); 
+        modelBuilder.Entity<MemberOrderDetailsReport>().HasNoKey().ToView("MemberOrderDetailsReport"); 
 
 
         OnModelCreatingPartial(modelBuilder);

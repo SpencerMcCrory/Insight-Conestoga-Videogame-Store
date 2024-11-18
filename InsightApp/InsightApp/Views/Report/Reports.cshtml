@@ -1,7 +1,7 @@
 ﻿@model ReportsViewModel
 
 <div class="d-inline-flex p-2 bd-highlight flex-column justify-content-start">
-    <h7 class="myHeader">Conestoga Virtual Game Store - Admin Panel</h7>
+    @* <h7 class="myHeader">Conestoga Virtual Game Store - Admin Panel</h7> *@
 
     <!------Breadcrumb------>
     <nav style="--bs-breadcrumb-divider: '>'; margin-top:10px; font-size:18px; font-weight: bold;" aria-label="breadcrumb">
@@ -11,8 +11,9 @@
         </ol>
     </nav>
 </div>
+<form id="reportForm" method="post" enctype="application/x-www-form-urlencoded">
 
-<div class="pageBody">
+    <div class="pageBody">
     <div class="d-flex row justify-content-between" style="border-bottom:solid; border-color:lightgray; padding-bottom:15px;">
         <!------Reports list---->
         <div class="flex-column col-8">
@@ -21,9 +22,9 @@
                 <select id="reportTypeDropdown" class="filter-dropdown" onchange="changeReportType()">
                     <option value="" disabled selected>Choose a report type</option>
                     <option value="GameRating">Game Rating Report</option>
-                    <option value="GameDetail">Game Detail Report</option>
-                    <option value="MemberList">Member List Report</option>
-                    <option value="MemberDetail">Member Detail Report</option>
+                    <option value="MemberListReport">Member List Report</option>
+                    <option value="EventsRegistrationsReport">Events Registrations Report</option>
+                    <option value="MemberOrderDetail">Member Order Detail Report</option>
                     <option value="WishList">Wish List Report</option>
                     <option value="sales">Sales Report</option>
                 </select>
@@ -33,7 +34,7 @@
                 <div  class="d-flex" >
                     <div class="flex-column align-content-center">
                         <label for="gameCategoryDropdown" class="filter-label">Category:</label>
-                        <select id="gameCategoryDropdown" class="filter-dropdown">
+                        <select asp-for="Category" id="gameCategoryDropdown" class="filter-dropdown">
                             <option value="All" selected>All</option>
                             @foreach (GameCategory gameCategory in Model.GameCategories)
                             {
@@ -44,7 +45,7 @@
 
                     <div class="flex-column align-content-center">
                         <label for="gamePlatformDropdown" class="filter-label">Platform:</label>
-                        <select id="gamePlatformDropdown" class="filter-dropdown">
+                            <select asp-for ="Platform" id="gamePlatformDropdown" class="filter-dropdown">
                             <option value="All" selected>All</option>
                             @foreach (GamePlatform gamePlatform in Model.GamePlatforms)
                             {
@@ -56,7 +57,31 @@
                 </div>
                 <div>
                     <button class="downLoadReportButton" onclick="generateReport()">Generate Report </button>
-                    @* <button class="downLoadReportButton">download <i class="bi bi-download"> </i></button> *@
+                </div>
+            </div>
+
+            <div id="filterEventOptions"  class="flex-column col-8">
+                <div  class="d-flex" >
+                    <div class="flex-column align-content-center">
+                        <label for="eventTypesDropdown" class="filter-label">Category:</label>
+                        <select asp-for="EventType" id="eventTypesDropdown" class="filter-dropdown">
+                            <option value="All" selected>All</option>
+                            @foreach (EventType eventType in Model.EventTypes)
+                            {
+                                <option value="@eventType.EvTypeName">@eventType.EvTypeName</option>
+                            }
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <button class="downLoadReportButton" onclick="generateReport()">Generate Report </button>
+                </div>
+            </div>
+
+
+            <div id="generateReportButton"  class="flex-column col-8">
+                <div>
+                    <button class="downLoadReportButton" onclick="generateReport()">Generate Report </button>
                 </div>
             </div>
         </div>
@@ -64,6 +89,7 @@
 
 </div>
 
+</form>
 
 <script>
 
@@ -71,43 +97,71 @@
     window.onload = function () {
         const reportType = document.getElementById("reportTypeDropdown").value;
         const filterGameOptions = document.getElementById("filterGameOptions");
-        const wishListReport = document.getElementById("wishlistreport");
+        const filterEventOptions = document.getElementById("filterEventOptions");
+        const generateReportButton = document.getElementById("generateReportButton");
+        //const wishListReport = document.getElementById("wishlistreport"); 
 
-        filterGameOptions.style.display = "none"; 
+        filterGameOptions.style.display = "none";
+        filterEventOptions.style.display = "none";
+        generateReportButton.style.display = "none";
     };
 
     function changeReportType() {
         const reportType = document.getElementById("reportTypeDropdown").value;
         const filterGameOptions = document.getElementById("filterGameOptions");
-        const wishListReport = document.getElementById("wishlistreport");
+        const filterEventOptions = document.getElementById("filterEventOptions");
+        const generateReportButton = document.getElementById("generateReportButton");
+        //const wishListReport = document.getElementById("wishlistreport");
 
         // Hide all report sections initially
         filterGameOptions.style.display = "none";
+        filterEventOptions.style.display = "none";
+        generateReportButton.style.display = "none";
 
         // Show the game options for specific report types
-        if (reportType === "GameRating" || reportType === "GameDetail" || reportType === "WishList") {
+        if (reportType === "GameRating" || reportType === "WishList") {
             filterGameOptions.style.display = "flex"; 
         }
+        // Show the Event options for specific report types
+        if (reportType === "EventsRegistrationsReport") {
+            filterEventOptions.style.display = "flex"; 
+        }
+        // Show generate button without filter with specific report types
+        if (reportType === "MemberOrderDetail") {
+            generateReportButton.style.display = "flex"; 
+        }
 
     }
 
-    // Your existing generateReport function
     function generateReport() {
-        const selectedType = document.getElementById("reportTypeDropdown").value;
-        const gameCategory = document.getElementById("gameCategoryDropdown").value;
-        const gamePlatform = document.getElementById("gamePlatformDropdown").value;
+        // Get the selected values from the dropdowns
+        var reportType = document.getElementById('reportTypeDropdown').value;
+        var category = document.getElementById('gameCategoryDropdown').value;
+        var platform = document.getElementById('gamePlatformDropdown').value;
 
-        //Generate Wish List report
-        if (selectedType === "WishList") {
-            let reportUrl = `reports/WishListReport?category=${gameCategory}&platform=${gamePlatform}`;
-            window.open(reportUrl, '_blank'); // Open the new tab and load the report
+        // Build the action URL based on selected values
+        var actionUrl ="";
+
+        if(reportType=== "WishList"){
+            actionUrl ="reports/WishListReports";
+        }
+        if(reportType=== "GameRating"){
+            actionUrl ="reports/GameRatingReport";
+        }
+        if(reportType=== "EventsRegistrationsReport"){
+            actionUrl ="reports/EventsRegistrationsReport";
+        }
+        if(reportType=== "MemberOrderDetail"){
+            actionUrl ="reports/MemberOrderDetailsReport";
         }
 
-        //Generate Game Rating report
-        if (selectedType === "GameRating") {
-            let reportUrl = `reports/GameRatingReport?category=${gameCategory}&platform=${gamePlatform}`;
-            window.open(reportUrl, '_blank'); // Open the new tab and load the report
-        }
+
+
+        // Set the action attribute of the form
+        var form = document.getElementById('reportForm');
+        form.action = actionUrl;
+
+        // Submit the form
+        form.submit();
     }
-
 </script>

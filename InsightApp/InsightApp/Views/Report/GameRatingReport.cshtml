@@ -1,7 +1,16 @@
 ﻿@using InsightApp.Entities
 @model ReportsGenerationViewModel
 
-<div>
+<!------Breadcrumb------>
+<nav style="--bs-breadcrumb-divider: '>'; margin-top:10px; font-size:18px; font-weight: bold;" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Admin Panel</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Report" asp-action="GetGenerateReports">Reports</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Game Rating Report</li>
+    </ol>
+</nav>
+
+<div style="margin-top:20px; margin-bottom:30px;">
     <button id="downloadBtn" type="button" class="downLoadReportButton" onclick="downloadPDF()">Download as PDF <i class="bi bi-download"></i></button>
 </div>
 
@@ -10,7 +19,7 @@
     <div>
         <div class="d-inline-flex flex-row align-items-center">
             <img src="~/Imgs/TeamLogo.png" alt="description of your image" class="header">
-            <h2 style="text-align:center;">Conestoga Virtual Game Store</h2>
+            <h6 style="text-align:center;">Conestoga Virtual Game Store</h6>
         </div>
 
         <hr />
@@ -43,6 +52,15 @@
         }
         else
         {
+            <div class="filterParameters">
+                <div class="filterParameter col-4">
+                    Category: @Model.Category
+                </div>
+                <div class="filterParameter col-4">
+                    Platform: @Model.Platform
+                </div>
+            </div>
+
             <table class="table table-bordered table-striped itemsPage">
                 <thead>
                     <tr>

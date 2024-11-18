@@ -52,41 +52,45 @@ namespace InsightApp.Controllers
             }
         }
 
-        [HttpGet("AdminPanel/reports/WishListReport/{category?}/{platform?}")]
-        public async Task<IActionResult> GenerateWishListReport(string category, string platform)
+
+        [HttpPost("AdminPanel/reports/WishListReports")]
+        public async Task<IActionResult> GenerateWishListReport(ReportsViewModel reportsViewModel)
         {
             try
             {
+                string category=reportsViewModel.Category;
+                string platform =reportsViewModel.Platform;
+
                 //retrieve the userId from Accounts Table according to the signing-in user (AccountId)
                 string? accountId = _userManager.GetUserId(User);
 
                 var userName = await _SVGSDbContext.Accounts
                     .Where(u => u.Id.ToString() == accountId).Select(u => u.UserName).FirstOrDefaultAsync();
 
-                List<WishListReport> wishListReport= new List<WishListReport>();
-                
-                if (category=="All" && platform=="All")
+                List<WishListReport> wishListReport = new List<WishListReport>();
+
+                if (category == "All" && platform == "All")
                 {
-                     wishListReport = await _SVGSDbContext.WishListReports
-                    .ToListAsync();
+                    wishListReport = await _SVGSDbContext.WishListReports
+                   .ToListAsync();
                 }
                 else if (category == "All" && platform != "All")
                 {
-                     wishListReport = await _SVGSDbContext.WishListReports
-                    .Where(r => r.Platforms.Contains(platform))
-                    .ToListAsync();
+                    wishListReport = await _SVGSDbContext.WishListReports
+                   .Where(r => r.Platforms.Contains(platform))
+                   .ToListAsync();
                 }
                 else if (category != "All" && platform == "All")
                 {
-                     wishListReport = await _SVGSDbContext.WishListReports
-                    .Where(e =>  e.Categories.Contains(category))
-                    .ToListAsync();
+                    wishListReport = await _SVGSDbContext.WishListReports
+                   .Where(e => e.Categories.Contains(category))
+                   .ToListAsync();
                 }
                 else if (category != "All" && platform != "All")
                 {
-                     wishListReport = await _SVGSDbContext.WishListReports
-                    .Where(r => r.Platforms.Contains(platform) && r.Categories.Contains(category))
-                    .ToListAsync();
+                    wishListReport = await _SVGSDbContext.WishListReports
+                   .Where(r => r.Platforms.Contains(platform) && r.Categories.Contains(category))
+                   .ToListAsync();
                 }
 
 
@@ -94,7 +98,9 @@ namespace InsightApp.Controllers
                 {
                     userId = accountId,
                     userName = userName,
-                    WishListReport = wishListReport
+                    WishListReport = wishListReport,
+                    Category = category,
+                    Platform = platform
                 };
 
                 return View("WishListReport", reportsGenerationViewModel);
@@ -106,12 +112,14 @@ namespace InsightApp.Controllers
             }
         }
 
-
-        [HttpGet("AdminPanel/reports/GameRatingReport/{category?}/{platform?}")]
-        public async Task<IActionResult> GenerateGameRatingReport(string category, string platform)
+        [HttpPost("AdminPanel/reports/GameRatingReport")]
+        public async Task<IActionResult> GenerateGameRatingReport(ReportsViewModel reportsViewModel)
         {
             try
             {
+                string category = reportsViewModel.Category;
+                string platform = reportsViewModel.Platform; 
+
                 //retrieve the userId from Accounts Table according to the signing-in user (AccountId)
                 string? accountId = _userManager.GetUserId(User);
 
@@ -148,7 +156,9 @@ namespace InsightApp.Controllers
                 {
                     userId = accountId,
                     userName = userName,
-                    GameRatingReport = gameRatingReport
+                    GameRatingReport = gameRatingReport,
+                    Category = category,
+                    Platform = platform
                 };
 
                 return View("GameRatingReport", reportsGenerationViewModel);
@@ -159,6 +169,89 @@ namespace InsightApp.Controllers
 
             }
         }
+
+        [HttpPost("AdminPanel/reports/EventsRegistrationsReport")]
+        public async Task<IActionResult> GenerateEventsRegistrationsReport(ReportsViewModel reportsViewModel)
+        {
+            try
+            {
+                string eventType = reportsViewModel.EventType;
+
+
+                //retrieve the userId from Accounts Table according to the signing-in user (AccountId)
+                string? accountId = _userManager.GetUserId(User);
+
+                var userName = await _SVGSDbContext.Accounts
+                    .Where(u => u.Id.ToString() == accountId).Select(u => u.UserName).FirstOrDefaultAsync();
+
+                List<EventsRegistrationsReport> eventsRegistrationsReport = new List<EventsRegistrationsReport>();
+
+                if (eventType == "All" )
+                {
+                    eventsRegistrationsReport = await _SVGSDbContext.EventsRegistrationsReports
+                   .ToListAsync();
+                }
+                else 
+                {
+                    eventsRegistrationsReport = await _SVGSDbContext.EventsRegistrationsReports
+                   .Where(e => e.EventType.Contains(eventType))
+                   .ToListAsync();
+                }
+                
+
+                ReportsGenerationViewModel reportsGenerationViewModel = new ReportsGenerationViewModel()
+                {
+                    userId = accountId,
+                    userName = userName,
+                    EventsRegistrationsReport = eventsRegistrationsReport,
+                    EventType = eventType
+                };
+
+                return View("EventsRegistrationsReport", reportsGenerationViewModel);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("ErrorPage", "Home");
+
+            }
+        }
+
+        [HttpPost("AdminPanel/reports/MemberOrderDetailsReport")]
+        public async Task<IActionResult> GenerateMemberOrderDetailsReport(ReportsViewModel reportsViewModel)
+        {
+            try
+            {
+
+                //retrieve the userId from Accounts Table according to the signing-in user (AccountId)
+                string? accountId = _userManager.GetUserId(User);
+
+                var userName = await _SVGSDbContext.Accounts
+                    .Where(u => u.Id.ToString() == accountId).Select(u => u.UserName).FirstOrDefaultAsync();
+
+                List<MemberOrderDetailsReport> memberOrderDetailsReport = new List<MemberOrderDetailsReport>();
+
+                memberOrderDetailsReport = await _SVGSDbContext.MemberOrderDetailsReports
+                   .OrderByDescending(o => o.OrderCount)
+                   .ToListAsync();
+
+
+
+                ReportsGenerationViewModel reportsGenerationViewModel = new ReportsGenerationViewModel()
+                {
+                    userId = accountId,
+                    userName = userName,
+                    MemberOrderDetailsReport = memberOrderDetailsReport
+                };
+
+                return View("MemberOrderDetailsReport", reportsGenerationViewModel);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("ErrorPage", "Home");
+
+            }
+        }
+
 
     }
 }

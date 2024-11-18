@@ -8,7 +8,7 @@ namespace InsightApp.Models
         public List<GamePlatform> GamePlatforms { get; set; }
         public List<EventType> EventTypes { get; set; }
 
-        public string? category { get; set; }
+        public string? Category { get; set; }
         public string? Platform { get; set; }
         public string? EventType { get; set; }
         public DateOnly? StartDate { get; set; }
