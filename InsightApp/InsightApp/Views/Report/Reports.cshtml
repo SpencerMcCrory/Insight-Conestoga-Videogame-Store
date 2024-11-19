@@ -26,10 +26,10 @@
                     <option value="EventsRegistrationsReport">Events Registrations Report</option>
                     <option value="MemberOrderDetail">Member Order Detail Report</option>
                     <option value="WishList">Wish List Report</option>
-                    <option value="sales">Sales Report</option>
+                    <option value="SalesReport">Sales Report</option>
                 </select>
             </div>
-
+            <!--Category & Platform-->
             <div id="filterGameOptions"  class="flex-column col-8">
                 <div  class="d-flex" >
                     <div class="flex-column align-content-center">
@@ -60,6 +60,7 @@
                 </div>
             </div>
 
+            <!--Event Type-->
             <div id="filterEventOptions"  class="flex-column col-8">
                 <div  class="d-flex" >
                     <div class="flex-column align-content-center">
@@ -78,6 +79,24 @@
                 </div>
             </div>
 
+            <!----start Date and end date-->
+            <div id="filterDateOptions"  class="flex-column col-8">
+                <div  class="d-flex" >
+                    <div class="flex-column align-content-center">
+                        <label for="startDateDropdown" class="filter-label">From:</label>
+                        <input type="date" asp-for="StartDate" class="form-control"/>
+                    </div>
+
+                    <div class="flex-column align-content-center" style="margin-left:30px;">
+                        <label for="endDateDropdown" class="filter-label">To:</label>
+                        <input type="date" asp-for="EndDate" class="form-control" />
+                    </div>
+
+                </div>
+                <div>
+                    <button class="downLoadReportButton" onclick="generateReport()">Generate Report </button>
+                </div>
+            </div>
 
             <div id="generateReportButton"  class="flex-column col-8">
                 <div>
@@ -98,11 +117,13 @@
         const reportType = document.getElementById("reportTypeDropdown").value;
         const filterGameOptions = document.getElementById("filterGameOptions");
         const filterEventOptions = document.getElementById("filterEventOptions");
+        const filterDateOptions = document.getElementById("filterDateOptions");
         const generateReportButton = document.getElementById("generateReportButton");
         //const wishListReport = document.getElementById("wishlistreport"); 
 
         filterGameOptions.style.display = "none";
         filterEventOptions.style.display = "none";
+        filterDateOptions.style.display = "none";
         generateReportButton.style.display = "none";
     };
 
@@ -110,12 +131,14 @@
         const reportType = document.getElementById("reportTypeDropdown").value;
         const filterGameOptions = document.getElementById("filterGameOptions");
         const filterEventOptions = document.getElementById("filterEventOptions");
+        const filterDateOptions = document.getElementById("filterDateOptions");
         const generateReportButton = document.getElementById("generateReportButton");
         //const wishListReport = document.getElementById("wishlistreport");
 
         // Hide all report sections initially
         filterGameOptions.style.display = "none";
         filterEventOptions.style.display = "none";
+        filterDateOptions.style.display = "none";
         generateReportButton.style.display = "none";
 
         // Show the game options for specific report types
@@ -123,12 +146,16 @@
             filterGameOptions.style.display = "flex"; 
         }
         // Show the Event options for specific report types
-        if (reportType === "EventsRegistrationsReport") {
+        else if (reportType === "EventsRegistrationsReport") {
             filterEventOptions.style.display = "flex"; 
         }
+        // Show Dates filter with specific report types
+        else if (reportType === "SalesReport") {
+            filterDateOptions.style.display = "flex";
+        }
         // Show generate button without filter with specific report types
-        if (reportType === "MemberOrderDetail") {
-            generateReportButton.style.display = "flex"; 
+        else if (reportType === "MemberOrderDetail" || reportType==="MemberListReport") {
+            generateReportButton.style.display = "flex";
         }
 
     }
@@ -145,14 +172,20 @@
         if(reportType=== "WishList"){
             actionUrl ="reports/WishListReports";
         }
-        if(reportType=== "GameRating"){
+        else if(reportType=== "GameRating"){
             actionUrl ="reports/GameRatingReport";
         }
-        if(reportType=== "EventsRegistrationsReport"){
+        else if(reportType=== "EventsRegistrationsReport"){
             actionUrl ="reports/EventsRegistrationsReport";
         }
-        if(reportType=== "MemberOrderDetail"){
+        else if(reportType=== "MemberOrderDetail"){
             actionUrl ="reports/MemberOrderDetailsReport";
+        }
+        else if (reportType === "SalesReport") {
+            actionUrl = "reports/SalesReport";
+        }
+        else if (reportType === "MemberListReport") {
+            actionUrl = "reports/MemberListReport";
         }
 
 

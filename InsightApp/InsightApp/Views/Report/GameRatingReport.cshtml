@@ -119,7 +119,7 @@
             const imgData = canvas.toDataURL("image/png");
 
             // Add the image to the PDF with consistent dimensions
-            doc.addImage(imgData, "PNG", 10, 10, imgWidth, imgHeight);
+            doc.addImage(imgData, "PNG", 10, 5, imgWidth, imgHeight);
 
             // Save the PDF
             doc.save("Wish List Report.pdf");

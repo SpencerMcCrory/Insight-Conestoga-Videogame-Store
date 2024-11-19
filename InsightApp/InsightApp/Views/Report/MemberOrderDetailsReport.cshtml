@@ -78,25 +78,9 @@
 </div>
 
 
-<script>
+    <script>
     window.jsPDF = window.jspdf.jsPDF;
     var docPDF = new jsPDF();
-
-    // function downloadPDF() {
-    //     console.log("clicked.");
-    //     console.log(jsPDF.version);
-    //     var reportContent = document.querySelector('.reportContainer');
-    //     docPDF.html(reportContent, {
-    //         callback: function (docPDF) {
-    //             docPDF.save('file.pdf');
-    //         },
-    //         x: 15,
-    //         y: 15,
-    //         width: 170,
-    //         windowWidth: 650,
-    //         scale: 0.3 // Scales the content to 50%
-    //     });
-    // }
 
     function downloadPDF() {
 
@@ -123,7 +107,7 @@
             const imgData = canvas.toDataURL("image/png");
 
             // Add the image to the PDF with consistent dimensions
-            doc.addImage(imgData, "PNG", 10, 10, imgWidth, imgHeight);
+            doc.addImage(imgData, "PNG", 10, 5, imgWidth, imgHeight);
 
             // Save the PDF
             doc.save("Wish List Report.pdf");

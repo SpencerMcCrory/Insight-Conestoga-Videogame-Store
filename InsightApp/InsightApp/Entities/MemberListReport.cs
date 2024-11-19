@@ -10,7 +10,7 @@
         public DateTime? DOB { get; set; }
         public bool? RecievesEmails { get; set; }
         public string? PhoneNumber { get; set; }
-        public Guid AccountId { get; set; }
+        public string? AccountId { get; set; }
         public string? UserName { get; set; }
         public string? Email { get; set; }
 

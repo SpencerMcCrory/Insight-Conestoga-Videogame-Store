@@ -252,6 +252,98 @@ namespace InsightApp.Controllers
             }
         }
 
+        [HttpPost("AdminPanel/reports/MemberListReport")]
+        public async Task<IActionResult> GenerateMemberListReport(ReportsViewModel reportsViewModel)
+        {
+            try
+            {
+
+                //retrieve the userId from Accounts Table according to the signing-in user (AccountId)
+                string? accountId = _userManager.GetUserId(User);
+
+                var userName = await _SVGSDbContext.Accounts
+                    .Where(u => u.Id.ToString() == accountId).Select(u => u.UserName).FirstOrDefaultAsync();
+
+                List<MemberListReport> memberListReport = new List<MemberListReport>();
+
+                memberListReport = await _SVGSDbContext.MemberListReports
+                   .ToListAsync();
+
+                ReportsGenerationViewModel reportsGenerationViewModel = new ReportsGenerationViewModel()
+                {
+                    userId = accountId,
+                    userName = userName,
+                    MemberListReport = memberListReport
+                };
+
+                return View("MemberListReport", reportsGenerationViewModel);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("ErrorPage", "Home");
+
+            }
+        }
+
+        [HttpPost("AdminPanel/reports/SalesReport")]
+        public async Task<IActionResult> GenerateSalesReport(ReportsViewModel reportsViewModel)
+        {
+            try
+            {
+                DateOnly? startDate = reportsViewModel.StartDate;
+                DateOnly? endDate = reportsViewModel.EndDate;
+
+                //retrieve the userId from Accounts Table according to the signing-in user (AccountId)
+                string? accountId = _userManager.GetUserId(User);
+
+                var userName = await _SVGSDbContext.Accounts
+                    .Where(u => u.Id.ToString() == accountId).Select(u => u.UserName).FirstOrDefaultAsync();
+
+                List<SalesReport> salesReport = new List<SalesReport>();
+
+
+                if (startDate == null && endDate==null)
+                {
+                    salesReport = await _SVGSDbContext.SalesReports
+                   .ToListAsync();
+                }
+                else if(startDate != null && endDate == null)
+                {
+                    salesReport = await _SVGSDbContext.SalesReports
+                   .Where(e => e.OrderDate>=startDate)
+                   .ToListAsync();
+                }
+                else if (startDate == null && endDate != null)
+                {
+                    salesReport = await _SVGSDbContext.SalesReports
+                    .Where(e => e.OrderDate <= endDate)
+                    .ToListAsync();
+                }
+                else if (startDate != null && endDate != null)
+                {
+                    salesReport = await _SVGSDbContext.SalesReports
+                    .Where(e => e.OrderDate <= endDate && e.OrderDate >= startDate)
+                    .ToListAsync();
+                }
+
+                ReportsGenerationViewModel reportsGenerationViewModel = new ReportsGenerationViewModel()
+                {
+                    userId = accountId,
+                    userName = userName,
+                    SalesReport = salesReport,
+                    StartDate = startDate,
+                    EndDate = endDate,
+
+                };
+
+                return View("SalesReport", reportsGenerationViewModel);
+            }
+            catch (Exception)
+            {
+                return RedirectToAction("ErrorPage", "Home");
+
+            }
+        }
 
     }
 }

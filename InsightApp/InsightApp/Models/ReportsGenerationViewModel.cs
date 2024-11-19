@@ -18,6 +18,8 @@ namespace InsightApp.Models
         public List<GameRatingReport>? GameRatingReport { get; set; }
         public List<EventsRegistrationsReport>? EventsRegistrationsReport { get; set; }
         public List<MemberOrderDetailsReport>? MemberOrderDetailsReport { get; set; }
+        public List<SalesReport>? SalesReport { get; set; }
+        public List<MemberListReport>? MemberListReport { get; set; }
 
     }
 }
