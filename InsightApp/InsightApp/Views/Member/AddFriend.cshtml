@@ -1,0 +1,68 @@
+   @model List<FriendViewModel>;
+
+<div class="breadcrumbsPortal">
+    <!------Breadcrumb------>
+    <nav style="--bs-breadcrumb-divider: '>'; margin-top:10px; font-size:18px; font-weight: bold;" aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Member" asp-action="MemberPortal">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Member" asp-action="GetFriends">Friends</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Add Friend</li>
+        </ol>
+    </nav>
+</div>
+
+
+<div class="pageBody">
+
+    <!------Search bar & Add new Game Button---->
+
+    <div class="d-flex align-items-center justify-content-between flex-row">
+        <!----Search Form----->
+        <form class="col-sm-7" asp-controller="Member" asp-action="SearchFriend" method="get"  enctype="application/x-www-form-urlencoded">
+            <div class="input-group">
+                <input type="text" class="form-control" id="friendSearch" name="friendSearch" placeholder="Search member" required minlength="3">
+                <div class="input-group-append">
+                    <button class="btn btn-secondary" type="submit">
+                        <a style="color: white;"><i class="bi bi-search"></i></a>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!--Member search result list-->
+
+        @if(Model != null && !Model.Any()){
+
+            <span>No members found</span>
+
+        }else if(Model != null){
+
+                <div class="card">
+                <ul class="list-group list-group-flush">
+            @foreach(var member in Model){
+            
+                <li class="list-group-item">
+                    <span class="col-md-10">@member.UserName</span>
+                
+                <div class="col-sm" style="display: inline;">
+                   @if(!member.IsAlreadyFriend){
+
+                    <form asp-controller="Member" asp-action="AddFriend" asp-route-friendId="@member.FriendId" method="post" style="display: inline;" >
+                        <button type="submit" class="btn btn small btn-secondary" >
+                            Add as Friend
+                        </button>
+                    </form>
+                    }else{
+                        <span style="font-style: italic; margin-left: 20px;">You are already friends</span>
+                    }
+                     </div>
+                </li>
+
+            }
+             </ul>
+
+            </div>
+        }
+
+</div>

@@ -5,10 +5,12 @@ using InsightApp.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Build.Framework;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Shared;
+using System.Configuration;
 using System.Net;
 using System.Text;
 
@@ -519,6 +521,120 @@ namespace InsightApp.Controllers
 
             return View("MyEventsList", events);
         }
+
+        
+        [HttpGet("Portal/friends")]
+        public async Task<IActionResult> GetFriends(){
+
+            //retrieve the memberId from members Table according to the signing-in user (AccountId)
+            string? accountId = _userManager.GetUserId(User);
+            
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            var friendList = await  _SVGSDbContext.Friends.Include(f=>f.FriendNavigation).ThenInclude(fn=>fn.Account).
+                                    Where(f => f.MemberId == memberId).ToListAsync();
+
+
+            List<FriendViewModel> friendListVM = friendList.Select(f => new FriendViewModel{
+                FriendId = f.FriendId.Value,
+                UserName = f.FriendNavigation.Account?.UserName,
+                IsAlreadyFriend = true
+            }).ToList();
+
+            return View("FriendList",friendListVM);
+
+        
+        }
+
+
+         [HttpGet("Portal/add-friend")]
+        public async Task<IActionResult> SearchFriend(string? friendSearch){
+            
+            string? accountId = _userManager.GetUserId(User);
+            
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+            List<FriendViewModel> friendList = new List<FriendViewModel>();
+
+            if(!string.IsNullOrEmpty(friendSearch)){
+                List<Member> memberSearch = await _SVGSDbContext.Members.Include(m => m.Account).
+                                        Where(m=>(m.Account.UserName.ToLower().Contains(friendSearch.ToLower()) || 
+                                        m.Account.Email.ToLower().Contains(friendSearch.ToLower())|| 
+                                        string.Concat(m.FirstName,m.LastName).ToLower().Contains(friendSearch.ToLower()))
+                                        && m.MemberId != memberId)
+                                .ToListAsync();
+
+               
+        
+                friendList = memberSearch.Select(m=> new FriendViewModel{
+                    FriendId = m.MemberId,
+                    UserName = m.Account?.UserName,
+                    IsAlreadyFriend = false
+
+                }).ToList();
+
+                List<Friend> alreadyExistingFriends = await _SVGSDbContext.Friends.Where(f=>f.MemberId == memberId).ToListAsync();
+
+                //compare friwndList with members and flag already existing friends
+                friendList.Where(f1 => alreadyExistingFriends.Any(f2=> f2.FriendId == f1.FriendId))
+                .ToList()
+                .ForEach(f1 => f1.IsAlreadyFriend = true);
+
+            
+            }else{
+                friendList = null; //no search made
+            }
+
+            return View("AddFriend",friendList);
+
+        }
+
+        [HttpPost]
+         public async Task<IActionResult> AddFriend(int friendId){
+
+            string? accountId = _userManager.GetUserId(User);
+            
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            if(friendId != null && friendId>0){
+
+
+                _SVGSDbContext.Friends.Add( new Friend{
+                     MemberId = memberId,
+                      FriendId = friendId
+                });
+                await _SVGSDbContext.SaveChangesAsync();
+            }else{
+
+            }
+            return RedirectToAction("GetFriends");
+         }
+
+         [HttpPost]
+         public async Task<IActionResult> RemoveFriend(int friendId){
+                string? accountId = _userManager.GetUserId(User);
+            
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            if(friendId != null && friendId>0){
+
+
+                Friend removeFriend = _SVGSDbContext.Friends.Where(f=>f.MemberId == memberId && f.FriendId == friendId).FirstOrDefault();
+
+                if(removeFriend != null){
+                _SVGSDbContext.Friends.Remove(removeFriend);
+                await _SVGSDbContext.SaveChangesAsync();
+                }   
+            }
+            return RedirectToAction("GetFriends");
+         }
 
     }
 }
