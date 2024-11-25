@@ -38,23 +38,28 @@
 
         }else if(Model != null){
 
-                <div class="card">
+                <div class="card" style="margin-top: 15px;">
                 <ul class="list-group list-group-flush">
+           
             @foreach(var member in Model){
             
                 <li class="list-group-item">
-                    <span class="col-md-10">@member.UserName</span>
+                    <div class="friend-parent">
+                    
+                    <span class=friend-label>@member.UserName</span>
+                    <span></span>
                 
-                <div class="col-sm" style="display: inline;">
                    @if(!member.IsAlreadyFriend){
 
-                    <form asp-controller="Member" asp-action="AddFriend" asp-route-friendId="@member.FriendId" method="post" style="display: inline;" >
-                        <button type="submit" class="btn btn small btn-secondary" >
-                            Add as Friend
-                        </button>
-                    </form>
+                    <span class=friend-btn-far-right>
+                        <form asp-controller="Member" asp-action="AddFriend" asp-route-friendId="@member.FriendId" method="post" style="display: inline;" >
+                            <button type="submit" class="add-friend" >
+                                Add as Friend
+                            </button>
+                        </form>
+                    </span>
                     }else{
-                        <span style="font-style: italic; margin-left: 20px;">You are already friends</span>
+                        <span class="friend-already-exist">You are friends</span>
                     }
                      </div>
                 </li>

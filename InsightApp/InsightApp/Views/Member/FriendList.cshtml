@@ -17,14 +17,14 @@
         <a asp-controller="Member" asp-action="SearchFriend" class="btn btn-secondary">
             Add Friend
         </a>
-        <hr>
     </div>
 
 
-    <div>
+    <div style="margin-top: 20px;">
     @if (!Model.Any() || Model == null)
     {
         <div>
+            <hr>
             <h5>You have not added Friends yet</h5>
             
         </div>
@@ -32,25 +32,24 @@
     }else{
         <div>
             <div class="card">
-            <div class="row">
-            <ul class="list-group list-group-flush">
-        @foreach(var friend in Model){
-            <li class="list-group-item" >
-                <div class="col-md=6" style="display: inline;">
-                    <span>@friend.UserName</span>
-                </div>
-                
-                <div class="ms-auto" style="display: inline; margin-inline-start: 80%;">
-                    <form asp-controller="Member" asp-action="RemoveFriend" asp-route-friendId="@friend.FriendId" method="post" style="display: inline;">
-                        <button type="submit" class="btn btn-danger">Remove</button>
-                    </form>
-                </div>
-            
-            </li>  
-            }
-            </ul>
-            </div>
+                <ul class="list-group list-group-flush">
 
+                    @foreach(var friend in Model){
+
+                        <li class="list-group-item" >
+                            <div class="friend-parent">
+                                <span class="friend-label">@friend.UserName</span>
+                            
+                        <span class=friend-btn-far-right>
+                                <form asp-controller="Member" asp-action="RemoveFriend" asp-route-friendId="@friend.FriendId" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-danger">Remove</button>
+                                </form>
+                            </span>
+                          </div>
+                          
+                        </li>  
+                    }
+                </ul>
             </div>
         </div>
 
