@@ -12,6 +12,7 @@ using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Shared;
 using System.Configuration;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace InsightApp.Controllers
@@ -636,5 +637,47 @@ namespace InsightApp.Controllers
             return RedirectToAction("GetFriends");
          }
 
+        [HttpGet("Portal/friends/wish-list")]
+         public async Task<IActionResult>GetFriendWishList(int friendId){
+
+            string? accountId = _userManager.GetUserId(User);
+            
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+            Friend friend = await _SVGSDbContext.Friends.Where(f => f.MemberId == memberId && f.FriendId == friendId).FirstAsync();
+
+            List<WishlistViewModel> wishListVM = null;
+
+            if(friend != null){
+                
+
+                string friendUserName = await _SVGSDbContext.Members.Include(m=>m.Account)
+                            .Where(i=>i.MemberId == friendId).Select(i=>i.Account.UserName).FirstAsync();
+
+                ViewBag.Friend = friendUserName;
+
+                var friendWishList = await _SVGSDbContext.WishLists
+                    .Include(c => c.Game) // Include related Game entities
+                    .Where(c => c.MemberId == friendId).ToListAsync();
+
+
+                wishListVM = new List<WishlistViewModel>();
+
+                foreach (var item in friendWishList)
+                {
+                    WishlistViewModel wishListItem = new WishlistViewModel()
+                    {
+                        WishlistItemId = item.Id,
+                        GameId = item.Game.GameId,
+                        GameName = item.Game.GameName,
+                        GameImageLink = item.Game.GameImageLink,
+                        Price = item.Game.Price
+                    };
+                    wishListVM.Add(wishListItem);
+                }
+            }
+        return View("friendWishList",wishListVM);
+        }
     }
 }
