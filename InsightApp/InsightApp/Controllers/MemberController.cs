@@ -351,8 +351,34 @@ namespace InsightApp.Controllers
             }
         }
 
+        //----------------Friend wish list---------------------
 
-        //------------Orders-------
+        [HttpGet("Portal/friend-wish-list")]
+        public async Task<IActionResult> FriendWishList(Member friend)
+        {
+            var memberId = friend.MemberId;
+            var memberWishlist = await _SVGSDbContext.WishLists
+                .Include(c => c.Game) // Include related Game entities
+                .Where(c => c.MemberId == memberId).ToListAsync();
+
+            List<WishlistViewModel> items = new List<WishlistViewModel>();
+
+            foreach (var item in memberWishlist)
+            {
+                WishlistViewModel wishlistViewModel = new WishlistViewModel()
+                {
+                    WishlistItemId = item.Id,
+                    GameId = item.Game.GameId,
+                    GameName = item.Game.GameName,
+                    GameImageLink = item.Game.GameImageLink,
+                    Price = item.Game.Price
+                };
+                items.Add(wishlistViewModel);
+            }
+            return View("wishlist", items);
+        }
+
+        //---------------------Orders--------------------------
 
         [HttpGet("Portal/Orders")]
         public async Task<IActionResult> Orders()
