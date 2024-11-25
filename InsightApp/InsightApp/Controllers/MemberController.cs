@@ -561,6 +561,9 @@ namespace InsightApp.Controllers
             List<FriendViewModel> friendList = new List<FriendViewModel>();
 
             if(!string.IsNullOrEmpty(friendSearch)){
+
+                ViewBag.SearchTerm = friendSearch;
+
                 List<Member> memberSearch = await _SVGSDbContext.Members.Include(m => m.Account).
                                         Where(m=>(m.Account.UserName.ToLower().Contains(friendSearch.ToLower()) || 
                                         m.Account.Email.ToLower().Contains(friendSearch.ToLower())|| 
@@ -586,6 +589,7 @@ namespace InsightApp.Controllers
 
             
             }else{
+                ViewBag.SearchTerm = String.Empty;
                 friendList = null; //no search made
             }
 
