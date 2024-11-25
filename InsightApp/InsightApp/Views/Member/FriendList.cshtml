@@ -39,16 +39,22 @@
                         <li class="list-group-item" >
                             <div class="friend-parent">
                                 <span class="friend-label">
-                                     <a asp-controller="Member" asp-action="GetFriendWishList" asp-route-friendId="@friend.FriendId" >       
+                                          
                                         @friend.UserName
+                                </span>
+
+                                <span style="margin:8px">
+                                    <a class="friend-wish-list" asp-controller="Member" asp-action="GetFriendWishList" asp-route-friendId="@friend.FriendId" > 
+                                        View Wish List
                                     </a>
-                                    </span>
-                        <span class=friend-btn-far-right>
-                                <form asp-controller="Member" asp-action="RemoveFriend" asp-route-friendId="@friend.FriendId" method="post" style="display: inline;">
-                                    <button type="submit" class="btn btn-danger">Remove</button>
-                                </form>
-                            </span>
-                          </div>
+                                </span>
+
+                                <span class=friend-btn-far-right>
+                                    <form asp-controller="Member" asp-action="RemoveFriend" asp-route-friendId="@friend.FriendId" method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-danger">Remove</button>
+                                    </form>
+                                </span>
+                            </div>
                           
                         </li>  
                     }
