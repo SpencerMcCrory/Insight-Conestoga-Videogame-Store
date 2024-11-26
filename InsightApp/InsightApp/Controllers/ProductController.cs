@@ -54,20 +54,58 @@ namespace InsightApp.Controllers
 
             //TO DO get a list of games related to this current product  (Recommended games related)
 
-            //relatedGames=
+            
+
+            var relatedGames = await _SVGSDbContext.Games
+            .Where(g => g.GameId != game.GameId && g.IsDeleted == false) // Exclude current game and deleted games
+            .Include(g => g.GameDetailsCategories).ThenInclude(gc => gc.Category)
+            .Include(g => g.GameDetailsPlatforms).ThenInclude(gp => gp.Platform)
+            .Include(g => g.GameDetailsLanguages).ThenInclude(gl => gl.Language)
+            .Where(g => g.GameDetailsCategories.Any(gc => game.GameDetailsCategories.Select(c => c.CategoryId).Contains(gc.CategoryId)) // Match categories
+                        && g.GameDetailsLanguages.Any(gl => game.GameDetailsLanguages.Select(l => l.LanguageId).Contains(gl.LanguageId))) // Match languages
+            .ToListAsync();
+
+
+            var sharedGameCategories = new Dictionary<int, string>();
+
+            Console.WriteLine("Active Game Categories:");
+            foreach (var relatedGame in relatedGames)
+            {
+                // Find the first shared category
+                var sharedCategory = relatedGame.GameDetailsCategories
+                    .Where(gc => game.GameDetailsCategories.Any(agc => agc.CategoryId == gc.CategoryId))
+                    .Select(gc => gc.Category.CategoryName)
+                    .FirstOrDefault(); // Get the first shared category or null if none
+
+                // Add to the dictionary if a shared category exists
+                if (!string.IsNullOrEmpty(sharedCategory))
+                {
+                    sharedGameCategories.Add(relatedGame.GameId, sharedCategory);
+                }
+            }
+
 
 
             //TO DO get a list of games related to this member preferences  (Recommended games you may like)
             //
-            //gamesFromPreferences=
+            var gamesFromPreferences = await _SVGSDbContext.Games
+                .Where(g => g.IsDeleted != true)
+                .Include(g => g.GameDetailsCategories).ThenInclude(gc => gc.Category)
+                .Include(g => g.GameDetailsPlatforms).ThenInclude(gp => gp.Platform)
+                .Include(g => g.GameDetailsLanguages).ThenInclude(gl => gl.Language)
+                .Where(g => g.GameDetailsLanguages.Any(gl => languagePrefIds.Contains(gl.LanguageId)) // Must match at least one language
+                            && (g.GameDetailsCategories.Any(gc => categoryPrefIds.Contains(gc.CategoryId)) // Match category or platform
+                                 || g.GameDetailsPlatforms.Any(gp => platformPrefIds.Contains(gp.PlatformId))))
+                .ToListAsync();
 
 
             ProductDetailsViewModel productDetailViewModel = new ProductDetailsViewModel()
             {
                 ActiveGame = game,
-                AverageRating = averageRating
-                //RelatedGames = relatedGames,
-                //GamesFromPreferences = gamesFromPreferences
+                AverageRating = averageRating,
+                RelatedGames = relatedGames,
+                SharedGameCategories = sharedGameCategories,
+                GamesFromPreferences = gamesFromPreferences
             };
 
             return View("details", productDetailViewModel);

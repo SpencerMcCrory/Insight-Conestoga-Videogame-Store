@@ -52,7 +52,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Star Rating System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="~/css/rating.css" /> <!-- Link to your custom CSS -->
+    <link rel="stylesheet" href="~/css/rating.css" /> 
+    <link rel="stylesheet" href="~/css/recomendedGames.css" />
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <!-- jQuery CDN -->
 </head>
 
@@ -202,6 +203,66 @@
            
             </div>
         </div>
+
+        <div class="recommendedGames">
+            <div class="col-12">
+                <h4>Recommended Games</h4>
+            </div>
+            <div>
+                <div class="scroll-container">
+                    @if (Model.RelatedGames != null && Model.RelatedGames.Any())
+                    {
+                        foreach (var game in Model.RelatedGames)
+                        {
+                            <div class="game-card">
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@game.GameId">
+                                    <img src="@Url.Content(game.GameImageLink)" alt="@game.GameName" />
+                                </a>
+
+                                <div class="tags">
+                                    @if (Model.SharedGameCategories.ContainsKey(game.GameId))
+                                    {
+                                        <span class="badge" style="color: black;">@Model.SharedGameCategories[game.GameId]</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p>No recommended games available at the moment.</p>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="recommendedGames">
+            <div class="col-12">
+                <h4>Games You May Like</h4>
+            </div>
+            <div>
+                <div class="scroll-container">
+                    @if (Model.GamesFromPreferences != null && Model.GamesFromPreferences.Any())
+                    {
+                        foreach (var game in Model.GamesFromPreferences)
+                        {
+                            <div class="game-card">
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@game.GameId">
+                                    <img src="@Url.Content(game.GameImageLink)" alt="@game.GameName" />
+                                </a>
+                                <div class="tags">
+                                    <span class="badge" style="color: black;">Based on preferences</span>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p>No games available based on your preferences at the moment.</p>
+                    }
+                </div>
+            </div>
+        </div>
+
 
      @* <!-- Empty Placeholder Images -->
     <div class="recommendedGames">
