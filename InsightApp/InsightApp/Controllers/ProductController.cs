@@ -89,7 +89,7 @@ namespace InsightApp.Controllers
             //TO DO get a list of games related to this member preferences  (Recommended games you may like)
             //
             var gamesFromPreferences = await _SVGSDbContext.Games
-                .Where(g => g.IsDeleted != true)
+                .Where(g => g.IsDeleted != true && g.GameId != game.GameId)
                 .Include(g => g.GameDetailsCategories).ThenInclude(gc => gc.Category)
                 .Include(g => g.GameDetailsPlatforms).ThenInclude(gp => gp.Platform)
                 .Include(g => g.GameDetailsLanguages).ThenInclude(gl => gl.Language)
