@@ -5,8 +5,10 @@ using InsightApp.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.Blazor;
 using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Shared;
 using System.Net;
@@ -493,17 +495,91 @@ namespace InsightApp.Controllers
         //--------------------------------Review games-----------------
 
         [HttpGet("Portal/SubmitReview/id")]
-        public async Task<IActionResult> ReviewGame()
+        public async Task<IActionResult> ReviewGame(int id)
         {
+            // Retrieve the account ID of the signed-in user
+            string? accountId = _userManager.GetUserId(User);
 
-            return View("SubmitReview");
+
+            // Retrieve the MemberId from the Members table using the AccountId
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId)
+                .Select(m => m.MemberId)
+                .FirstOrDefaultAsync();
+
+
+            // Check if a review exists for the current game and member
+            var currentReview = await _SVGSDbContext.Reviews
+                .FirstOrDefaultAsync(r => r.MemberId == memberId && r.GameId == id);
+
+            // Check if a rating exist for the current game and member
+            var currentRating = await _SVGSDbContext.GameRatings
+                .FirstOrDefaultAsync(r => r.MemberId == memberId && r.GameId == id);
+
+            var game = await _SVGSDbContext.Games.FirstOrDefaultAsync(g => g.GameId == id);
+
+            Review newReview = new Review()
+            {
+                GameId = id,
+                MemberId = memberId,
+                ReviewId = 0, // Use 0 if no review exists
+                StatusId = 2, // Default status
+            };
+
+
+            // Prepare the ViewModel
+            var ratingAndReview = new RateReviewGamesViewModel
+            {
+                GameReview = newReview, // Assuming ReviewBody contains the review text
+                GameRating = currentRating,
+                Game = game
+            };
+
+
+
+            // Pass the ViewModel to the view
+            return View("SubmitReview", ratingAndReview);
         }
 
         [HttpPost("Portal/SubmitReview/id")]
-        public async Task<IActionResult> SubmitReview(int gameId)
+        public async Task<IActionResult> SubmitReview(RateReviewGamesViewModel viewModel)
         {
+            // Retrieve the account ID of the signed-in user
+            string? accountId = _userManager.GetUserId(User);
 
-            return View("SubmitReview");
+
+            // Retrieve the MemberId from the Members table using the AccountId
+            var memberId = await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId)
+                .Select(m => m.MemberId)
+                .FirstOrDefaultAsync();
+            viewModel.GameReview.ReviewBody = viewModel.GameReview.ReviewBody.Trim();
+
+            if (viewModel.GameReview.ReviewBody.IsNullOrEmpty())
+            {
+                ModelState.AddModelError("GameReview.ReviewBody", "Review comments cannot be empty. Please write your review before clicking submit.");
+            }
+
+            if(viewModel.GameReview.StatusId == 2)
+            {
+                //not wanting to mess with review table, so just removing validation this way
+                ModelState.Remove("GameReview.Status");
+            }
+            
+            // Check if the model state is valid
+            if (!ModelState.IsValid)
+            {
+                return View("SubmitReview", viewModel);
+            }
+            else
+            {
+                // Add success message to TempData
+                TempData["SuccessMessage"] = "Your review has been received and is pending review by our moderation team.";
+                viewModel.GameReview.MemberId = memberId;
+                _SVGSDbContext.Reviews.Add(viewModel.GameReview);
+                await _SVGSDbContext.SaveChangesAsync();    
+            }
+            return RedirectToAction("OwnedGames");
         }
 
 
