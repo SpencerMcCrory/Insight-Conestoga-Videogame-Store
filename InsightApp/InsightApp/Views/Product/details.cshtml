@@ -84,6 +84,7 @@
                     <div id="rating-container">
                         @await Html.PartialAsync("_GameRatingPartial", Model.AverageRating)
                     </div>
+                    <a asp-controller="Member" asp-action="Reviews" asp-route-id="@Model.ActiveGame.GameId" style="font-size: 1.2rem;" >Reviews</a>
 
                 </div>  
 

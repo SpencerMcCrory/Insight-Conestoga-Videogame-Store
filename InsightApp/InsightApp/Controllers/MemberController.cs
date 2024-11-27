@@ -595,6 +595,48 @@ namespace InsightApp.Controllers
             return RedirectToAction("OwnedGames");
         }
 
+        [HttpGet("/Member/Reviews/{id}")]
+        public async Task<IActionResult> Reviews(int id)
+        {
+            try
+            {
+                List<ReviewViewModel> pendingReviews = await _SVGSDbContext.Reviews
+            .Where(r => r.StatusId == 1 && r.GameId == id) // Filter by game ID
+            .Include(r => r.Game)
+            .Include(r => r.Member)
+            .Include(r => r.Status)
+            .GroupJoin(
+                _SVGSDbContext.GameRatings, // Join with GameRatings table
+                review => new { review.GameId, review.MemberId },
+                rating => new { rating.GameId, rating.MemberId },
+                (review, ratings) => new { review, ratings }
+            )
+            .SelectMany(
+                joined => joined.ratings.DefaultIfEmpty(),
+                (joined, rating) => new ReviewViewModel
+                {
+                    ReviewId = joined.review.ReviewId,
+                    GameName = joined.review.Game != null ? joined.review.Game.GameName : "Unknown Game",
+                    ReviewedBy = joined.review.Member != null ? joined.review.Member.DisplayName : "Unknown Reviewer",
+                    ReviewBody = joined.review.ReviewBody,
+                    StatusName = joined.review.Status != null ? joined.review.Status.Statusname : "Unknown Status",
+                    GameImageLink = joined.review.Game.GameImageLink,
+                    UserRating = rating != null ? rating.RateValue : null // Extract user rating if exists
+                }
+            )
+            .ToListAsync();
+
+                return View("ReviewsForSelectedGame", pendingReviews);
+            }
+            catch (Exception ex)
+            {
+                // Log the exception for debugging
+                Console.WriteLine($"Error: {ex.Message}");
+                Console.WriteLine($"StackTrace: {ex.StackTrace}");
+                throw;
+            }
+        }
+
 
         //----------events----------------
 
