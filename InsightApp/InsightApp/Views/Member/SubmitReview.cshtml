@@ -6,7 +6,7 @@
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a asp-controller="Member" asp-action="MemberPortal">Home</a></li>
             <li class="breadcrumb-item"><a asp-controller="" asp-action="">My Games</a></li>
-            <li class="breadcrumb-item active" aria-current="page">--GameName--</li>
+            <li class="breadcrumb-item active" aria-current="page">@Model.Game.GameName</li>
         </ol>
     </nav>
 </div>
@@ -23,11 +23,12 @@
     
     <!-- Review Form -->
     <form asp-action="SubmitReview" asp-controller="Member" asp-route-id="@Model.Game.GameId" method="post" class="review-form">
+        <span asp-validation-for="GameReview.ReviewBody" class="text-danger"></span>
         <input type="hidden" name="GameReview.GameId" value="@Model.GameReview.GameId" />
         <input type="hidden" name="GameReview.MemberId" value="@Model.GameReview.MemberId" />
         <input type="hidden" name="GameReview.StatusId" value="@Model.GameReview.StatusId" />
         <textarea name="GameReview.ReviewBody" placeholder="Write your review here..."></textarea>
-        <span asp-validation-for="GameReview.ReviewBody" class="text-danger"></span>
+         <br />
         <button type="submit" class="reviewSubmit-btn">Submit Review</button>
     </form>
 </div>

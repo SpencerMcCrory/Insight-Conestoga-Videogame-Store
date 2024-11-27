@@ -553,14 +553,21 @@ namespace InsightApp.Controllers
                 .Where(m => m.AccountId.ToString() == accountId)
                 .Select(m => m.MemberId)
                 .FirstOrDefaultAsync();
-            viewModel.GameReview.ReviewBody = viewModel.GameReview.ReviewBody.Trim();
+            
 
-            if (viewModel.GameReview.ReviewBody.IsNullOrEmpty())
+            if (string.IsNullOrWhiteSpace(viewModel.GameReview.ReviewBody))
             {
+                // Remove the default error for ReviewBody
+                if (ModelState.ContainsKey("GameReview.ReviewBody"))
+                {
+                    ModelState["GameReview.ReviewBody"].Errors.Clear();
+                }
                 ModelState.AddModelError("GameReview.ReviewBody", "Review comments cannot be empty. Please write your review before clicking submit.");
             }
 
-            if(viewModel.GameReview.StatusId == 2)
+            
+
+            if (viewModel.GameReview.StatusId == 2)
             {
                 //not wanting to mess with review table, so just removing validation this way
                 ModelState.Remove("GameReview.Status");
@@ -569,11 +576,17 @@ namespace InsightApp.Controllers
             // Check if the model state is valid
             if (!ModelState.IsValid)
             {
+                // Reload game details and rating for redisplaying the form
+                viewModel.Game = await _SVGSDbContext.Games.FirstOrDefaultAsync(g => g.GameId == viewModel.GameReview.GameId);
+                viewModel.GameRating = await _SVGSDbContext.GameRatings
+                    .FirstOrDefaultAsync(r => r.MemberId == memberId && r.GameId == viewModel.GameReview.GameId);
+
                 return View("SubmitReview", viewModel);
             }
             else
             {
                 // Add success message to TempData
+                viewModel.GameReview.ReviewBody = viewModel.GameReview.ReviewBody.Trim();
                 TempData["SuccessMessage"] = "Your review has been received and is pending review by our moderation team.";
                 viewModel.GameReview.MemberId = memberId;
                 _SVGSDbContext.Reviews.Add(viewModel.GameReview);

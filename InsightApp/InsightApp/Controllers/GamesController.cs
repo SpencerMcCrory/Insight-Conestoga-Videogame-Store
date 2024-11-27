@@ -532,6 +532,100 @@ namespace InsightApp.Controllers
         }
 
 
+        [HttpGet("AdminPanel/Games/Reviews")]
+        public async Task<IActionResult> Reviews()
+        {
+            try
+            {
+                List<ReviewViewModel> pendingReviews = await _SVGSDbContext.Reviews
+            .Where(r => r.StatusId == 2)
+            .Include(r => r.Game)
+            .Include(r => r.Member)
+            .Include(r => r.Status)
+            .Select(r => new ReviewViewModel
+            {
+                ReviewId = r.ReviewId,
+                GameName = r.Game != null ? r.Game.GameName : "Unknown Game",
+                ReviewedBy = r.Member != null ? r.Member.DisplayName : "Unknown Reviewer",
+                ReviewBody = r.ReviewBody,
+                StatusName = r.Status != null ? r.Status.Statusname : "Unknown Status"
+            })
+            .ToListAsync();
+
+                return View("Reviews", pendingReviews);
+            }
+            catch (Exception ex)
+            {
+                // Log the exception for debugging
+                Console.WriteLine($"Error: {ex.Message}");
+                Console.WriteLine($"StackTrace: {ex.StackTrace}");
+                throw;
+            }
+        }
+
+        [HttpGet("AdminPanel/Games/Reviews/{id}")]
+        public async Task<IActionResult> ViewReview(int id)
+        {
+            var review = await _SVGSDbContext.Reviews
+                .Include(r => r.Game)    // Include Game for GameName
+                .Include(r => r.Member) // Include Member for Reviewer
+                .Include(r => r.Status) // Include Status for StatusName
+                .FirstOrDefaultAsync(r => r.ReviewId == id);
+
+            if (review == null)
+            {
+                return NotFound("Review not found.");
+            }
+
+            // Populate ViewBag values
+            ViewBag.GameName = review.Game?.GameName ?? "Unknown Game";
+            ViewBag.Reviewer = review.Member?.DisplayName ?? "Unknown Reviewer";
+
+            return View("ViewReview", review);
+        }
+
+        [HttpPost("Reviews/Approve/{id}")]
+        public IActionResult ApproveReview(int id)
+        {
+            var review = _SVGSDbContext.Reviews.Find(id);
+            if (review == null)
+            {
+                TempData["ErrorMessage"] = "Review not found.";
+                return RedirectToAction("Reviews"); // Redirect to the reviews list page
+            }
+
+            review.StatusId = 1; // Set status to "Approved"
+            _SVGSDbContext.SaveChanges();
+
+            TempData["SuccessMessage"] = "Review approved successfully.";
+            return RedirectToAction("Reviews"); // Redirect back to the reviews list page
+        }
+
+        [HttpPost("Reviews/Decline")]
+        public IActionResult DeclineReview(int reviewId, string rejectReason)
+        {
+            if (string.IsNullOrWhiteSpace(rejectReason))
+            {
+                TempData["ErrorMessage"] = "A reason for declining is required.";
+                return RedirectToAction("ViewReview", new { id = reviewId }); // Redirect back to the current review
+            }
+
+            var existingReview = _SVGSDbContext.Reviews.Find(reviewId);
+            if (existingReview == null)
+            {
+                TempData["ErrorMessage"] = "Review not found.";
+                TempData["ShowRejectForm"] = true;
+                return RedirectToAction("Reviews");
+            }
+
+            existingReview.StatusId = 3; // Set status to "Declined"
+            existingReview.RejectReason = rejectReason; // Save the reason for declining
+            _SVGSDbContext.SaveChanges();
+
+            TempData["SuccessMessage"] = "Review declined successfully.";
+            return RedirectToAction("Reviews"); // Redirect back to the reviews list page
+        }
+
 
         private bool GameExists(int id)
         {
