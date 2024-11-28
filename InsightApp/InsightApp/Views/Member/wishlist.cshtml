@@ -1,4 +1,5 @@
-﻿@model List<WishlistViewModel>
+﻿@using InsightApp.Services
+@model List<WishlistViewModel>
 
 <div class="breadcrumbsPortal">
     <!------Breadcrumb------>
@@ -29,8 +30,19 @@
     }
     else
     {
+        string currentUrl = "https://www.InsightCVGS.com"; //Context.Request.Scheme + "://" + Context.Request.Host + Context.Request.Path;
+        string encCurrentUrl = System.Net.WebUtility.UrlEncode(currentUrl);
+        string encTweetText = TweetUtilities.ConstructWishlistTweetText(Model, currentUrl);
+        string tweetUrl = $"https://twitter.com/intent/tweet?url={encCurrentUrl}&text={encTweetText}";
+        <a class="btn btn-primary" role="button"
+           href=@tweetUrl data-size="large">
+            Share your wishlist on X
+        </a>
+        <hr />
+        List<string> wishlistGameNames = new List<string>();
         @foreach (var item in Model)
         {
+            wishlistGameNames.Add(item.GameName);
             <!-- Example of product item -->
             <div class="product-item">
                 <a class="col-1" style="padding-left:30px;" role="button" asp-controller="Member" asp-action="DeleteWhislistItem" asp-route-id="@item.WishlistItemId"><i class="bi bi-trash3 trash-icon"></i></a>
@@ -44,7 +56,25 @@
                 </a> 
             </div>
         }
-    }
-    
 
+        
+        
+    }
+    <script>
+        window.twttr = (function(d, s, id) {
+          var js, fjs = d.getElementsByTagName(s)[0],
+            t = window.twttr || {};
+          if (d.getElementById(id)) return t;
+          js = d.createElement(s);
+          js.id = id;
+          js.src = "https://platform.twitter.com/widgets.js";
+          fjs.parentNode.insertBefore(js, fjs);
+
+          t._e = [];
+          t.ready = function(f) {
+            t._e.push(f);
+          };
+
+          return t;
+        }(document, "script", "twitter-wjs"));</script>
 </div>

@@ -14,6 +14,8 @@
         public string? UserName { get; set; }
         public string? Email { get; set; }
 
+        public string RecievesEmailsText => RecievesEmails.HasValue? (RecievesEmails.Value ? "Yes" : "No") : "Unknown";
+
 
     }
 }
