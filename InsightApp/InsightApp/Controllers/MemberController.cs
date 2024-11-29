@@ -568,8 +568,8 @@ namespace InsightApp.Controllers
                 FriendId = f.FriendId.Value,
                 UserName = f.FriendNavigation.Account?.UserName,
                 IsAlreadyFriend = true
-            }).ToList();
-
+            }).ToList().OrderBy(f=>f.UserName).ToList();
+       
             return View("FriendList",friendListVM);
 
         
@@ -584,7 +584,13 @@ namespace InsightApp.Controllers
             var memberId = await _SVGSDbContext.Members
                 .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
 
-            List<FriendViewModel> friendList = new List<FriendViewModel>();
+                      
+            FriendSearchViewModel friendList = new FriendSearchViewModel{
+                 SearchedMembers = new List<FriendViewModel>(),
+                  SuggestedFriends = new List<FriendViewModel>()
+            };
+
+            List<Friend> alreadyExistingFriends = await _SVGSDbContext.Friends.Where(f=>f.MemberId == memberId).ToListAsync();
 
             if(!string.IsNullOrEmpty(friendSearch)){
 
@@ -597,26 +603,39 @@ namespace InsightApp.Controllers
                                         && m.MemberId != memberId)
                                 .ToListAsync();
 
-               
-        
-                friendList = memberSearch.Select(m=> new FriendViewModel{
+                       
+                List<FriendViewModel> searchedFriendsVM = memberSearch.Select(m => new FriendViewModel{
+                    
                     FriendId = m.MemberId,
-                    UserName = m.Account?.UserName,
+                    UserName = m.Account.UserName,
                     IsAlreadyFriend = false
-
+                    
                 }).ToList();
 
-                List<Friend> alreadyExistingFriends = await _SVGSDbContext.Friends.Where(f=>f.MemberId == memberId).ToListAsync();
+                if(searchedFriendsVM.Any()){
+                    friendList.SearchedMembers = searchedFriendsVM;
+                }else{
+                    var suggestedFriends = await GetSuggestedFriends();
+                
+                    friendList.SuggestedFriends = suggestedFriends.OrderBy(f=>f.UserName).ToList();
+                }
 
-                //compare friwndList with members and flag already existing friends
-                friendList.Where(f1 => alreadyExistingFriends.Any(f2=> f2.FriendId == f1.FriendId))
+              
+
+                //compare friendList with members and flag already existing friends
+                friendList.SearchedMembers.Where(f1 => alreadyExistingFriends.Any(f2=> f2.FriendId == f1.FriendId))
                 .ToList()
                 .ForEach(f1 => f1.IsAlreadyFriend = true);
 
             
             }else{
+                //no search made (loading screen)
                 ViewBag.SearchTerm = String.Empty;
-                friendList = null; //no search made
+
+                 var suggestedFriends = await GetSuggestedFriends();
+                
+                friendList.SuggestedFriends = suggestedFriends.OrderBy(f=>f.UserName).ToList();
+
             }
 
             return View("AddFriend",friendList);
@@ -709,5 +728,52 @@ namespace InsightApp.Controllers
             }
         return View("friendWishList",wishListVM);
         }
+
+        private async Task<List<FriendViewModel>> GetSuggestedFriends(){
+            string? accountId = _userManager.GetUserId(User);
+            
+            var memberId =  await _SVGSDbContext.Members
+                .Where(m => m.AccountId.ToString() == accountId).Select(m => m.MemberId).FirstOrDefaultAsync();
+
+
+            List<Friend> alreadyExistingFriends = await _SVGSDbContext.Friends
+                                                .Where(f=>f.MemberId == memberId).ToListAsync();
+
+
+            List<int> friendsId = alreadyExistingFriends.Select(f => f.FriendId.Value).ToList();
+
+                //including user's own id to not be returned
+                friendsId.Add(memberId);
+
+            var membersNotFriends =  await _SVGSDbContext.Members
+                                    .Include(m=>m.Account)
+                                    .Where(m => !friendsId.Contains(m.MemberId))
+                                    .ToListAsync()
+                                    ;
+
+            List<FriendViewModel> suggestedList = new List<FriendViewModel>();
+
+            if(membersNotFriends.Count>0){
+
+                suggestedList =  membersNotFriends.Select(m => new FriendViewModel {
+                    FriendId = m.MemberId,
+                    UserName = m.Account.UserName,
+                    IsAlreadyFriend = false
+                }).Take(15).ToList().OrderBy(f=>f.UserName).ToList();
+
+                    }else{
+                        suggestedList = alreadyExistingFriends.Select(f => new FriendViewModel{
+                            FriendId = f.FriendId.Value,
+                            UserName = f.FriendNavigation.Account.UserName,
+                            IsAlreadyFriend = true
+                        }).Take(15).ToList().OrderBy(f=>f.UserName).ToList();
+                    }
+
+
+            return suggestedList;
+
+        }
+
     }
+
 }

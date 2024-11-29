@@ -11,7 +11,7 @@ public partial class Friend
 {
     [Key]
     [Column("id")]
-    public int Id { get; set; }
+    public int? Id { get; set; }
 
     public int? MemberId { get; set; }
 

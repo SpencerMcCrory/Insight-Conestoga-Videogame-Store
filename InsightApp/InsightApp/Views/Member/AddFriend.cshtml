@@ -1,4 +1,4 @@
-   @model List<FriendViewModel>;
+   @model FriendSearchViewModel;
 
 <div class="breadcrumbsPortal">
     <!------Breadcrumb------>
@@ -32,42 +32,114 @@
 
     <!--Member search result list-->
 
-        @if(Model != null && !Model.Any()){
+        @if(!String.IsNullOrEmpty(ViewBag.SearchTerm)){
 
-            <span>No members found</span>
+            if(!Model.SearchedMembers.Any()){
 
-        }else if(Model != null){
+                <br>
+                <span>No members found</span>
+                <div>
+                    <hr>
 
-                <div class="card" style="margin-top: 15px;">
-                <ul class="list-group list-group-flush">
-           
-            @foreach(var member in Model){
-            
-                <li class="list-group-item">
-                    <div class="friend-parent">
-                    
-                    <span class=friend-label>@member.UserName</span>
-                    <span></span>
+                    <span style="font-style: italic;">Here are some suggestions:</span>
+                    <div class="card" style="margin-top: 15px;">
+                        <ul class="list-group list-group-flush">
                 
-                   @if(!member.IsAlreadyFriend){
+                            @foreach(var member in Model.SuggestedFriends){
+                            
+                                <li class="list-group-item">
+                                    <div class="friend-parent">
+                                    
+                                        <span class=friend-label>@member.UserName</span>
+                                        <span></span>
+                                    
+                                        @if(!member.IsAlreadyFriend){
+                                            <span class=friend-btn-far-right>
+                                                <form asp-controller="Member" asp-action="AddFriend" asp-route-friendId="@member.FriendId" method="post" style="display: inline;" >
+                                                    <button type="submit" class="add-friend" >
+                                                        Add as Friend
+                                                    </button>
+                                                </form>
+                                            </span>
+                                        }else{
+                                            <span class="friend-already-exist">You are friends</span>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
 
-                    <span class=friend-btn-far-right>
-                        <form asp-controller="Member" asp-action="AddFriend" asp-route-friendId="@member.FriendId" method="post" style="display: inline;" >
-                            <button type="submit" class="add-friend" >
-                                Add as Friend
-                            </button>
-                        </form>
-                    </span>
-                    }else{
-                        <span class="friend-already-exist">You are friends</span>
-                    }
-                     </div>
-                </li>
+            }else{
+                ///procurou e achou
+                <div class="card" style="margin-top: 15px;">
+                    <ul class="list-group list-group-flush">
+            
+                        @foreach(var member in Model.SearchedMembers){
+                        
+                            <li class="list-group-item">
+                                <div class="friend-parent">
+                                
+                                    <span class=friend-label>@member.UserName</span>
+                                    <span></span>
+                                
+                                    @if(!member.IsAlreadyFriend){
+                                        <span class=friend-btn-far-right>
+                                            <form asp-controller="Member" asp-action="AddFriend" asp-route-friendId="@member.FriendId" method="post" style="display: inline;" >
+                                                <button type="submit" class="add-friend" >
+                                                    Add as Friend
+                                                </button>
+                                            </form>
+                                        </span>
+                                    }else{
+                                        <span class="friend-already-exist">You are friends</span>
+                                    }
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+         
+
 
             }
-             </ul>
 
+
+        }else{
+             <br>
+                 <span style="font-style: italic;">Here are some suggestions:</span>
+
+            <div class="card" style="margin-top: 15px;">
+                
+                 
+                <ul class="list-group list-group-flush">
+            
+                    @foreach(var member in Model.SuggestedFriends){
+                    
+                        <li class="list-group-item">
+                            <div class="friend-parent">
+                            
+                                <span class=friend-label>@member.UserName</span>
+                                <span></span>
+                            
+                                @if(!member.IsAlreadyFriend){
+                                    <span class=friend-btn-far-right>
+                                        <form asp-controller="Member" asp-action="AddFriend" asp-route-friendId="@member.FriendId" method="post" style="display: inline;" >
+                                            <button type="submit" class="add-friend" >
+                                                Add as Friend
+                                            </button>
+                                        </form>
+                                    </span>
+                                }else{
+                                    <span class="friend-already-exist">You are friends</span>
+                                }
+                            </div>
+                        </li>
+
+                    }
+                </ul>
             </div>
         }
-
+        
 </div>
