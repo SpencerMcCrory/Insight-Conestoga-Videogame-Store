@@ -629,6 +629,10 @@ namespace InsightApp.Controllers
             )
             .ToListAsync();
 
+                var currentGame = await _SVGSDbContext.Games.Where(g => g.GameId == id).FirstOrDefaultAsync();
+
+                ViewBag.GameId = currentGame.GameId;
+                ViewBag.GameName = currentGame.GameName;
                 return View("ReviewsForSelectedGame", pendingReviews);
             }
             catch (Exception ex)

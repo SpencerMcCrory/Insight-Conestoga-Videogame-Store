@@ -552,6 +552,7 @@ namespace InsightApp.Controllers
             })
             .ToListAsync();
 
+
                 return View("Reviews", pendingReviews);
             }
             catch (Exception ex)

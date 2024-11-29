@@ -1,6 +1,22 @@
 ﻿@model List<ReviewViewModel>
+@{
+    var activeGame = Model.FirstOrDefault();
+
+}
 
 <link rel="stylesheet" href="~/css/ReviewList.css" />
+
+<div class="breadcrumbsPortal">
+    <!------Breadcrumb------>
+    <nav style="--bs-breadcrumb-divider: '>'; margin-top:10px; font-size:18px; font-weight: bold;" aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Member" asp-action="MemberPortal">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="products">Games</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Product" asp-action="details" asp-route-id="@ViewBag.GameId">@ViewBag.GameName</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Reviews</li>
+        </ol>
+    </nav>
+</div>
 
 <div class="container mt-5">
     <h2 class="text-center mb-4">Reviews</h2>
