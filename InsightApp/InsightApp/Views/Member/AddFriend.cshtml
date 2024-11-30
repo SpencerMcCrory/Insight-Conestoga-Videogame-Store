@@ -20,7 +20,7 @@
         <!----Search Form----->
         <form class="col-sm-7" asp-controller="Member" asp-action="SearchFriend" method="get"  enctype="application/x-www-form-urlencoded">
             <div class="input-group">
-                <input type="text" class="form-control" id="friendSearch" name="friendSearch" placeholder="Search member" required minlength="3" value="@ViewBag.SearchTerm">
+                <input type="text" class="form-control" id="friendSearch" name="friendSearch" placeholder="Search member" value="@ViewBag.SearchTerm">
                 <div class="input-group-append">
                     <button class="btn btn-secondary" type="submit">
                         <a style="color: white;"><i class="bi bi-search"></i></a>
