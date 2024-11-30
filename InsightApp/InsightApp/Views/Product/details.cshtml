@@ -209,11 +209,13 @@
             <div class="col-12">
                 <h4>Recommended Games</h4>
             </div>
-            <div>
-                <div class="scroll-container">
-                    @if (Model.RelatedGames != null && Model.RelatedGames.Any())
+            @if (Model.RelatedGames != null && Model.RelatedGames.Any())
                     {
-                        foreach (var game in Model.RelatedGames)
+            <div>
+                
+                        <div class="scroll-container">
+                    
+                        @foreach (var game in Model.RelatedGames)
                         {
                             <div class="game-card">
                                 <a asp-controller="Product" asp-action="Details" asp-route-id="@game.GameId">
@@ -228,39 +230,55 @@
                                 </div>
                             </div>
                         }
-                    }
-                    else
-                    {
-                        <p>No recommended games available at the moment.</p>
-                    }
+                    
+                    
+                    
                 </div>
+                 
             </div>
+            }
+            else
+            {
+                <p>No games have the same category as @Model.ActiveGame.GameName.</p>
+            }
         </div>
-        <div class="recommendedGames">
+        <div class="recommendedGames mt-5">
             <div class="col-12">
-                <h4>Games You May Like</h4>
+                <h4>Suggested Games Based on Your Preferences</h4>
             </div>
             <div>
-                <div class="scroll-container">
-                    @if (Model.GamesFromPreferences != null && Model.GamesFromPreferences.Any())
+                @if (Model.GamesFromPreferences != null && Model.GamesFromPreferences.Any())
                     {
-                        foreach (var game in Model.GamesFromPreferences)
+                <div class="scroll-container">
+                    
+                        @foreach (var game in Model.GamesFromPreferences)
                         {
                             <div class="game-card">
                                 <a asp-controller="Product" asp-action="Details" asp-route-id="@game.GameId">
                                     <img src="@Url.Content(game.GameImageLink)" alt="@game.GameName" />
                                 </a>
                                 <div class="tags">
-                                    <span class="badge" style="color: black;">Based on preferences</span>
+                                    @if (ViewBag.PreferencesMap.ContainsKey(game.GameId))
+                                    {
+                                        var reasons = (List<string>)ViewBag.PreferencesMap[game.GameId];
+                                        <p style="color: black; font-size: 0.8rem; font-weight:bold;">
+                                           Matched Preference: <span style="font-weight:600;">@string.Join(", ", reasons)</span>
+                                        </p>
+                                    }
+                                
                                 </div>
                             </div>
                         }
-                    }
-                    else
-                    {
-                        <p>No games available based on your preferences at the moment. Please add more preferences to see games.</p>
-                    }
+                    
                 </div>
+                }
+                else
+                {
+                    <p class="mt-5 mb-5 fw-bold" style="margin-left: 30px">
+                        No recomended games based on your preferences.
+                        Please click <a asp-controller="Portal" asp-action="profile" asp-route-id="@ViewBag.CurrentUser" asp-route-activeTab="preferencesTab">here</a> to change your preferences
+                    </p>
+                }
             </div>
         </div>
 

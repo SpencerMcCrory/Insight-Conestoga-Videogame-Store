@@ -46,6 +46,12 @@ h7.myHeader {
     font-size: 20px;
     text-decoration-line: underline;
 }
+.home-link i {
+    transition: color 0.2s ease; /* Smooth transition */
+}
+.home-link:hover i {
+    color: #007bff; /* Change to your desired hover color */
+}
 
 button.homePage {
     margin-bottom: 20px;
