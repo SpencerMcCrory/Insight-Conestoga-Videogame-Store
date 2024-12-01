@@ -52,7 +52,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Star Rating System</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link rel="stylesheet" href="~/css/rating.css" /> <!-- Link to your custom CSS -->
+    <link rel="stylesheet" href="~/css/rating.css" /> 
+    <link rel="stylesheet" href="~/css/recomendedGames.css" />
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> <!-- jQuery CDN -->
 </head>
 
@@ -83,6 +84,7 @@
                     <div id="rating-container">
                         @await Html.PartialAsync("_GameRatingPartial", Model.AverageRating)
                     </div>
+                    <a asp-controller="Member" asp-action="Reviews" asp-route-id="@Model.ActiveGame.GameId" style="font-size: 1.2rem;" >Reviews</a>
 
                 </div>  
 
@@ -202,6 +204,84 @@
            
             </div>
         </div>
+
+        <div class="recommendedGames">
+            <div class="col-12">
+                <h4>Recommended Games</h4>
+            </div>
+            @if (Model.RelatedGames != null && Model.RelatedGames.Any())
+                    {
+            <div>
+                
+                        <div class="scroll-container">
+                    
+                        @foreach (var game in Model.RelatedGames)
+                        {
+                            <div class="game-card">
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@game.GameId">
+                                    <img src="@Url.Content(game.GameImageLink)" alt="@game.GameName" />
+                                </a>
+
+                                <div class="tags">
+                                    @if (Model.SharedGameCategories.ContainsKey(game.GameId))
+                                    {
+                                        <span class="badge" style="color: black;">@Model.SharedGameCategories[game.GameId]</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    
+                    
+                    
+                </div>
+                 
+            </div>
+            }
+            else
+            {
+                <p>No games have the same category as @Model.ActiveGame.GameName.</p>
+            }
+        </div>
+        <div class="recommendedGames mt-5">
+            <div class="col-12">
+                <h4>Suggested Games Based on Your Preferences</h4>
+            </div>
+            <div>
+                @if (Model.GamesFromPreferences != null && Model.GamesFromPreferences.Any())
+                    {
+                <div class="scroll-container">
+                    
+                        @foreach (var game in Model.GamesFromPreferences)
+                        {
+                            <div class="game-card">
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@game.GameId">
+                                    <img src="@Url.Content(game.GameImageLink)" alt="@game.GameName" />
+                                </a>
+                                <div class="tags">
+                                    @if (ViewBag.PreferencesMap.ContainsKey(game.GameId))
+                                    {
+                                        var reasons = (List<string>)ViewBag.PreferencesMap[game.GameId];
+                                        <p style="color: black; font-size: 0.8rem; font-weight:bold;">
+                                           Matched Preference: <span style="font-weight:600;">@string.Join(", ", reasons)</span>
+                                        </p>
+                                    }
+                                
+                                </div>
+                            </div>
+                        }
+                    
+                </div>
+                }
+                else
+                {
+                    <p class="mt-5 mb-5 fw-bold" style="margin-left: 30px">
+                        No recomended games based on your preferences.
+                        Please click <a asp-controller="Portal" asp-action="profile" asp-route-id="@ViewBag.CurrentUser" asp-route-activeTab="preferencesTab">here</a> to change your preferences
+                    </p>
+                }
+            </div>
+        </div>
+
 
      @* <!-- Empty Placeholder Images -->
     <div class="recommendedGames">

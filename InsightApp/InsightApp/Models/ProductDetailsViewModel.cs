@@ -9,5 +9,6 @@ namespace InsightApp.Models
         public List<string>? Reviews { get; set; }
         public List<Game>? RelatedGames { get; set; }
         public List<Game>? GamesFromPreferences { get; set; }
+        public Dictionary<int, string>? SharedGameCategories { get; set; }
     }
 }

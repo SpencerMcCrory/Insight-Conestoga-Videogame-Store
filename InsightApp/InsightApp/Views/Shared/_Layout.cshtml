@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/InsightApp.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.1/css/all.min.css" integrity="sha512-5Hs3dF2AEPkpNAR7UiOHba+lRSJNeM2ECkwxUIxC1Q/FLycGTbNapWXB4tP889k5T5Ju8fs4b1P5z/iB4nMfSQ==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     
 
     <!-- Bootstrap Icons CDN -->
@@ -30,11 +31,10 @@
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid d-flex justify-content-between">
                 <div class="d-inline-flex flex-row align-items-center">
-                    <img src="~/Imgs/TeamLogo.png" alt="description of your image" class="header">
-                    <div class="d-flex flex-column align-items-center justify-content-center">
-                        <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="FirstPage" style="font-size:18px; padding:0; margin:0;">InsightApp</a>
-                        <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="FirstPage" style="font-size:13px; padding:0; margin:0;">Main Page</a>
-                    </div>
+                    <img src="~/Imgs/TeamLogo.png" alt="description of your image" class="header" style="margin-right: 20px">
+                    <a class="navbar-brand home-link" asp-area="" asp-controller="Home" asp-action="FirstPage" style="font-size: 1.4rem;"><i class="fa-solid fa-house"></i></a>
+                    
+
                     
                 </div>
                 <div class ="d-inline-flex flex-row align-items-center">
@@ -58,6 +58,33 @@
             </div>
         </nav>
     </header>
+    @* Toast Notification for Success Message *@
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="toast-container position-fixed top-0 start-50 translate-middle-x p-3" style="z-index: 1050;">
+            <div id="successToast" class="toast align-items-center text-bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="10000">
+                <div class="d-flex">
+                    <div class="toast-body">
+                        @TempData["SuccessMessage"]
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            //Automatically show the toast after Bootstrap is loaded
+            document.addEventListener("DOMContentLoaded", function () {
+                var toastElement = document.getElementById('successToast');
+                if (toastElement) {
+                    var toast = new bootstrap.Toast(toastElement);
+                    toast.show();
+                }
+            });
+        </script>
+    }
+
+    
     <div class="container">
         <main role="main" class="pb-3">
             <last-action-message />

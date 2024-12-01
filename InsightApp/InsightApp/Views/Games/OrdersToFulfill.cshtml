@@ -10,7 +10,7 @@
     </nav>
 </div>
 <div class="cart-container">
-    <h3>Orders To Fulfill</h3>
+    <h3>Orders to Fulfill</h3>
 
     @if (Model == null || !Model.Any())
     {
@@ -20,7 +20,7 @@
                     <img src="~/Imgs/empty.jpg" alt="No orders">
                 </div>
                 <hr />
-                <h5>No Orders To Fulfill</h5>
+                <h5>No Orders to Fulfill</h5>
         </div>
     }
     else
@@ -46,7 +46,7 @@
                             <td class="itemsPage"> @o.OrderTime</td>
                             <td class="itemsPage">
                                 <a asp-controller="Games" asp-action="OrderPhysicalItems" asp-route-id="@o.OrderId" style="margin-right:20px;" role="button" class="btnFulfill">View Order</a>
-                                <a asp-controller="Games" asp-action="FulfillOrder" asp-route-id="@o.OrderId" role="button" class="btnFulfill">FulFill the order</a>
+                                <a asp-controller="Games" asp-action="FulfillOrder" asp-route-id="@o.OrderId" role="button" class="btnFulfill">Fulfill the Order</a>
                             </td>
   
                         </tr>
