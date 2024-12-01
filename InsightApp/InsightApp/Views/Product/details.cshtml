@@ -210,11 +210,11 @@
                 <h4>Recommended Games</h4>
             </div>
             @if (Model.RelatedGames != null && Model.RelatedGames.Any())
-                    {
-            <div>
-                
-                        <div class="scroll-container">
-                    
+            {
+                <div>
+
+                    <div class="scroll-container">
+
                         @foreach (var game in Model.RelatedGames)
                         {
                             <div class="game-card">
@@ -230,12 +230,12 @@
                                 </div>
                             </div>
                         }
-                    
-                    
-                    
+
+
+
+                    </div>
+
                 </div>
-                 
-            </div>
             }
             else
             {
@@ -248,9 +248,9 @@
             </div>
             <div>
                 @if (Model.GamesFromPreferences != null && Model.GamesFromPreferences.Any())
-                    {
-                <div class="scroll-container">
-                    
+                {
+                    <div class="scroll-container">
+
                         @foreach (var game in Model.GamesFromPreferences)
                         {
                             <div class="game-card">
@@ -262,15 +262,15 @@
                                     {
                                         var reasons = (List<string>)ViewBag.PreferencesMap[game.GameId];
                                         <p style="color: black; font-size: 0.8rem; font-weight:bold;">
-                                           Matched Preference: <span style="font-weight:600;">@string.Join(", ", reasons)</span>
+                                            Matched Preference: <span style="font-weight:600;">@string.Join(", ", reasons)</span>
                                         </p>
                                     }
-                                
+
                                 </div>
                             </div>
                         }
-                    
-                </div>
+
+                    </div>
                 }
                 else
                 {
@@ -281,31 +281,6 @@
                 }
             </div>
         </div>
-
-
-     @* <!-- Empty Placeholder Images -->
-    <div class="recommendedGames">
-        <div class="col-12">
-            <h4>Recommended games</h4>
-        </div>
-        <div >
-            <div class="scroll-container">
-                <img src="~/Imgs/Games/Minecraft.jpg" alt="Image 1">
-
-                    <!----==========  DELETE THIS PART AFTER RETRIVING THE RECOMENDED ITEMS .... its just demo============---->
-                    <img src="~/Imgs/Games/Sonic Mania.jpg" alt="Image 2">
-                    <img src="~/Imgs/Games/Monopoly.jpg" alt="Image 3">
-                    <img src="~/Imgs/Games/Minecraft.jpg" alt="Image 4">
-                    <img src="~/Imgs/Games/Minecraft.jpg" alt="Image 1">
-                    <img src="~/Imgs/Games/Sonic Mania.jpg" alt="Image 2">
-                    <img src="~/Imgs/Games/Monopoly.jpg" alt="Image 3">
-                    <img src="~/Imgs/Games/Minecraft.jpg" alt="Image 4">
-                    <!----==========  DELETE THIS PART AFTER RETRIVING THE RECOMENDED ITEMS .... its just demo============---->
-
-                </div>
-            </div>
-		
-    </div> *@
 </div>
 
     <script>

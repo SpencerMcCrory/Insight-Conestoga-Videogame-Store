@@ -83,36 +83,8 @@ namespace InsightApp.Controllers
                 }
             }
 
-
-
-            //TO DO get a list of games related to this member preferences  (Recommended games you may like)
-            //
-
+            //get a list of games related to this member preferences  (Recommended games you may like)
             var gamePreferenceMap = new Dictionary<int, List<string>>();
-
-    //        var gamesFromPreferences = await _SVGSDbContext.Games
-    //.Where(g => g.IsDeleted != true && g.GameId != game.GameId)
-    //.Include(g => g.GameDetailsCategories).ThenInclude(gc => gc.Category)
-    //.Include(g => g.GameDetailsPlatforms).ThenInclude(gp => gp.Platform)
-    //.Include(g => g.GameDetailsLanguages).ThenInclude(gl => gl.Language)
-    //.Where(g =>
-    //    (!languagePrefIds.Any() || g.GameDetailsLanguages.Any(gl => languagePrefIds.Contains(gl.LanguageId))) && // Match languages if preferences exist
-    //    (!categoryPrefIds.Any() || g.GameDetailsCategories.Any(gc => categoryPrefIds.Contains(gc.CategoryId))) && // Match categories if preferences exist
-    //    (!platformPrefIds.Any() || g.GameDetailsPlatforms.Any(gp => platformPrefIds.Contains(gp.PlatformId))) // Match platforms if preferences exist
-    //)
-    //.ToListAsync();
-
-            //        var gamesFromPreferences = await _SVGSDbContext.Games
-            //.Where(g => g.IsDeleted != true && g.GameId != game.GameId)
-            //.Include(g => g.GameDetailsCategories).ThenInclude(gc => gc.Category)
-            //.Include(g => g.GameDetailsPlatforms).ThenInclude(gp => gp.Platform)
-            //.Include(g => g.GameDetailsLanguages).ThenInclude(gl => gl.Language)
-            //.Where(g =>
-            //    g.GameDetailsLanguages.Any(gl => languagePrefIds.Contains(gl.LanguageId)) && // Match languages if preferences exist
-            //     g.GameDetailsCategories.Any(gc => categoryPrefIds.Contains(gc.CategoryId)) && // Match categories if preferences exist
-            //    g.GameDetailsPlatforms.Any(gp => platformPrefIds.Contains(gp.PlatformId)) // Match platforms if preferences exist
-            //)
-            //.ToListAsync();
 
             var gamesByLanguage = await _SVGSDbContext.Games
             .Where(g => g.IsDeleted != true && g.GameId != game.GameId)
@@ -165,6 +137,7 @@ namespace InsightApp.Controllers
                 .Union(gamesByPlatform)
                 .Distinct()
                 .ToList();
+
             ProductDetailsViewModel productDetailViewModel = new ProductDetailsViewModel()
             {
                 ActiveGame = game,
